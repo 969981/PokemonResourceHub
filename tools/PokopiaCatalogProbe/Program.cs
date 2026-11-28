@@ -17,3 +17,9 @@ if(p.GetPortraitStatus(1)?.Published!=true||p.GetPortraitStatus(378) is null)thr
 var group=p.GetItemsByRawGroup(16);
 if(group.Count!=48||group.Any(x=>!x.SecondaryMaterialReference))throw new Exception("raw group evidence mismatch");
 Console.WriteLine("Pokopia native identity evidence SDK acceptance passed.");
+
+if(p.FindImageAliases("source_oid","96c4247e").Count==0)throw new Exception("static OID index missing");
+if(p.FindImageAliases("item_id","6").Count!=0||p.FindImageAliases("item_id","6",true).Count==0)throw new Exception("standard item candidate gate");
+if(p.FindImageAliases("portrait_reference","16",true).Count!=6||p.FindImageAliases("portrait_reference","16").Count!=0)throw new Exception("ambiguous portrait candidates missing");
+if(p.FindImageAliases("pokemon_label_number","0025").Count!=0||p.FindImageAliases("pokemon_label_number","0025",true).Count==0)throw new Exception("filename candidate gate");
+Console.WriteLine("Pokopia standard alias SDK acceptance passed.");

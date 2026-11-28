@@ -5,6 +5,8 @@ on:
     paths:
       - 'resourcehub/database/nine_sources.py'
       - 'resourcehub/database/pokopia_identity.py'
+      - 'resourcehub/database/pokopia_standard.py'
+      - 'tools/export_pokopia_standard.py'
       - 'sdk/dotnet/PokemonResourceHub/PokopiaCatalog.cs'
       - 'tools/PokopiaCatalogProbe/**'
       - '.github/workflows/nine-source-catalog.yml'
@@ -74,6 +76,15 @@ jobs:
           python -m resourcehub.database.nine_sources --base baseline/pokemon_resources_v2_eight_sources.sqlite --assets image-assets --upstream upstream-pokopia --out build/nine/pokemon_resources_v2_nine_sources.sqlite | tee build/nine/manifest.json
       - name: Verify real .NET SDK queries
         run: dotnet run --project tools/PokopiaCatalogProbe/PokopiaCatalogProbe.csproj -c Release -- build/nine/pokemon_resources_v2_nine_sources.sqlite image-assets
+      - name: Export standard image catalog and canonical PNG tree
+        run: python tools/export_pokopia_standard.py --database build/nine/pokemon_resources_v2_nine_sources.sqlite --assets image-assets --out build/pokopia-standard --materialize
+        env:
+          PYTHONPATH: .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokopia-standard-images-v1
+          path: build/pokopia-standard/
+          if-no-files-found: error
       - name: Hash separate artifact
         run: |
           cd build/nine

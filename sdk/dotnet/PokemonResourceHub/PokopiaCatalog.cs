@@ -10,6 +10,7 @@ public sealed record PokopiaIconSource(string SourceOid,string WrapperOid,string
 public sealed record PokopiaIconPath(string SourcePath,bool Published);
 public sealed record PokopiaPortraitStatus(int PortraitId,string Status,string? SourceOid,string? SourcePath,bool Published);
 public sealed record PokopiaRawItemGroup(int ItemId,int Raw0x26,int Raw0x39,int Raw0x3A,bool SecondaryMaterialReference,string EvidenceGrade);
+public sealed record PokopiaImageAlias(string Namespace,string Key,string Variant,string CanonicalPath,string RelativePath,string EvidenceGrade,bool Candidate);
 public sealed class PokopiaCatalog
 {
     private readonly string _connectionString;
@@ -97,6 +98,22 @@ public sealed class PokopiaCatalog
         cmd.Parameters.AddWithValue("$g",raw0x26);
         using var q=cmd.ExecuteReader();var result=new List<PokopiaRawItemGroup>();
         while(q.Read())result.Add(new(q.GetInt32(0),q.GetInt32(1),q.GetInt32(2),q.GetInt32(3),q.GetBoolean(4),q.GetString(5)));
+        return result;
+    }
+
+    // Native label and OID queries are resource identities, not game IDs.
+    public IReadOnlyList<PokopiaImageAlias> FindImageAliases(string ns,string key,bool allowCandidate=false)
+    {
+        using var db=Open(); using var cmd=db.CreateCommand();
+        cmd.CommandText="""
+            SELECT a.namespace,a.business_key,a.variant,s.canonical_path,f.relative_path,a.evidence_grade,a.candidate
+            FROM pokopia_image_alias a JOIN pokopia_standard_image s USING(file_id) JOIN asset_file f ON f.id=a.file_id
+            WHERE a.namespace=$ns AND a.business_key=$key AND (a.candidate=0 OR $allow=1)
+            ORDER BY a.variant,s.canonical_path
+            """;
+        cmd.Parameters.AddWithValue("$ns",ns);cmd.Parameters.AddWithValue("$key",key);cmd.Parameters.AddWithValue("$allow",allowCandidate?1:0);
+        using var q=cmd.ExecuteReader();var result=new List<PokopiaImageAlias>();
+        while(q.Read())result.Add(new(q.GetString(0),q.GetString(1),q.GetString(2),q.GetString(3),q.GetString(4),q.GetString(5),q.GetBoolean(6)));
         return result;
     }
 }
