@@ -1,0 +1,46 @@
+name: Materialize audited image assets
+on:
+  push:
+    branches: ['assets/initial-image-import']
+    paths: ['.github/workflows/materialize-images.yml', 'tools/materialize_image_assets.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: image-materialization
+  cancel-in-progress: false
+jobs:
+  materialize:
+    if: github.ref == 'refs/heads/assets/initial-image-import'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch pinned public sources
+        run: |
+          git init upstream/PKHeX
+          git -C upstream/PKHeX remote add origin https://github.com/kwsch/PKHeX.git
+          git -C upstream/PKHeX fetch --depth=1 origin a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          git -C upstream/PKHeX checkout --detach FETCH_HEAD
+          git init upstream/HOME
+          git -C upstream/HOME remote add origin https://github.com/969981/PokeHome_Resources.git
+          git -C upstream/HOME sparse-checkout init --cone
+          git -C upstream/HOME sparse-checkout set HomeImageResources/core HomeImageResources/pokemon HomeImageResources/pokemon_icons HomeImageResources/languages HomeImageResources/origins HomeImageResources/research/origin_swizzle HomeImageResources/rust/home-image-resource-core/src HomeImageResources/supplemental HomeImageResources/items HomeImageResources/balls HomeImageResources/ribbons HomeImageResources/marks HomeImageResources/wallpapers
+          git -C upstream/HOME fetch --depth=1 --filter=blob:none origin 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7
+          git -C upstream/HOME checkout --detach FETCH_HEAD
+      - run: python -m resourcehub import-pkhex --source upstream/PKHeX --out build/pkhex --strict
+      - run: python -m resourcehub import-home --source upstream/HOME --out build/home
+      - run: python tools/materialize_image_assets.py
+      - name: Commit verified images only to asset branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add image-assets/
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "assets: materialize verified PKHeX and HOME image snapshots"
+          git push origin HEAD:refs/heads/assets/initial-image-import
+          git rev-parse HEAD
+          cat image-assets/manifest.json
