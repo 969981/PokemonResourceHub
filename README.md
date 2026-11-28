@@ -30,3 +30,6 @@ python -m resourcehub init-db --out build/pokemon_resources.sqlite
 
 ## PKHeX baseline
 See [PKHeX baseline](docs/PKHEX_BASELINE.md) for pinned import and current limitations.
+
+## Unified runtime catalog V2
+See [Unified catalog V2 / Resolver V1](docs/UNIFIED_CATALOG_V2.md). Build from pinned actual image snapshot; do not mix generated V1 and V2 databases.
