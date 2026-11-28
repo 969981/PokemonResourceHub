@@ -1,0 +1,7 @@
+# Pokemon image coverage and character images
+
+PIC-001/002: candidate ledger from pinned public asset snapshot 2929f4d4a740d92f09dd2cf2e4a672532d7af8ba; expected universe and verified native selectors remain unresolved. No invented Cartesian product or percentage. Evidence hashes checked before import.
+PIC-003/004 LGPE: retain Personal-based candidates and raw gender/palette symbols. PIC-005/006 SWSH: retain 884 CapList filename links, no inferred enum meanings. PIC-007/008 SV: retain native paths, raw token tuple, texture names; UI native selector and targeted decoding remain pending.
+PIC-009 LA source inventory: 743 small, 738 large, 738 shared keys. Only small: 0059_071_041_n_00000000_fn_n, 0101_071_041_n_00000000_fn_n, 0549_071_041_n_00000000_fn_n, 0751_071_041_n_00000000_fn_n, 1002_071_000_n_00000000_fn_n. PIC-010: no proof that these require a large icon.
+
+PIC-018 character candidate package: extract existing ZA character and SWSH avatar/card PNGs plus name/path candidates from LA/LGPE/BDSP auxiliary packages. Preserve source revision, index row, SHA256, logical aliases. Cards, frames, textures and avatars are candidates, not confirmed individual NPC portraits. SV/HOME and unclassified native archives, character identity, actual usage, 3D-only characters and further native decoding remain pending. No render from 3D presented as original image. Artifacts only until real CI and publication review.

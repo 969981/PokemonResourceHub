@@ -95,3 +95,5 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - PIC-005/006: SWSH CapList semantics and layout selector proof planned; 884 filename matches are candidates only.
 - PIC-007/008: SV Pokemon semantic mapping and UI resource targeting planned; 2,038 source files structurally decoded.
 - PIC-009/010: LA small/large icon key diff and native selector planned.
+
+- PIC-001/002/003/005/007/009: pinned candidate evidence audit implemented, real CI pending; expected universe and native semantic selectors remain open. PIC-018: character image candidate package from existing exports, CI pending. See [coverage and character images](POKEMON_IMAGE_COVERAGE.md).
