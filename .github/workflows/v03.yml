@@ -1,0 +1,58 @@
+name: V0.3 Drawing and HOME audits
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  drawing:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Checkout pinned upstream
+        shell: bash
+        run: |
+          git init upstream/PKHeX
+          git -C upstream/PKHeX remote add origin https://github.com/kwsch/PKHeX.git
+          git -C upstream/PKHeX fetch --depth=1 origin a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          git -C upstream/PKHeX checkout --detach FETCH_HEAD
+      - run: python -m resourcehub import-pkhex --source upstream/PKHeX --out build/pkhex --strict
+      - run: dotnet run --project tools/PKHeXProbe/PKHeXProbe.csproj --configuration Release -- build/probe
+      - run: python -m resourcehub.validation.pkhex_parity --probe build/probe --output build/pkhex
+      - run: python -m resourcehub.validation.drawing_vectors --db build/pkhex/pkhex_resources.sqlite --out build/drawing.jsonl
+      - run: dotnet run --project tools/PKHeXDrawingProbe/PKHeXDrawingProbe.csproj --configuration Release -- build/drawing.jsonl build/drawing-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: drawing-summary
+          path: |
+            build/drawing-summary.json
+            build/pkhex/manifest.json
+          if-no-files-found: warn
+  home:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Fetch only HOME package
+        run: |
+          git init upstream/HOME
+          git -C upstream/HOME remote add origin https://github.com/969981/PokeHome_Resources.git
+          git -C upstream/HOME sparse-checkout init --cone
+          git -C upstream/HOME sparse-checkout set HomeImageResources/core HomeImageResources/pokemon HomeImageResources/pokemon_icons
+          git -C upstream/HOME fetch --depth=1 --filter=blob:none origin 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7
+          git -C upstream/HOME checkout --detach FETCH_HEAD
+      - run: python -m resourcehub import-home --source upstream/HOME --out build/home
+      - run: cat build/home/manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-audit-summary
+          path: build/home/manifest.json

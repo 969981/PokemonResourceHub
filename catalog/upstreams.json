@@ -3,5 +3,11 @@
   "pkhex": {
     "repository": "https://github.com/kwsch/PKHeX",
     "commit": "a5311f9f55a84376fd2e2499b25d9fb9640d9f2d"
+  },
+  "home": {
+    "repository": "https://github.com/969981/PokeHome_Resources",
+    "commit": "624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7",
+    "ref": "research/home-image-resource-audit",
+    "package": "HomeImageResources"
   }
 }
