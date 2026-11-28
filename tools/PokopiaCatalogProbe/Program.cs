@@ -49,3 +49,11 @@ if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m40")))
     if(dbGroup.Count!=48||dbGroup.Any(x=>x.Candidate))throw new Exception("M40 original DB group mismatch");
     Console.WriteLine("Pokopia M40 cumulative native variant SDK acceptance passed.");
 }
+
+if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m40")))
+{
+    foreach(var locale in new[]{"ja","de","ko","it","zh-Hant","zh-Hans","es","fr","en"})
+        if(p.FindLocalizedImage("8000_minigame_clear",locale).Count!=1||p.FindLocalizedImage("8000_minigame_failure",locale).Count!=1)throw new Exception("M41 locale anchor missing");
+    if(p.FindLocalizedVariant("07901300",0,"ja").Count!=0||p.FindLocalizedVariant("07901300",0,"de").Count!=0)throw new Exception("M41 invented locale fallback");
+    Console.WriteLine("Pokopia M41 nine content-locale SDK acceptance passed.");
+}

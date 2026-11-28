@@ -101,6 +101,12 @@ public sealed class PokopiaCatalog
         return result;
     }
 
+    // Content locale evidence only; return all matches, never guess a fallback or runtime enum.
+    public IReadOnlyList<PokopiaImageAlias> FindLocalizedImage(string textureName,string locale)
+        =>FindImageAliases("localized_image",locale+"/"+textureName);
+    public IReadOnlyList<PokopiaImageAlias> FindLocalizedVariant(string texinfoHash,int recordIndex,string locale)
+        =>FindImageAliases("native_variant_locale",locale+"/"+texinfoHash.ToLowerInvariant()+"/"+recordIndex.ToString(CultureInfo.InvariantCulture));
+
     // Native label and OID queries are resource identities, not game IDs.
     public IReadOnlyList<PokopiaImageAlias> FindImageAliases(string ns,string key,bool allowCandidate=false)
     {

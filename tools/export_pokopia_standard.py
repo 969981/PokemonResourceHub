@@ -17,6 +17,10 @@ def run(database,assets,out,materialize=False):
             queries["native-variants"]="SELECT v.*,s.canonical_path FROM pokopia_native_variant v JOIN pokopia_standard_image s USING(file_id) ORDER BY v.texinfo_hash,v.record_index,v.g1t_hash"
         if db.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='pokopia_variant_db_group'").fetchone()[0]:
             queries["native-variant-db-groups"]="SELECT g.*,s.canonical_path FROM pokopia_variant_db_group g JOIN pokopia_standard_image s USING(file_id) ORDER BY g.db_sha256,g.object_oid,s.canonical_path"
+        if db.execute("SELECT count(*) FROM sqlite_master WHERE type='table' AND name='pokopia_locale_db'").fetchone()[0]:
+            queries["locale-databases"]="SELECT * FROM pokopia_locale_db ORDER BY locale"
+            queries["localized-images"]="SELECT l.*,s.canonical_path FROM pokopia_localized_variant l JOIN pokopia_standard_image s USING(file_id) ORDER BY l.locale,l.texture_name,l.texinfo_hash,l.record_index,l.g1t_hash"
+            queries["missing-locale-links"]="SELECT * FROM pokopia_locale_missing ORDER BY locale,texinfo_hash,record_index"
         counts={}
         for name,sql in queries.items():
             cur=db.execute(sql);rows=[dict(r) for r in cur]
@@ -31,7 +35,7 @@ def run(database,assets,out,materialize=False):
                     if target.exists():raise FileExistsError(target)
                     if hashlib.sha256(source.read_bytes()).hexdigest()!=row["sha256"]:raise ValueError("source hash mismatch")
                     shutil.copyfile(source,target)
-        (out/"manifest.json").write_text(json.dumps({"schema":4 if counts.get("native-variant-db-groups") else (3 if counts.get("native-variants") else (2 if counts["images"]==7099 else 1)),"counts":counts,"materialized":materialize,"note":"aliases distinguish original labels and candidate business IDs; no gameplay species identity inferred"},indent=2)+"\n",encoding="utf-8")
+        (out/"manifest.json").write_text(json.dumps({"schema":5 if counts.get("locale-databases") else (4 if counts.get("native-variant-db-groups") else (3 if counts.get("native-variants") else (2 if counts["images"]==7099 else 1))),"counts":counts,"materialized":materialize,"note":"aliases distinguish original labels and candidate business IDs; no gameplay species identity inferred"},indent=2)+"\n",encoding="utf-8")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     for k in ("database","assets","out"):p.add_argument("--"+k,type=Path,required=True)
