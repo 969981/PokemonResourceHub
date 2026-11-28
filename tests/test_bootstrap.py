@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,7 +22,7 @@ class BootstrapTests(unittest.TestCase):
             p = Path(tmp) / "test.sqlite"
             init_db(p)
             init_db(p)
-            with sqlite3.connect(p) as db:
+            with closing(sqlite3.connect(p)) as db, db:
                 db.execute("PRAGMA foreign_keys=ON")
                 self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0], 1)
                 self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
@@ -30,7 +31,7 @@ class BootstrapTests(unittest.TestCase):
     def test_unversioned_database_not_overwritten(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "test.sqlite"
-            with sqlite3.connect(p) as db:
+            with closing(sqlite3.connect(p)) as db, db:
                 db.execute("CREATE TABLE unrelated(id INTEGER)")
             with self.assertRaises(ValueError):
                 init_db(p)

@@ -27,3 +27,6 @@ python -m resourcehub init-db --out build/pokemon_resources.sqlite
 
 ## 仓库分工
 上游原版资源仓库专注提取、解码和原生证据；本仓库专注统一 ID、资源索引、映射、校验及发布。PKHeX 作为兼容来源，不是游戏原版素材的唯一事实来源。后续提供 .NET SDK、CLI 和按需资源包。源码、映射与授权素材分开管理；不提交 ROM、密钥或未经授权的游戏资产。
+
+## PKHeX baseline
+See [PKHeX baseline](docs/PKHEX_BASELINE.md) for pinned import and current limitations.

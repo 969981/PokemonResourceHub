@@ -1,0 +1,36 @@
+name: PKHeX pinned resource audit
+on:
+  push:
+    branches: [main, 'feat/pkhex-resource-baseline']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upstream-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Checkout pinned upstream
+        run: |
+          git init upstream/PKHeX
+          git -C upstream/PKHeX remote add origin https://github.com/kwsch/PKHeX.git
+          git -C upstream/PKHeX fetch --depth=1 origin a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          git -C upstream/PKHeX checkout --detach FETCH_HEAD
+      - run: python -m resourcehub import-pkhex --source upstream/PKHeX --out build/pkhex --strict
+      - name: Audit summary
+        if: always()
+        run: |
+          if [ -f build/pkhex/manifest.json ]; then
+            cat build/pkhex/manifest.json
+            cat build/pkhex/manifest.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pkhex-audit-summary
+          path: build/pkhex/manifest.json
+          if-no-files-found: warn

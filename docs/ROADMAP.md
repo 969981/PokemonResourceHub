@@ -9,13 +9,13 @@
 | HUB-003 | 资源分类、manifest 合同 | scaffold |
 | HUB-004 | 本地资产隔离及来源策略 | scaffold |
 | HUB-005 | SQLite V1、初始化与基本测试 | scaffold |
-| HUB-006 | canonical Species/Form 与原生映射 | planned |
-| HUB-007 | Item/Ball/Ribbon/Mark/Type ID 映射 | planned |
+| HUB-006 | canonical Species/Form 与原生映射 | partial: PKHeX species + form candidates |
+| HUB-007 | Item/Ball/Ribbon/Mark/Type ID 映射 | partial: PKHeX namespace |
 | HUB-008 | Asset、来源、证据、转换记录 | scaffold |
-| HUB-009 | SHA256 内容去重、像素审计 | planned |
-| HUB-010 | PKHeX 导出器集成、固定上游 commit | planned |
-| HUB-011 | PKHeX 全量文件清点及资源导入 | planned |
-| HUB-012 | ResX alias、SpriteName 特殊规则对照 | planned |
+| HUB-009 | SHA256 内容去重、像素审计 | partial: SHA256/header |
+| HUB-010 | PKHeX 导出器集成、固定上游 commit | implemented; CI pending |
+| HUB-011 | PKHeX 全量文件清点及资源导入 | implemented; CI pending |
+| HUB-012 | ResX alias、SpriteName 特殊规则对照 | partial; C# parity pending |
 | HUB-013 | HOME manifest 导入 | planned |
 | HUB-014 | HOME 原版大立绘 | planned |
 | HUB-015 | HOME 原版盒子小图标 | planned |
