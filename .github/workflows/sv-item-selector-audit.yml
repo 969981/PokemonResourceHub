@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'resourcehub/mapping/sv_item_selector_audit.py'
+      - 'resourcehub/mapping/sv_item_reflection_audit.py'
       - 'tests/test_sv_item_selector_audit.py'
       - '.github/workflows/sv-item-selector-audit.yml'
   workflow_dispatch:
@@ -40,6 +41,12 @@ jobs:
             /Unpack/4.0.0/exefs/${{ matrix.game }}/ghidra12.2/c/
           persist-credentials: false
       - run: python -m resourcehub.mapping.sv_item_selector_audit --upstream upstream --game ${{ matrix.game }} --out "$RUNNER_TEMP/sv-item-selector"
+      - run: python -m resourcehub.mapping.sv_item_reflection_audit --upstream upstream --game ${{ matrix.game }} --prior "$RUNNER_TEMP/sv-item-selector" --out "$RUNNER_TEMP/sv-item-reflection"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-item-reflection-${{ matrix.game }}
+          path: ${{ runner.temp }}/sv-item-reflection/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: sv-item-selector-${{ matrix.game }}
