@@ -1,5 +1,13 @@
 name: Nine-source catalog and Pokopia SDK
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'resourcehub/database/nine_sources.py'
+      - 'resourcehub/database/pokopia_identity.py'
+      - 'sdk/dotnet/PokemonResourceHub/PokopiaCatalog.cs'
+      - 'tools/PokopiaCatalogProbe/**'
+      - '.github/workflows/nine-source-catalog.yml'
   workflow_run:
     workflows: ['Import Pokopia 2.0.1 native images']
     types: [completed]
@@ -36,6 +44,7 @@ jobs:
           path: upstream-pokopia
           filter: blob:none
           sparse-checkout: |
+            UnPack/2.0.1/Resources/Pokemon/NativeRecoveryM25
             UnPack/2.0.1/Resources/Items/Native_2.0.1
             UnPack/2.0.1/Resources/Villagers/Native_2.0.1
             UnPack/2.0.1/Resources/Skills/Native_2.0.1

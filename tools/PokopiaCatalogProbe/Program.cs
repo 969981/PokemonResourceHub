@@ -9,3 +9,11 @@ if(p.GetVillagerPortraitCandidates("1").Count==0)throw new Exception("villager r
 var old=new ResourceCatalog(args[0],args[1]);
 if(old.GetHomeLanguageImage(9) is null)throw new Exception("eight-source compatibility regression");
 Console.WriteLine("Nine-source .NET SDK acceptance passed.");
+
+var source=p.GetIconSource("96c4247e");
+if(source?.WrapperOid!="dee45e8d"||source.ProvenanceGrade!="STATIC_TWO_HOP_SOURCE_BYTES")throw new Exception("native OID provenance mismatch");
+if(!p.GetIconSourcePaths("96c4247e").Any(x=>x.Published))throw new Exception("published source path missing");
+if(p.GetPortraitStatus(1)?.Published!=true||p.GetPortraitStatus(378) is null)throw new Exception("portrait status coverage mismatch");
+var group=p.GetItemsByRawGroup(16);
+if(group.Count!=48||group.Any(x=>!x.SecondaryMaterialReference))throw new Exception("raw group evidence mismatch");
+Console.WriteLine("Pokopia native identity evidence SDK acceptance passed.");

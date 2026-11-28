@@ -6,6 +6,10 @@ namespace PokemonResourceHub;
 public sealed record PokopiaEntity(string Kind,int NativeId,int? NameIndex,string EvidenceGrade,string RecordJson,string? Name);
 public sealed record PokopiaTextForm(int Entry,int TextId,int FormIndex,string Text,string Locale,string LocaleStatus,long? ByteOffset);
 public sealed record PokopiaReference(string Kind,string ReferenceId,string EvidenceGrade,string SourcePath);
+public sealed record PokopiaIconSource(string SourceOid,string WrapperOid,string OwnerOid,int ArraySlot,string G1tHash,string TexinfoHash,string ProvenanceGrade);
+public sealed record PokopiaIconPath(string SourcePath,bool Published);
+public sealed record PokopiaPortraitStatus(int PortraitId,string Status,string? SourceOid,string? SourcePath,bool Published);
+public sealed record PokopiaRawItemGroup(int ItemId,int Raw0x26,int Raw0x39,int Raw0x3A,bool SecondaryMaterialReference,string EvidenceGrade);
 public sealed class PokopiaCatalog
 {
     private readonly string _connectionString;
@@ -56,6 +60,43 @@ public sealed class PokopiaCatalog
         cmd.Parameters.AddWithValue("$e",entry);cmd.Parameters.AddWithValue("$i",textId);
         using var q=cmd.ExecuteReader();var result=new List<PokopiaTextForm>();
         while(q.Read())result.Add(new(q.GetInt32(0),q.GetInt32(1),q.GetInt32(2),q.GetString(3),q.GetString(4),q.GetString(5),q.IsDBNull(6)?null:q.GetInt64(6)));
+        return result;
+    }
+
+    // These are static asset identities, not National Dex species or game villager IDs.
+    public PokopiaIconSource? GetIconSource(string sourceOid)
+    {
+        using var db=Open(); using var cmd=db.CreateCommand();
+        cmd.CommandText="SELECT source_oid,wrapper_oid,owner_oid,array_slot,g1t_hash,texinfo_hash,provenance_grade FROM pokopia_icon_source WHERE source_oid=$oid";
+        cmd.Parameters.AddWithValue("$oid",sourceOid.ToLowerInvariant());
+        using var q=cmd.ExecuteReader();
+        return q.Read()?new(q.GetString(0),q.GetString(1),q.GetString(2),q.GetInt32(3),q.GetString(4),q.GetString(5),q.GetString(6)):null;
+    }
+    public IReadOnlyList<PokopiaIconPath> GetIconSourcePaths(string sourceOid)
+    {
+        using var db=Open(); using var cmd=db.CreateCommand();
+        cmd.CommandText="SELECT source_path,file_id IS NOT NULL FROM pokopia_icon_source_file WHERE source_oid=$oid ORDER BY source_path";
+        cmd.Parameters.AddWithValue("$oid",sourceOid.ToLowerInvariant());
+        using var q=cmd.ExecuteReader(); var result=new List<PokopiaIconPath>();
+        while(q.Read())result.Add(new(q.GetString(0),q.GetBoolean(1)));
+        return result;
+    }
+    public PokopiaPortraitStatus? GetPortraitStatus(int referencePortraitId)
+    {
+        using var db=Open(); using var cmd=db.CreateCommand();
+        cmd.CommandText="SELECT portrait_id,candidate_status,source_oid,source_path,file_id IS NOT NULL FROM pokopia_portrait_reference WHERE portrait_id=$id";
+        cmd.Parameters.AddWithValue("$id",referencePortraitId);
+        using var q=cmd.ExecuteReader();
+        return q.Read()?new(q.GetInt32(0),q.GetString(1),q.IsDBNull(2)?null:q.GetString(2),q.IsDBNull(3)?null:q.GetString(3),q.GetBoolean(4)):null;
+    }
+    public IReadOnlyList<PokopiaRawItemGroup> GetItemsByRawGroup(int raw0x26)
+    {
+        if(raw0x26 is <0 or >255) throw new ArgumentOutOfRangeException(nameof(raw0x26));
+        using var db=Open(); using var cmd=db.CreateCommand();
+        cmd.CommandText="SELECT item_id,raw_0x26,raw_0x39,raw_0x3a,material_reference,evidence_grade FROM pokopia_item_raw_group WHERE raw_0x26=$g ORDER BY item_id";
+        cmd.Parameters.AddWithValue("$g",raw0x26);
+        using var q=cmd.ExecuteReader();var result=new List<PokopiaRawItemGroup>();
+        while(q.Read())result.Add(new(q.GetInt32(0),q.GetInt32(1),q.GetInt32(2),q.GetInt32(3),q.GetBoolean(4),q.GetString(5)));
         return result;
     }
 }
