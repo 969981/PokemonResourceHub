@@ -8,12 +8,13 @@ on:
       - 'resourcehub/database/pokopia_standard.py'
       - 'resourcehub/database/pokopia_recovery.py'
       - 'resourcehub/database/pokopia_variants.py'
+      - 'resourcehub/database/pokopia_remaining_variants.py'
       - 'tools/export_pokopia_standard.py'
       - 'sdk/dotnet/PokemonResourceHub/PokopiaCatalog.cs'
       - 'tools/PokopiaCatalogProbe/**'
       - '.github/workflows/nine-source-catalog.yml'
   workflow_run:
-    workflows: ['Import Pokopia 2.0.1 native images','Publish Pokopia M36 M37 recovery','Publish Pokopia M39 variants']
+    workflows: ['Import Pokopia 2.0.1 native images','Publish Pokopia M36 M37 recovery','Publish Pokopia M39 variants','Publish Pokopia M40 variants']
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -85,7 +86,7 @@ jobs:
       - name: Select actual standard image package version
         id: standard
         run: |
-          if test -f image-assets/POKOPIA/2.0.1/recovery-m39/manifest.json; then echo 'version=v3' >> "$GITHUB_OUTPUT"; elif test -f image-assets/POKOPIA/2.0.1/recovery-m36/manifest.json; then echo 'version=v2' >> "$GITHUB_OUTPUT"; else echo 'version=v1' >> "$GITHUB_OUTPUT"; fi
+          if test -f image-assets/POKOPIA/2.0.1/recovery-m40/manifest.json; then echo 'version=v4' >> "$GITHUB_OUTPUT"; elif test -f image-assets/POKOPIA/2.0.1/recovery-m39/manifest.json; then echo 'version=v3' >> "$GITHUB_OUTPUT"; elif test -f image-assets/POKOPIA/2.0.1/recovery-m36/manifest.json; then echo 'version=v2' >> "$GITHUB_OUTPUT"; else echo 'version=v1' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: pokopia-standard-images-${{ steps.standard.outputs.version }}

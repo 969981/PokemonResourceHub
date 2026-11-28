@@ -1,0 +1,89 @@
+name: Publish Pokopia M40 variants
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/publish_pokopia_remaining_variants.py'
+      - '.github/workflows/publish-pokopia-remaining-variants.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: full-game-image-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout: |
+            tools
+            resourcehub
+            image-assets/POKOPIA
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/poko_resources
+          ref: 8bb7452c75dc8345bebef0246eeee256e6aa2a0b
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Scripts/resources/
+            Scripts/unpack/
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/root.rdb
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/root.rdx
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/system.rdb
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/system.rdx
+            UnPack/2.0.1/Resources/Textures/texinfo_names.csv
+            UnPack/2.0.1/Resources/Textures/Indexes/
+            UnPack/2.0.1/Resources/Items/Native_2.0.1/native_item_catalog.csv
+            UnPack/2.0.1/Resources/Items/Native_2.0.1/native_icon_complete_catalog.csv
+            UnPack/2.0.1/Resources/Pokemon/NativeRecoveryM25/m25_8_complete_native_629_kids_icon_source_index.csv
+            UnPack/2.0.1/Resources/Villagers/Native_2.0.1/M26/m26_62_third_party_portrait_roster.csv
+            UnPack/2.0.1/Resources/Villagers/Icons/
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow==13.0.0 numpy==2.5.5 texture2ddecoder==1.0.6
+      - name: Reproduce accepted native PNG and original typed evidence
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python -m Scripts.resources.m35_rdb_image_payload_inventory --plan
+          git sparse-checkout add --stdin < build/m35/sparse-paths.txt
+          python -m Scripts.resources.m35_rdb_image_payload_inventory
+          python -m Scripts.resources.m39_native_multi_g1t_variants --plan
+          git sparse-checkout add --stdin < build/m39/sparse-paths.txt
+          python -m Scripts.resources.m39_native_multi_g1t_variants
+          mkdir -p build/m39-accepted
+          cp build/m39/native-variants.csv build/m39/variant-plan-audit.csv build/m39-accepted/
+          echo '4e651b60181a12facfc969b222ea8fe6e39cd3223df4b93729e39bc08847e0a2  build/m39-accepted/native-variants.csv' | sha256sum -c -
+          echo '74b7f1682e650430af568677368870b91b18ecde748c0d77acd9b29f47aafc2f  build/m39-accepted/variant-plan-audit.csv' | sha256sum -c -
+          python -m Scripts.resources.m40_missing_typed_variants --plan
+          git sparse-checkout add --stdin < build/m40/sparse-paths.txt
+          python -m Scripts.resources.m40_missing_typed_variants
+      - name: Verify accepted evidence and stage publication
+        env:
+          PYTHONPATH: .
+        run: python tools/publish_pokopia_remaining_variants.py --upstream upstream --dest "$RUNNER_TEMP/pokopia-remaining-variants"
+      - name: Publish additive native PNG paths
+        run: |
+          set -euo pipefail
+          target=image-assets/POKOPIA/2.0.1/recovery-m40
+          if test -d "$target"; then diff -qr "$target" "$RUNNER_TEMP/pokopia-remaining-variants"; exit 0; fi
+          mv "$RUNNER_TEMP/pokopia-remaining-variants" "$target"
+          git add "$target"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'assets: publish verified M40 Pokopia native variants'
+          for i in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+          done
+          exit 1

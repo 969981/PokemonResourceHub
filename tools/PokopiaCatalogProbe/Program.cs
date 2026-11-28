@@ -40,3 +40,12 @@ if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m39")))
     if(variants.Count!=3||variants.Any(x=>x.Candidate))throw new Exception("native variant query mismatch");
     Console.WriteLine("Pokopia M39 native variant SDK acceptance passed.");
 }
+
+if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m40")))
+{
+    var variants=p.FindImageAliases("native_variant","085975bf/0");
+    if(variants.Count!=9||variants.Any(x=>x.Candidate)||variants.Count(x=>x.EvidenceGrade=="M40_EXACT_TYPED_PAIR_LOCALE_UNKNOWN")!=2)throw new Exception("M40 native variant query mismatch");
+    var dbGroup=p.FindImageAliases("native_variant_db","63c9df3c9c14026f9003e015d7f5fe698fec28319b1fb078c232e9365a65a685");
+    if(dbGroup.Count!=48||dbGroup.Any(x=>x.Candidate))throw new Exception("M40 original DB group mismatch");
+    Console.WriteLine("Pokopia M40 cumulative native variant SDK acceptance passed.");
+}

@@ -62,8 +62,10 @@ def add_standard(db,root,files,csvrows):
         alias("mounted_source_oid",dbsha+"/"+oid,label,fid,"M37_EXACT_TYPED_OBJECT_SLOT",False,{"owner_oid":owner,"slot":slot})
         m=re.fullmatch(r"icon_poke_(uni_)?(\d{4})_(\d{2})_(\d{2})_(\d{2})(.*)",label)
         if m:alias("pokemon_label_number",m.group(2),label,fid,"NATIVE_FILENAME_TOKEN_NOT_GAME_SPECIES_ID",True,{"tokens":list(m.groups())})
-    for fid,th,idx,gh,label in db.execute("SELECT file_id,texinfo_hash,record_index,g1t_hash,texture_name FROM pokopia_native_variant"):
-        alias("native_variant",th+"/"+str(idx),gh,fid,"M39_EXACT_TYPED_PAIR_LOCALE_UNKNOWN",False,{"texture_name":label,"locale":"UNKNOWN"})
+    for fid,th,idx,gh,label,src in db.execute("SELECT v.file_id,v.texinfo_hash,v.record_index,v.g1t_hash,v.texture_name,f.source_path FROM pokopia_native_variant v JOIN asset_file f ON f.id=v.file_id"):
+        alias("native_variant",th+"/"+str(idx),gh,fid,("M40_EXACT_TYPED_PAIR_LOCALE_UNKNOWN" if src.startswith("M40/") else "M39_EXACT_TYPED_PAIR_LOCALE_UNKNOWN"),False,{"texture_name":label,"locale":"UNKNOWN"})
+    for fid,h,oid in db.execute("SELECT file_id,db_sha256,object_oid FROM pokopia_variant_db_group"):
+        alias("native_variant_db",h,oid,fid,"EXACT_NATIVE_DB_OBJECT_LOCALE_UNKNOWN",False,{"locale":"UNKNOWN"})
     for key,variant,fid,grade,meta in db.execute("SELECT business_key,variant,file_id,evidence,metadata FROM resource_lookup WHERE source_id=? AND namespace='POKOPIA.ItemID'",(SOURCE,)):
         alias("item_id",key,variant,fid,grade,True,json.loads(meta))
         group=db.execute("SELECT raw_0x26 FROM pokopia_item_raw_group WHERE item_id=?",(int(key),)).fetchone()[0]
@@ -96,5 +98,5 @@ def add_standard(db,root,files,csvrows):
     assert len(rows)-db.execute('SELECT count(*) FROM pokopia_native_variant').fetchone()[0] in (6545,7099) and db.execute("SELECT count(*) FROM pokopia_standard_image").fetchone()[0]==len(rows)
     assert db.execute("SELECT count(*) FROM pokopia_image_alias WHERE namespace='item_id'").fetchone()[0]==1619
     assert db.execute("SELECT count(DISTINCT business_key) FROM pokopia_image_alias WHERE namespace='item_id'").fetchone()[0]==1615
-    assert db.execute("SELECT count(*) FROM pokopia_image_alias WHERE candidate=0 AND namespace NOT IN ('native_label','canonical_path','source_oid','mounted_source_oid','native_variant')").fetchone()[0]==0
+    assert db.execute("SELECT count(*) FROM pokopia_image_alias WHERE candidate=0 AND namespace NOT IN ('native_label','canonical_path','source_oid','mounted_source_oid','native_variant','native_variant_db')").fetchone()[0]==0
     return {"standard_image_paths":len(rows),"alias_counts":dict(db.execute("SELECT namespace,count(*) FROM pokopia_image_alias GROUP BY namespace")),"ambiguous_portraits":len(cnt),"ambiguous_candidate_rows":sum(cnt.values()),"item_records_with_image_candidates":db.execute("SELECT count(*) FROM pokopia_item_image_coverage WHERE image_candidates>0").fetchone()[0],"named_items_missing_images":db.execute("SELECT count(*) FROM pokopia_item_image_coverage WHERE image_candidates=0 AND name_zhs NOT IN ('','(Empty)')").fetchone()[0],"runtime_game_identity_verified":False}
