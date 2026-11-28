@@ -1,0 +1,110 @@
+name: Complete seven-source unified catalog
+on:
+  pull_request:
+    paths:
+      - 'catalog/full_asset_snapshot.json'
+      - 'catalog/modern_image_sources.json'
+      - 'resourcehub/database/**'
+      - 'resourcehub/resolver/**'
+      - 'sdk/dotnet/**'
+      - 'tools/ModernStyleProbe/**'
+      - '.github/workflows/full-unified-catalog.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.pin.outputs.ready }}
+      commit: ${{ steps.pin.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: pin
+        name: Check explicit completed snapshot lock
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          lock=json.loads(Path("catalog/full_asset_snapshot.json").read_text())
+          assert lock["schema_version"]==1
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              if lock["status"]=="pending":
+                  assert lock["commit"] is None
+                  print("ready=false",file=f)
+                  print("Full catalog NOT BUILT: final asset snapshot is not yet locked.")
+              elif lock["status"]=="ready":
+                  assert re.fullmatch(r"[0-9a-f]{40}",lock["commit"])
+                  assert len(set(lock["required_packages"]))==7
+                  print("ready=true",file=f)
+                  print("commit="+lock["commit"],file=f)
+              else:
+                  raise ValueError("invalid snapshot status")
+          PY
+  full:
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/checkout@v4
+        with:
+          ref: 3f170f7a121491084796a845cbc62a21c9d32724
+          path: base-snapshot
+          sparse-checkout: image-assets
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.preflight.outputs.commit }}
+          path: final-snapshot
+          sparse-checkout: image-assets
+          persist-credentials: false
+      - run: python -m unittest discover -s tests -v
+      - run: python -m resourcehub build-unified --snapshot base-snapshot --out build/base.sqlite
+      - name: Build complete catalog from Git, no temporary artifacts
+        env:
+          SNAPSHOT_COMMIT: ${{ needs.preflight.outputs.commit }}
+        run: |
+          mkdir -p build/full
+          python -m resourcehub.database.full_snapshot --db build/base.sqlite --snapshot final-snapshot --commit "$SNAPSHOT_COMMIT" --out build/full/pokemon_resources_v2.sqlite | tee build/full/manifest.json
+      - name: Verify all seven source identities and runtime lookups
+        run: |
+          python - <<'PY'
+          import json,sqlite3,os
+          from pathlib import Path
+          from contextlib import closing
+          from resourcehub.resolver import ResourceResolver
+          p=Path('build/full')
+          m=json.loads((p/'manifest.json').read_text())
+          lock=json.loads(Path('catalog/full_asset_snapshot.json').read_text())
+          assert m['full_asset_snapshot_commit']==lock['commit']
+          assert not m['missing_packages']
+          assert set(m['files'])=={'PKHEX','HOME','LGPE','BDSP','SV','SWSH','ZA'}
+          assert m['files']['ZA']>0
+          assert all(x['native_evidence_coverage']==x['files'] for x in m['packages'])
+          r=ResourceResolver(p/'pokemon_resources_v2.sqlite','final-snapshot/image-assets')
+          with closing(sqlite3.connect(p/'pokemon_resources_v2.sqlite')) as db:
+              assert db.execute("PRAGMA integrity_check").fetchone()[0]=='ok'
+              assert not db.execute("PRAGMA foreign_key_check").fetchall()
+              assert db.execute("SELECT value FROM catalog_meta WHERE key='full_asset_snapshot_commit'").fetchone()[0]==lock['commit']
+              assert db.execute("SELECT COUNT(*) FROM asset_file").fetchone()[0]==sum(m['files'].values())
+              assert db.execute("SELECT COUNT(*) FROM modern_package").fetchone()[0]==7
+              for source,ns,kind,key,variant in db.execute("SELECT source_id,namespace,kind,business_key,variant FROM resource_lookup WHERE namespace IN ('LGPE.ResourceKey','BDSP.UnityObject','SV.TextureOutput','SWSH.NativeTexture','ZA.NativeTexture') AND status='verified' ORDER BY id"):
+                  assert r.resolve(source,ns,kind,key,variant)
+          assert r.pokemon(25)
+          assert r.resolve('HOME','LanguageID','language',9)
+          print('Complete seven-source catalog: all verified native aliases resolve.')
+          PY
+      - run: dotnet run --project tools/ModernStyleProbe/ModernStyleProbe.csproj --configuration Release -- build/full/pokemon_resources_v2.sqlite final-snapshot/image-assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokemon-resources-v2-seven-sources
+          path: build/full/
+          if-no-files-found: error

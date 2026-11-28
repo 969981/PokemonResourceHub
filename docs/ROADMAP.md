@@ -64,3 +64,8 @@ See [GAME_IMPORT_PLAN.md](GAME_IMPORT_PLAN.md). HUB-016 auxiliary inventory/mapp
 
 ## Actual image snapshot and unified V2
 HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f170f7. HUB-051/053: V2 runtime catalog and exact Resolver V1 implemented on stacked branch; real snapshot CI pending. HUB-052: modern type/language bridge only; canonical cross-game Species/Form, other item/ball domains remain open. HUB-056/062: C# read-only SDK implemented, compilation/smoke pending; upstream PKHeX integration not yet implemented.
+
+## Full catalog release gate
+- HUB-065/067/068: six-source database and HOME/LGPE type style regression accepted at 7f35ad1 (28,704 files, 68,025 lookup rows, 324 additional crosswalks).
+- HUB-071/072: full snapshot lock pending ZA/core and final Git commit; full workflow configured, no seven-source artifact yet.
+- Release blocker: resolve NU1903 SQLite native dependency warning, then rerun SDK tests.
