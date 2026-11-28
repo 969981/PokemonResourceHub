@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "games": [
+    {
+      "id": "RGBY",
+      "generation": 1,
+      "platforms": [
+        "GB"
+      ],
+      "editions": [
+        "Red",
+        "Green",
+        "Blue",
+        "Yellow"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "GSC",
+      "generation": 2,
+      "platforms": [
+        "GB",
+        "GBC"
+      ],
+      "editions": [
+        "Gold",
+        "Silver",
+        "Crystal"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "RSE",
+      "generation": 3,
+      "platforms": [
+        "GBA"
+      ],
+      "editions": [
+        "Ruby",
+        "Sapphire",
+        "Emerald"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "FRLG",
+      "generation": 3,
+      "platforms": [
+        "GBA"
+      ],
+      "editions": [
+        "FireRed",
+        "LeafGreen"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "COLO",
+      "generation": 3,
+      "platforms": [
+        "GC"
+      ],
+      "editions": [
+        "Colosseum"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "XD",
+      "generation": 3,
+      "platforms": [
+        "GC"
+      ],
+      "editions": [
+        "XD"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "BOXRS",
+      "generation": 3,
+      "platforms": [
+        "GC"
+      ],
+      "editions": [
+        "BoxRS"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "DPPt",
+      "generation": 4,
+      "platforms": [
+        "NDS"
+      ],
+      "editions": [
+        "Diamond",
+        "Pearl",
+        "Platinum"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "HGSS",
+      "generation": 4,
+      "platforms": [
+        "NDS"
+      ],
+      "editions": [
+        "HeartGold",
+        "SoulSilver"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "PBR",
+      "generation": 4,
+      "platforms": [
+        "Wii"
+      ],
+      "editions": [
+        "BattleRevolution"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "BW",
+      "generation": 5,
+      "platforms": [
+        "NDS"
+      ],
+      "editions": [
+        "Black",
+        "White"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "B2W2",
+      "generation": 5,
+      "platforms": [
+        "NDS"
+      ],
+      "editions": [
+        "Black2",
+        "White2"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "XY",
+      "generation": 6,
+      "platforms": [
+        "3DS"
+      ],
+      "editions": [
+        "X",
+        "Y"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "ORAS",
+      "generation": 6,
+      "platforms": [
+        "3DS"
+      ],
+      "editions": [
+        "OmegaRuby",
+        "AlphaSapphire"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "SM",
+      "generation": 7,
+      "platforms": [
+        "3DS"
+      ],
+      "editions": [
+        "Sun",
+        "Moon"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "USUM",
+      "generation": 7,
+      "platforms": [
+        "3DS"
+      ],
+      "editions": [
+        "UltraSun",
+        "UltraMoon"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "LGPE",
+      "generation": 7,
+      "platforms": [
+        "Switch"
+      ],
+      "editions": [
+        "LetsGoPikachu",
+        "LetsGoEevee"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "SWSH",
+      "generation": 8,
+      "platforms": [
+        "Switch"
+      ],
+      "editions": [
+        "Sword",
+        "Shield"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "BDSP",
+      "generation": 8,
+      "platforms": [
+        "Switch"
+      ],
+      "editions": [
+        "BrilliantDiamond",
+        "ShiningPearl"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "LA",
+      "generation": 8,
+      "platforms": [
+        "Switch"
+      ],
+      "editions": [
+        "LegendsArceus"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "SV",
+      "generation": 9,
+      "platforms": [
+        "Switch"
+      ],
+      "editions": [
+        "Scarlet",
+        "Violet"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "ZA",
+      "generation": 9,
+      "platforms": [
+        "Switch",
+        "Switch2"
+      ],
+      "editions": [
+        "LegendsZA"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "HOME",
+      "generation": null,
+      "platforms": [
+        "Switch",
+        "Mobile"
+      ],
+      "editions": [
+        "HOME"
+      ],
+      "status": "planned",
+      "kind": "service"
+    },
+    {
+      "id": "GO",
+      "generation": null,
+      "platforms": [
+        "Mobile"
+      ],
+      "editions": [
+        "GO"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "PKHEX",
+      "generation": null,
+      "platforms": [
+        "PC"
+      ],
+      "editions": [
+        "PKHeX"
+      ],
+      "status": "planned",
+      "kind": "compatibility"
+    },
+    {
+      "id": "STADIUM",
+      "generation": null,
+      "platforms": [
+        "N64"
+      ],
+      "editions": [
+        "StadiumJP",
+        "Stadium",
+        "Stadium2"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "RANCH",
+      "generation": null,
+      "platforms": [
+        "Wii"
+      ],
+      "editions": [
+        "MyPokemonRanch"
+      ],
+      "status": "planned",
+      "kind": "game"
+    },
+    {
+      "id": "BANK",
+      "generation": null,
+      "platforms": [
+        "3DS"
+      ],
+      "editions": [
+        "Bank"
+      ],
+      "status": "planned",
+      "kind": "service"
+    }
+  ]
+}

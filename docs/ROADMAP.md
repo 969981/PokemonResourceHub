@@ -1,0 +1,46 @@
+# 开发路线图
+
+状态：scaffold = 本次骨架；planned = 未实施；verified = 真实数据与 CI 验收完成。不得把空模块标记 verified。
+
+| ID | 任务 | 状态 |
+|---|---|---|
+| HUB-001 | 仓库骨架、AGENTS、架构与资源规范 | scaffold |
+| HUB-002 | 跨世代游戏注册表、版本命名空间 | scaffold |
+| HUB-003 | 资源分类、manifest 合同 | scaffold |
+| HUB-004 | 本地资产隔离及来源策略 | scaffold |
+| HUB-005 | SQLite V1、初始化与基本测试 | scaffold |
+| HUB-006 | canonical Species/Form 与原生映射 | planned |
+| HUB-007 | Item/Ball/Ribbon/Mark/Type ID 映射 | planned |
+| HUB-008 | Asset、来源、证据、转换记录 | scaffold |
+| HUB-009 | SHA256 内容去重、像素审计 | planned |
+| HUB-010 | PKHeX 导出器集成、固定上游 commit | planned |
+| HUB-011 | PKHeX 全量文件清点及资源导入 | planned |
+| HUB-012 | ResX alias、SpriteName 特殊规则对照 | planned |
+| HUB-013 | HOME manifest 导入 | planned |
+| HUB-014 | HOME 原版大立绘 | planned |
+| HUB-015 | HOME 原版盒子小图标 | planned |
+| HUB-016 | HOME UI、属性、语言等图标 | planned |
+| HUB-017 | Pokemon Resolver 精确查询/回退 | planned |
+| HUB-018 | 道具/球/缎带/属性/壁纸 Resolver | planned |
+| HUB-019 | .NET PKHeX adapter 及回归测试 | planned |
+| HUB-020–025 | ZA/SV/SWSH/BDSP/LGPE/LA 导入 | planned |
+| HUB-026–030 | 跨游戏缎带、属性、壁纸、出身/语言、覆盖率 | planned |
+| HUB-031–036 | 图片对比、资源浏览器、API、分包、HOME/PKHeX 接入 | planned |
+| HUB-037–038 | 3D、骨骼、动画、材质、地图 | planned |
+| HUB-039 | 前代接入总任务 | planned |
+| HUB-039A | GB/GBC：RGBY/GSC，原生索引及单色/色板 | planned |
+| HUB-039B | GBA：RSE/FRLG，正背面及异色调色板 | planned |
+| HUB-039C | GC/N64/Wii：独立衍生资源命名空间 | planned |
+| HUB-039D | NDS：DPPt/HGSS/BW/B2W2，图集与帧 | planned |
+| HUB-039E | 3DS：XY/ORAS/SM/USUM，原版图标与纹理 | planned |
+| HUB-040 | 上游差分 CI、版本化发布 | planned |
+
+## 验收关卡
+1. 骨架：目录、注册表、schema、合成 fixture CI 通过。
+2. PKHeX：完整目录、ResX 别名、未知资源、重复 hash、实际 resolver 与上游对照。
+3. HOME：每张大立绘/小图标可双向追溯；报告性别/形态/异色覆盖；不将其他用途图标混入。
+4. 现代游戏：按版本验收，未匹配保留未知；不以图片数量替代业务覆盖。
+5. 前代：以代表性 ROM 版本的合法本地导出样本验收，验证旧世代 ID、色板、正背面及区域差异。
+6. 发布：可重复构建，schema migration、包 checksum 与来源许可审计。
+
+近期 P0：先验收骨架，再完成 HUB-010～012 与 HUB-013～019。前代的合同设计已预留，无需重新设计目录。

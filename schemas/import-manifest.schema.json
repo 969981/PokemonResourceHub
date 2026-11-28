@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResourceHub import manifest V1 (draft)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_id",
+    "source_revision",
+    "game_release_id",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "game_release_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256",
+          "byte_size",
+          "category",
+          "usage",
+          "original_path"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "byte_size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "category": {
+            "type": "string"
+          },
+          "usage": {
+            "type": "string"
+          },
+          "original_path": {
+            "type": "string"
+          },
+          "native_id": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "variant": {
+            "type": "object"
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "mapping_status": {
+            "enum": [
+              "verified",
+              "inferred",
+              "unmapped",
+              "conflict",
+              "not_applicable"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
