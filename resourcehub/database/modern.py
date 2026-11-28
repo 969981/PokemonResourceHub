@@ -14,6 +14,9 @@ from tempfile import NamedTemporaryFile
 from resourcehub.catalog import ROOT
 from resourcehub.database.unified import load, safe_path, compact
 
+LGPE_TYPE_NAMES=("一般","格斗","飞行","毒","地面","岩石","虫","幽灵","钢","火","水","草","电","超能力","冰","龙","恶","妖精")
+LGPE_LOCALES={"jpn":"ja","eng":"en","fre":"fr","ger":"de","ita":"it","kor":"ko","sch":"zh-Hans","spa":"es","tch":"zh-Hant"}
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -109,7 +112,12 @@ def ingest(db,folder,m,rows,evidence):
             elif "item_id_candidate" in r:
                 bind(path,"LGPE.ItemResourceCandidate","item",r["item_id_candidate"],"",r,"core-icon-database.json")
             elif "icon_index" in r:
-                bind(path,"LGPE.TypeDisplayIndex","type",r["icon_index"],r["group"]+(":label" if r["text_variant"] else ":symbol"),r,"core-icon-database.json",status="verified")
+                index=r["icon_index"]
+                usage="label" if r["text_variant"] else "symbol"
+                bind(path,"LGPE.TypeDisplayIndex","type",index,r["group"]+":"+usage,r,"core-icon-database.json",status="verified")
+                if not 0<=index<18 or r["name_zh"]!=LGPE_TYPE_NAMES[index] or r["name_message_id"]!=f"TYPENAME_{index+(index>=9):03d}":
+                    raise ValueError("LGPE type semantic crosswalk changed")
+                bind(path,"MoveType","type",index,LGPE_LOCALES[r["group"]]+":"+usage,r,"PKHeX MoveType.cs + LGPE typename.json + core-icon-database.json",status="verified_crosswalk")
             linked.add(path)
     elif game=="BDSP":
         for r in load(get_evidence("bdsp_image_lookup.json")):
@@ -181,7 +189,7 @@ def extend(database,assets,output,*,allow_partial=False):
                 reports=[ingest(db,*p) for p in packages]
                 db.execute("INSERT INTO catalog_meta VALUES ('modern_package_status',?)",("complete" if actual==expected else "partial",))
                 if db.execute("PRAGMA foreign_key_check").fetchone() or db.execute("PRAGMA integrity_check").fetchone()[0]!="ok": raise ValueError("integrity failure")
-                report={"schema_version":2,"packages":reports,"missing_packages":sorted([list(x) for x in expected-actual]),"files":dict(db.execute("SELECT source_id,COUNT(*) FROM asset_file GROUP BY source_id")),"unique_content":db.execute("SELECT COUNT(*) FROM content_asset").fetchone()[0],"lookup_rows":db.execute("SELECT COUNT(*) FROM resource_lookup").fetchone()[0],"verified_new_pkhex_crosswalk":0}
+                report={"schema_version":2,"packages":reports,"missing_packages":sorted([list(x) for x in expected-actual]),"files":dict(db.execute("SELECT source_id,COUNT(*) FROM asset_file GROUP BY source_id")),"unique_content":db.execute("SELECT COUNT(*) FROM content_asset").fetchone()[0],"lookup_rows":db.execute("SELECT COUNT(*) FROM resource_lookup").fetchone()[0],"verified_new_pkhex_crosswalk":db.execute("SELECT COUNT(*) FROM resource_lookup WHERE source_id NOT IN ('PKHEX','HOME') AND status='verified_crosswalk'").fetchone()[0]}
         tmp.replace(output)
     finally: tmp.unlink(missing_ok=True)
     return report

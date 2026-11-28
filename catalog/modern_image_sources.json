@@ -54,7 +54,10 @@
     "packages": {
       "LGPE/core": 15246731970,
       "BDSP/core": 15246474175,
-      "SV/ribbons": 15246209605
+      "SV/ribbons": 15246209605,
+      "SV/pokemon": 15247320148,
+      "SWSH/core": 15245824546,
+      "SV/items": 15247055308
     }
   }
 }
