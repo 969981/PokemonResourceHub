@@ -1,0 +1,192 @@
+[
+  {
+    "ball_id": 0,
+    "item_id": 0,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 1,
+    "item_id": 1,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 2,
+    "item_id": 2,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 3,
+    "item_id": 3,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 4,
+    "item_id": 4,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 5,
+    "item_id": 5,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 6,
+    "item_id": 6,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 7,
+    "item_id": 7,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 8,
+    "item_id": 8,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 9,
+    "item_id": 9,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 10,
+    "item_id": 10,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 11,
+    "item_id": 11,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 12,
+    "item_id": 12,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 13,
+    "item_id": 13,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 14,
+    "item_id": 14,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 15,
+    "item_id": 15,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 16,
+    "item_id": 16,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 17,
+    "item_id": 492,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 18,
+    "item_id": 493,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 19,
+    "item_id": 494,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 20,
+    "item_id": 495,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 21,
+    "item_id": 496,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 22,
+    "item_id": 497,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 23,
+    "item_id": 498,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 24,
+    "item_id": 499,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 25,
+    "item_id": 576,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 26,
+    "item_id": 851,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 27,
+    "item_id": 1785,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 28,
+    "item_id": 1710,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 29,
+    "item_id": 1711,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 30,
+    "item_id": 1712,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 31,
+    "item_id": 1713,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 32,
+    "item_id": 1746,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 33,
+    "item_id": 1747,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 34,
+    "item_id": 1748,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 35,
+    "item_id": 1749,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 36,
+    "item_id": 1750,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  },
+  {
+    "ball_id": 37,
+    "item_id": 1771,
+    "source": "PKHeX.Core/Game/GameStrings/GameStrings.cs"
+  }
+]
