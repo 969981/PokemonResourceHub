@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "status": "pending",
-  "commit": null,
+  "status": "ready",
+  "commit": "c0addc5840a3cf21c9199ecb6ee1c9ea718189c0",
   "repository": "969981/PokemonResourceHub",
   "branch": "assets/modern-games-import",
   "materialization_run_id": 46103779382,
@@ -23,7 +23,11 @@
     "lookup_rows": 68025,
     "verified_new_pkhex_crosswalk": 324
   },
-  "blockers": [
-    "ZA/core export and final Git commit not confirmed"
-  ]
+  "blockers": [],
+  "materialized_packages": {
+    "count": 7,
+    "files": 49023,
+    "za_files": 35208,
+    "manifest_blob_sha": "77708ba7362397015c09a1103dc197677fecee33"
+  }
 }
