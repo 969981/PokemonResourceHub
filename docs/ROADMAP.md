@@ -114,3 +114,5 @@ Accepted CI 46108746261: 1,003 image records / 991 unique PNGs, 160 character im
 ## Image business mapping V1
 - HUB-090: readable names and source-scoped Pokemon/item export implemented; real CI pending.
 - HUB-091: native item selectors, localization and canonical cross-game form mapping pending.
+
+- HUB-098–100: native table joins and named PNG export implemented; real original-data CI pending.
