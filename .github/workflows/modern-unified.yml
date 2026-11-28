@@ -80,6 +80,10 @@ jobs:
           assert resolve_type(r,9,'zh-Hans','label',('ZA',)) is None
           print('Modern package runtime lookups and type style switch passed.')
           PY
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project tools/ModernStyleProbe/ModernStyleProbe.csproj --configuration Release -- build/modern/pokemon_resources_v2.sqlite snapshot/image-assets
       - uses: actions/upload-artifact@v4
         with:
           name: modern-unified-catalog-partial

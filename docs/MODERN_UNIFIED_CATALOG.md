@@ -8,3 +8,6 @@ After the asset branch's final commit, check out that commit as the asset root a
 
 ## Second real-package regression
 First CI passed with 19,415 files and 36,258 lookups. Expanded regression includes completed SV Pokemon (2038), items (2558) and SWSH (4693) artifacts. LGPE 18 modern type names reviewed against pinned message table and PKHeX MoveType; 324 language/usage aliases added, awaiting CI. Explicit source order for modern types preserves locale and usage. No automatic Pokemon form or item ID crosswalk.
+
+## Full snapshot builder and C# style API
+After the seven-package asset commit is confirmed, use a clean checkout at that exact full SHA and run `python -m resourcehub.database.full_snapshot --db build/base.sqlite --snapshot final-snapshot --commit FULL_SHA --out build/full.sqlite`. It rehashes all base images against V2, validates all seven package manifests and indexes, then records the final asset commit in the database. This is not yet a pinned release; the final asset SHA is pending. C# TypeStyleResolver.ResolveTypeStyle supports verified HOME/LGPE modern attributes with explicit locale, usage and ordered sources; a smoke probe is included. Other business domains still require reviewed crosswalks.
