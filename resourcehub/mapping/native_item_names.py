@@ -8,7 +8,7 @@ from resourcehub.mapping.native_items import SPECS
 ROOTS={
  "ZA":"Unpack/v2.0.2/romfs/arc/data.trpfs/virtual_converted/ik_message/dat",
  "SWSH":"Unpack/v1.3.2/parsed/bin/message",
- "SV":"Unpack/4.0.0/romfs/arc/data.trpfs/semantic_exports/verified_names_itemname.csv",
+ "SV":"Unpack/4.0.0/romfs/arc/data.trpfs/virtual_converted/message/dat",
 }
 LANG={"Simp_Chinese":"zh-Hans","Trad_Chinese":"zh-Hant","JPN":"ja","JPN_KANJI":"ja-Kanji","English":"en","French":"fr","German":"de","Italian":"it","Korean":"ko","Spanish":"es","LATAM":"es-419"}
 FIELDS=("game","version","item_id","language","display_name","label","ordinal","label_hash","message_source","label_source","message_sha256","label_sha256","source_revision","status")
@@ -31,10 +31,21 @@ def id_from_label(label):
 
 def entries(game,root):
     if game=="SV":
-        p=root/ROOTS[game];b,h=read(p)
-        for r in csv.DictReader(b.decode("utf-8-sig").splitlines()):
-            if r["domain"]!="itemname" or r["text_status"]!="DECODED":continue
-            yield (r["language"],r["label"],int(r["ordinal"]),r["hash64"],r["text"],ROOTS[game],ROOTS[game],h,h)
+        for lang in LANG:
+            base=root/ROOTS[game]/lang/"common"
+            p,q=base/"itemname.messages.csv",base/"itemname.labels.csv"
+            if not p.exists() and not q.exists():continue
+            b,bh=read(p);c,ch=read(q)
+            labels={}
+            for r in csv.DictReader(c.decode("utf-8-sig").splitlines()):
+                i=int(r["ordinal"])
+                if i in labels:raise ValueError("duplicate SV label ordinal")
+                labels[i]=(r["label"],r["hash64"])
+            for r in csv.DictReader(b.decode("utf-8-sig").splitlines()):
+                if r["text_status"]!="DECODED":continue
+                i=int(r["ordinal"])
+                if labels.get(i)!=(r["label"],r["hash64"]):raise ValueError("SV label crosscheck")
+                yield (lang,r["label"],i,r["hash64"],r["text"],p.relative_to(root).as_posix(),q.relative_to(root).as_posix(),bh,ch)
         return
     for lang in LANG:
         base=root/ROOTS[game]/lang/"common"
