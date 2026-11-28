@@ -25,12 +25,8 @@ jobs:
           set -euo pipefail
           git fetch origin main
           while read -r branch expected; do
-            if [ "$branch" = 'assets/full-game-images' ]; then
-              for run in 46109461365 46109461345 46109461373; do
-                gh run watch "$run" --interval 15
-                test "$(gh run view "$run" --json status --jq .status)" = completed
-              done
-            fi
+            test "$(gh run view 46129388890 --json conclusion --jq .conclusion)" = success
+            test "$(gh release view native-item-catalog-v1-pokopia-v5 --json isDraft,isPrerelease,assets --jq '(.isDraft == false) and (.isPrerelease == false) and ([.assets[].name] | sort == ["SHA256SUMS.txt","native-item-rebuild-inputs-v1.zip","native-item-standard-images-v1.zip","nine-source-native-item-catalog-v1.zip"])')" = true
             actual=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
             if [ -z "$actual" ]; then echo "Already absent: $branch"; continue; fi
             if [ "$actual" != "$expected" ]; then echo "Preserve moved branch: $branch"; continue; fi
@@ -39,13 +35,5 @@ jobs:
             if [ "$open" != 0 ]; then echo "Preserve branch used by open PR: $branch"; continue; fi
             git push --force-with-lease="refs/heads/$branch:$expected" origin ":refs/heads/$branch"
           done <<'BRANCHES'
-          feat/pkhex-resource-baseline a91a69a885dd8f74171897f000dd4d2638667a25
-          feat/pkhex-v03-home-import 9a12328bbe29e74d6231a0e63b849a29a5b4e766
-          feat/unified-resource-db-v2 592ae91d075f047ce72162532b16a71b80a0b062
-          feat/pkhex-drawing-adapter-crosswalk 49f10d1fab3e609e7858c3445bb29c2dbf470000
-          feat/modern-unified-catalog 71c9f88a39e1b8de4092c3eb4d5934de327c1c65
-          feat/home-delta-eight-source 98c8f3f665f8743532d841dfcd17faec8c9882b0
-          assets/initial-image-import 3f170f7a121491084796a845cbc62a21c9d32724
-          assets/modern-games-import c0addc5840a3cf21c9199ecb6ee1c9ea718189c0
-          assets/full-game-images 2929f4d4a740d92f09dd2cf2e4a672532d7af8ba
+          feat/image-business-mapping-v1 e412d8a324ba7afa1e3b3c0bc15861c3d7b42c90
           BRANCHES
