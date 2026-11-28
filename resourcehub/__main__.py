@@ -13,12 +13,18 @@ def main():
     pkhex.add_argument("--source", required=True)
     pkhex.add_argument("--out", required=True)
     pkhex.add_argument("--strict", action="store_true")
+    home = sub.add_parser("import-home")
+    home.add_argument("--source", required=True)
+    home.add_argument("--out", required=True)
     args = parser.parse_args()
     if args.command == "validate-catalog":
         print(f"Validated {validate_catalog(load_catalog())} game/source families")
     elif args.command == "import-pkhex":
         from resourcehub.importers.pkhex import export
         print(json.dumps(export(args.source, args.out, strict=args.strict), indent=2))
+    elif args.command == "import-home":
+        from resourcehub.importers.home import export
+        print(json.dumps(export(args.source, args.out), indent=2))
     elif args.command == "init-db":
         print(init_db(args.out))
 

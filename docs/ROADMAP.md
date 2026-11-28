@@ -47,3 +47,17 @@
 
 ### Follow-up acceptance
 Bootstrap 4/4 passed (ea15ab4). Full audit failed on text encoding before manifest; strict BOM decoder and compiled upstream Personal/SpriteName probe added. Real output, parity, special aliases and canonical cross-game forms remain pending verification.
+
+## V0.3 work (PR branch)
+V0.2 merge 2b04f24: 7405/7405 ResX, 7122 distinct hashes, 15689 Personal rows, 16580 form mappings, 1408896 direct SpriteName vectors, zero mismatch.
+| ID | Scope | Status |
+|---|---|---|
+| HUB-041–043 | Special keys, gmax, egg, empty, unknown, Shadow Lugia | implemented; actual counts pending |
+| HUB-044–045 | Actual Windows Drawing base image and fallback probe | partial; CI pending; Totem and overlay pixels excluded |
+| HUB-046–048 | Item lumps, ribbon counts, wallpaper rules | planned |
+| HUB-049 | Full decoded pixel SHA256 | planned |
+| HUB-050 | Cross-game semantic forms | planned |
+| HUB-013–015 | HOME pinned core selector, portrait and icon import | implemented; real CI pending |
+
+## HOME auxiliary and cross-game integration
+See [GAME_IMPORT_PLAN.md](GAME_IMPORT_PLAN.md). HUB-016 auxiliary inventory/mapping implemented pending actual CI; HUB-051–056 unified catalog, semantic crosswalk, resolver, modern/legacy adapters and SDK planned. HOME portrait dimension mismatch is quarantined and audited, not resized or hidden.

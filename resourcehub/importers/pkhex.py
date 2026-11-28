@@ -12,6 +12,7 @@ from contextlib import closing
 from pathlib import Path
 from resourcehub.catalog import ROOT
 from resourcehub.database import init_db
+from resourcehub.mapping.pkhex_special import classify_special
 
 PROJECTS = ("PKHeX.Drawing.PokeSprite", "PKHeX.Drawing.Misc", "PKHeX.WinForms")
 EXTENSIONS = {".png", ".gif", ".bmp", ".jpg", ".jpeg", ".ico", ".webp", ".svg"}
@@ -23,6 +24,7 @@ FIELDS = {
     "sprite_candidates": ("project", "resource_key", "species", "form", "gender", "shiny", "form_argument", "style", "suffix", "status"),
     "business_aliases": ("project", "resource_key", "kind", "id", "namespace", "variant", "status", "source"),
     "localization": ("category", "language", "entry_index", "text", "source"),
+    "special_sprites": ("project", "resource_key", "kind", "species", "base_form_candidate", "shiny", "style", "status"),
     "issues": ("kind", "locator", "detail"),
     "source_files": ("path", "sha256"),
 }
@@ -210,8 +212,11 @@ def export(source, out, *, strict=False):
                 bound.add(rel)
                 add("aliases", project, key, rel, evidence(resx), "verified")
                 if files[rel]["category"] == "pokemon":
+                    special = classify_special(key)
                     candidate = sprite_candidate(key)
-                    if candidate and candidate[0] in enums["species"]:
+                    if special:
+                        add("special_sprites", project, key, *special, "classified_key")
+                    elif candidate and candidate[0] in enums["species"]:
                         add("sprite_candidates", project, key, *candidate)
                     else:
                         issue("special_sprite_key", key, rel)
@@ -264,7 +269,7 @@ def export(source, out, *, strict=False):
             writer.writeheader()
             writer.writerows(rows[name])
         (out / "json" / (name+".json")).write_text(json.dumps(rows[name],ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    report = {"source_commit":actual,"schema_version":1,"exporter_version":"0.2.0",
+    report = {"source_commit":actual,"schema_version":1,"exporter_version":"0.3.0",
               "tables":{k:len(v) for k,v in rows.items()},
               "categories":dict(sorted(Counter(r["category"] for r in rows["files"]).items())),
               "unique_file_hashes":len(counts),"duplicate_file_count":sum(v-1 for v in counts.values()),
