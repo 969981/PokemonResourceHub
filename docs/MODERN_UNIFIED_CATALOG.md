@@ -1,0 +1,7 @@
+# Modern unified catalog V2 extension
+
+The initial real-package CI verifies three completed artifacts from run 46103779382: LGPE/core 725, BDSP/core 3688, SV/ribbons 113. This is a partial verification, not a final asset commit. The original PKHeX and HOME snapshot remains fixed. The extension also implements parsers for ZA, SWSH and SV remaining groups; those paths require actual CI verification after package completion.
+
+All bytes and evidence hashes are rechecked, with exact PNG inventory, dimensions, source revision and package group checks. Existing source identities, SHA256 deduplication and resolver schema remain compatible. New modern_package and modern_evidence tables retain the source provenance and full native records. Exact source resource names, Unity object keys and texture output paths are accessible through existing Python/.NET Resolve. A verified raw resource key is not a verified PKHeX business mapping. Candidate IDs are opt-in only, and no cross-game form equivalence is asserted.
+
+After the asset branch's final commit, check out that commit as the asset root and execute build-unified then python -m resourcehub.database.modern --db build/base.sqlite --assets snapshot/image-assets --out build/modern.sqlite. Without --allow-partial all seven packages are required. Pin the final commit in the release workflow after verifying Git contents and manifest; do not confuse temporary artifact materialization with committed PNGs. Package evidence and new crosswalks need separate semantic review before enabling automatic game-style replacement.

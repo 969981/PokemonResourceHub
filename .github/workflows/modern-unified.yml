@@ -1,0 +1,63 @@
+name: Modern game unified catalog
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  partial-real-packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v4
+        with:
+          ref: 3f170f7a121491084796a845cbc62a21c9d32724
+          path: snapshot
+          sparse-checkout: image-assets
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: modern-LGPE-core
+          run-id: 46103779382
+          github-token: ${{ github.token }}
+          path: modern-download/modern-LGPE-core
+      - uses: actions/download-artifact@v4
+        with:
+          name: modern-BDSP-core
+          run-id: 46103779382
+          github-token: ${{ github.token }}
+          path: modern-download/modern-BDSP-core
+      - uses: actions/download-artifact@v4
+        with:
+          name: modern-SV-ribbons
+          run-id: 46103779382
+          github-token: ${{ github.token }}
+          path: modern-download/modern-SV-ribbons
+      - run: python -m unittest discover -s tests -v
+      - run: python -m resourcehub build-unified --snapshot snapshot --out build/base.sqlite
+      - run: python -m tools.stage_modern_ci_inputs
+      - name: Verify real modern package bytes and native aliases
+        run: |
+          mkdir -p build/modern
+          python -m resourcehub.database.modern --db build/base.sqlite --assets snapshot/image-assets --out build/modern/pokemon_resources_v2.sqlite --allow-partial | tee build/modern/manifest.json
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          from resourcehub.resolver import ResourceResolver
+          r=ResourceResolver('build/modern/pokemon_resources_v2.sqlite','snapshot/image-assets')
+          with sqlite3.connect('build/modern/pokemon_resources_v2.sqlite') as db:
+              assert dict(db.execute("SELECT source_id,COUNT(*) FROM asset_file GROUP BY source_id"))=={'BDSP':3688,'HOME':7484,'LGPE':725,'PKHEX':7405,'SV':113}
+              for source,ns,kind,key,variant in db.execute("SELECT source_id,namespace,kind,business_key,variant FROM resource_lookup WHERE namespace IN ('LGPE.ResourceKey','BDSP.UnityObject','SV.TextureOutput') AND status='verified' ORDER BY id LIMIT 10000"):
+                  assert r.resolve(source,ns,kind,key,variant)
+              assert db.execute("SELECT COUNT(*) FROM resource_lookup WHERE source_id IN ('LGPE','BDSP','SV') AND status='verified_crosswalk'").fetchone()[0]==0
+          assert r.pokemon(25) and r.resolve('HOME','LanguageID','language',9)
+          print('Modern package runtime lookups and baseline regressions passed.')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modern-unified-catalog-partial
+          path: build/modern/
