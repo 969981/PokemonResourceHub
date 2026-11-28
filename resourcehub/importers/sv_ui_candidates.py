@@ -1,6 +1,7 @@
 """SV UI candidate selection and native member decoding, not a verified character selector."""
 import argparse
 import collections
+from contextlib import closing
 import csv
 import hashlib
 import json
@@ -64,7 +65,7 @@ def make_plan(evidence, out, expected=24054):
     return rows
 
 def index_db(out, rows):
-    with sqlite3.connect(out/"CharacterResourceCandidates.sqlite") as db:
+    with closing(sqlite3.connect(out/"CharacterResourceCandidates.sqlite")) as db, db:
         db.executescript("""
         PRAGMA foreign_keys=ON;
         CREATE TABLE asset(sha256 TEXT PRIMARY KEY, path TEXT NOT NULL UNIQUE, width INTEGER NOT NULL,height INTEGER NOT NULL);
