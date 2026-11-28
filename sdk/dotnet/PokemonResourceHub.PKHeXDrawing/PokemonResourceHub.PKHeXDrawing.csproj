@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UpstreamDir Condition="'$(UpstreamDir)' == ''">../../../upstream/PKHeX</UpstreamDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PokemonResourceHub/PokemonResourceHub.csproj" />
+    <ProjectReference Include="$(UpstreamDir)/PKHeX.Core/PKHeX.Core.csproj" />
+    <ProjectReference Include="$(UpstreamDir)/PKHeX.Drawing.PokeSprite/PKHeX.Drawing.PokeSprite.csproj" />
+  </ItemGroup>
+</Project>

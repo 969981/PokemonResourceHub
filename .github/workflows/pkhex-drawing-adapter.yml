@@ -1,0 +1,38 @@
+name: PKHeX Drawing adapter and crosswalk
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/checkout@v4
+        with:
+          repository: kwsch/PKHeX
+          ref: a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          path: upstream/PKHeX
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3f170f7a121491084796a845cbc62a21c9d32724
+          path: snapshot
+          sparse-checkout: image-assets
+          persist-credentials: false
+      - run: python -m resourcehub build-unified --snapshot snapshot --out build/pokemon_resources_v2.sqlite
+      - run: dotnet run --project tools/PKHeXAdapterProbe/PKHeXAdapterProbe.csproj -c Release -- build/pokemon_resources_v2.sqlite snapshot/image-assets build/adapter
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pkhex-adapter-crosswalk-evidence
+          path: build/adapter/
+          if-no-files-found: warn
