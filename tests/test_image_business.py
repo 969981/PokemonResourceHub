@@ -1,6 +1,6 @@
 import unittest
 import sqlite3
-from resourcehub.mapping.image_business import classify,records
+from resourcehub.mapping.image_business import classify,records,tokens
 
 def row(**kw):
     r=dict(source_id="ZA",category="items",usage="native_texture",file_status="indexed",
@@ -49,3 +49,12 @@ class ImageBusinessTests(unittest.TestCase):
         self.assertEqual(len(rs),2)
         self.assertEqual({r["business_key"] for r in rs},{"1","2"})
         self.assertTrue(any("master_ball" in r["named_path"] for r in rs))
+
+    def test_searchable_tokens_not_crosswalk(self):
+        r=tokens("pokemon","HOME.PokemonSelector","[25,0,0,0,0,0,0]",
+                 "poke_icon_0025_000_mf_n_00000000_f_r")
+        self.assertEqual((r["species_token"],r["form_token"],r["gender_token"],r["shiny_token"]),(25,0,"mf","r"))
+        item=tokens("item","SWSH.NativeItemID","85","item_0085")
+        self.assertEqual(item["native_item_token"],85)
+        self.assertIsNone(item["verified_item_id"])
+        self.assertEqual(tokens("item","PKHeX.ModernItemIndex","85","item_0085")["verified_item_id"],85)
