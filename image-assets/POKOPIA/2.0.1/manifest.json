@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "game": "POKOPIA",
+  "version": "2.0.1",
+  "source_repository": "969981/poko_resources",
+  "source_revision": "b6e9bdb390a7e50657e425436b4c50f5fe301db7",
+  "files": 6545,
+  "unique_content": 6153,
+  "categories": {
+    "items": 1619,
+    "pokemon": 635,
+    "villagers": 307,
+    "skills": 14,
+    "reactions": 40,
+    "ui_textures": 3930
+  },
+  "planned_categories": {
+    "items": 1619,
+    "pokemon": 636,
+    "villagers": 307,
+    "skills": 14,
+    "reactions": 40,
+    "ui_textures": 3930
+  },
+  "upstream_hash_matches": 5872,
+  "evidence": [
+    {
+      "path": "_evidence/Items/Native_2.0.1/native_icon_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Items/Native_2.0.1/native_icon_manifest.csv",
+      "sha256": "fa6ee9425f671f75c551db17f6805032abfec9df76778f3fb63dac5043758a42"
+    },
+    {
+      "path": "_evidence/Items/Native_2.0.1/native_icon_complete_catalog.csv",
+      "source_path": "UnPack/2.0.1/Resources/Items/Native_2.0.1/native_icon_complete_catalog.csv",
+      "sha256": "e81b5c18e570f505d6a85902825e04cabb53b6a6d036da8368d1cafda6f39b94"
+    },
+    {
+      "path": "_evidence/Items/Native_2.0.1/Extra14Candidates/manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Items/Native_2.0.1/Extra14Candidates/manifest.csv",
+      "sha256": "eb9506e9b04fcb037737cb1534e7564444c3c7ff398dbdcbb5031e150fdffd62"
+    },
+    {
+      "path": "_evidence/Items/Native_2.0.1/Extra272Candidates/manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Items/Native_2.0.1/Extra272Candidates/manifest.csv",
+      "sha256": "b77a420407c32272d3bc01c40086f9b3dbbe6f591d19a0901cff583adf05198c"
+    },
+    {
+      "path": "_evidence/Pokemon/NativeCandidates/pokemon_native_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Pokemon/NativeCandidates/pokemon_native_manifest.csv",
+      "sha256": "0e4e52539abfa3a9261cf617cd2850c371206c195b8c07a0d17f18e7ded6bb38"
+    },
+    {
+      "path": "_evidence/Pokemon/NativeRecoveryM25/m25_5_native_icon_export_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Pokemon/NativeRecoveryM25/m25_5_native_icon_export_manifest.csv",
+      "sha256": "221c7f06421051aebdad9e3cc825987f6973c67ecc64a19e0f0dce00eccac7e4"
+    },
+    {
+      "path": "_evidence/Pokemon/NativeRecoveryM25/m25_8_complete_native_629_kids_icon_source_index.csv",
+      "source_path": "UnPack/2.0.1/Resources/Pokemon/NativeRecoveryM25/m25_8_complete_native_629_kids_icon_source_index.csv",
+      "sha256": "226a3bb5db4c18375145d000862b287c1c54da4d54b341ebf58581b650b552c3"
+    },
+    {
+      "path": "_evidence/Pokemon/pokemon_identity_crosswalk.csv",
+      "source_path": "UnPack/2.0.1/Resources/Pokemon/pokemon_identity_crosswalk.csv",
+      "sha256": "62b3bb8c2b01b3f32640bdf58a201be78919b48975e5d40bec1d2e2db35dba4b"
+    },
+    {
+      "path": "_evidence/Villagers/Native_2.0.1/native_icon_crosswalk.csv",
+      "source_path": "UnPack/2.0.1/Resources/Villagers/Native_2.0.1/native_icon_crosswalk.csv",
+      "sha256": "08a7d23ff0135cae0e32734191c4c8a3ac8bdd86f23cf758f92468256575254c"
+    },
+    {
+      "path": "_evidence/Villagers/Native_2.0.1/M25/m25_6_complete_378_villager_candidate_inventory.csv",
+      "source_path": "UnPack/2.0.1/Resources/Villagers/Native_2.0.1/M25/m25_6_complete_378_villager_candidate_inventory.csv",
+      "sha256": "207e380609dcdbcefd6af9aec701b83fdf0ab3f990f46feed0848c9b01aa7eb9"
+    },
+    {
+      "path": "_evidence/Skills/Native_2.0.1/native_icon_crosswalk.csv",
+      "source_path": "UnPack/2.0.1/Resources/Skills/Native_2.0.1/native_icon_crosswalk.csv",
+      "sha256": "a0136ebe85874af0d02a825c1c3ac60ccd98b76a7b9cfed52f4d70ee9e0771cd"
+    },
+    {
+      "path": "_evidence/Reactions/Native_2.0.1/native_icon_crosswalk.csv",
+      "source_path": "UnPack/2.0.1/Resources/Reactions/Native_2.0.1/native_icon_crosswalk.csv",
+      "sha256": "0f4666f62aad8c26c19f08f019e723c0f475e841513a2e9dd9b0df97db533699"
+    },
+    {
+      "path": "_evidence/Textures/Indexes/native_misc_png_catalog.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/Indexes/native_misc_png_catalog.csv",
+      "sha256": "414f27ca2ba02f68d92f188306d41dfb161b7325220cfe18fb4ed8290cea3e09"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_00/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_00/misc_native_sample_manifest.csv",
+      "sha256": "33e3d1095625b3ce0ad6ede2bc93cf098f731ecdc580be9f2434fea0ee5b2cda"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_01/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_01/misc_native_sample_manifest.csv",
+      "sha256": "6b086fa2f18b6b66c6d7e0eb279d05f69a9d640eeb5a69a77ca3433661d4fe3c"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_02/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_02/misc_native_sample_manifest.csv",
+      "sha256": "12875b429df30dcfeac8eb3649a8e1e4986fd589a741de6edded466837f1dbeb"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_03/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_03/misc_native_sample_manifest.csv",
+      "sha256": "e53800b2add86bd460f29b09322a510d4d3d00cf5be6d3918508aeb71d17cf27"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_04/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_04/misc_native_sample_manifest.csv",
+      "sha256": "752529edcd63954d3149261bf010993b4d55d405e824d12ef5540f6bf91a2a84"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_05/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_05/misc_native_sample_manifest.csv",
+      "sha256": "cf76cd3236bb638cc8ce0804119f341441c01e06c6ff63c874c8a418aef07969"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_06/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_06/misc_native_sample_manifest.csv",
+      "sha256": "aa652f39edaec8aa9fab0f1b8aef9edab0eba9d41a97393f1ac6320f72b4eccf"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_07/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_07/misc_native_sample_manifest.csv",
+      "sha256": "1dbf8559815c3f331d70532bead5f9f524b3f4b4b2addd06f385b744ddd77100"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_08/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_08/misc_native_sample_manifest.csv",
+      "sha256": "ea748b220f131b432e85065fd8ff999f8c56dfe7e541f502bcb9976f0312af33"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_09/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_09/misc_native_sample_manifest.csv",
+      "sha256": "b38766ff46cb798ad65bff84888c8b3f9118e0581fa8b02697c18fe6ed380241"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_10/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_10/misc_native_sample_manifest.csv",
+      "sha256": "4c87f718ceeaafdfe2caf8a9699baeb3bb09b2cbaa9024467bb7a1fea1df0ecc"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_11/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_11/misc_native_sample_manifest.csv",
+      "sha256": "1699f1464de906341eb0b0ec83e5045185f7c3581de7e9c467c13206340af2ce"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_12/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_12/misc_native_sample_manifest.csv",
+      "sha256": "407439b54e71c111c34a7cfadb69d9f1efcc746f0a614f1ed63130d9469020e1"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_13/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_13/misc_native_sample_manifest.csv",
+      "sha256": "e4a94601c19347a5df68b20b0620e892954c9e425338fe089b39f90a867b3be7"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_14/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_14/misc_native_sample_manifest.csv",
+      "sha256": "a959da96d43cb39db8c21359bdbed8b2db2e275543e5af56303f657c221ef780"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_15/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_15/misc_native_sample_manifest.csv",
+      "sha256": "25c877dd05806d558139873f9014613cae642447dc0a71bf58bca91c8d6adea3"
+    },
+    {
+      "path": "_evidence/Textures/MiscNativeBatches/batch_16/misc_native_sample_manifest.csv",
+      "source_path": "UnPack/2.0.1/Resources/Textures/MiscNativeBatches/batch_16/misc_native_sample_manifest.csv",
+      "sha256": "ee37991fa52762e181fb5efeb9dc916078a7e3b897dd053e7d9e188424d834a0"
+    }
+  ],
+  "mapping_status": "candidate_only",
+  "coverage_status": "selected_native_exports_not_complete_game"
+}
