@@ -12,3 +12,22 @@ textures retain all mappings. Only exact static links generate named PNGs;
 ZA InternalName is internal text, not localization. CSV, JSONL, SQLite and
 manifest accompany copies, original image-assets is unchanged. CI acceptance,
 native localized names, zero-pad/runtime proof and unified SDK are pending.
+
+## V1 acceptance (run 46110740963)
+
+ZA: 535 static IDs / 535 records, 375 distinct source PNG paths.
+SV: 827 static IDs / 1148 records, 259 paths, 307 padding candidates, 14 unresolved.
+SWSH: 964 static IDs / 1608 records, 477 paths, 644 placeholders.
+Artifact 15249925199 contains 2330 files. No runtime claims.
+
+## V1.1 localization
+
+Native DAT/TBL decoded JSON for ZA and SWSH, verified native name CSV for SV,
+all at the existing pinned upstream commits. Join message ordinal to label,
+then numeric ITEMNAME label suffix to game-local ID, not ordinal to ID.
+Status static_label_match is a label-level relationship, not runtime proof.
+Export native-item-names CSV/JSONL, per-language coverage manifest, and a
+native_item_name table and native_item_image_localized view in the separate
+native-items.sqlite. Four priority languages required; additional available
+languages included. No changes to the existing unified catalog or image-assets.
+SV padding candidates remain non-publishable until native selector evidence.
