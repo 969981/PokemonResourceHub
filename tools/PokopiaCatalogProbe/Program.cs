@@ -1,0 +1,11 @@
+using PokemonResourceHub;
+if(args.Length!=2)throw new ArgumentException("database, image root");
+var p=new PokopiaCatalog(args[0],args[1]);
+if(p.GetItem(6,"zhs")?.Name!="成熟的蘑菇")throw new Exception("item localization mismatch");
+if(p.GetItem(4599,"en") is null||p.GetSkill(60) is null||p.GetReaction(127) is null)throw new Exception("native slots lost");
+if(p.GetItemImage(6) is not null||p.GetItemImage(6,allowCandidate:true) is null)throw new Exception("candidate gate failed");
+if(p.GetTextForms(4646,1).Count!=6)throw new Exception("native text forms lost");
+if(p.GetVillagerPortraitCandidates("1").Count==0)throw new Exception("villager references lost");
+var old=new ResourceCatalog(args[0],args[1]);
+if(old.GetHomeLanguageImage(9) is null)throw new Exception("eight-source compatibility regression");
+Console.WriteLine("Nine-source .NET SDK acceptance passed.");

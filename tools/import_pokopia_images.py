@@ -92,10 +92,20 @@ def build(checkout, dest):
                 if digest(target)!=sha: raise ValueError("copy SHA mismatch")
                 rows.append({"path":target.relative_to(dest).as_posix(),"source_path":source_path,"sha256":sha,"byte_size":p.stat().st_size,"width":w,"height":h,"category":category,"mapping_status":"native_texture_candidate","upstream_hash_matched":source_path in hashes})
                 count += 1
-        if count != expected: raise ValueError(f"{category}: {count} != {expected}")
+        # The pinned checkout is authoritative; independently enumerate the tracked files.
+        tracked = set()
+        for directory in dirs:
+            paths = subprocess.check_output(["git","-C",str(checkout),"ls-files","-z","--",(PREFIX/directory).as_posix()]).decode("utf-8").split("\0")
+            tracked.update(p for p in paths if p.endswith(".png"))
+        actual = {r["source_path"] for r in rows if r["category"] == category}
+        if actual != tracked: raise ValueError(f"{category}: Git inventory mismatch")
+        if count != expected:
+            if category != "pokemon" or count != 635:
+                raise ValueError(f"{category}: {count} != {expected}")
+            print("Pinned checkout has 635 Pokemon PNGs, not the earlier tree estimate of 636.")
         counts[category]=count
     dump(dest/"files.json",rows)
-    dump(dest/"manifest.json",{"schema_version":1,"game":"POKOPIA","version":"2.0.1","source_repository":SOURCE,"source_revision":REVISION,"files":len(rows),"unique_content":len({r["sha256"] for r in rows}),"categories":counts,"upstream_hash_matches":sum(r["upstream_hash_matched"] for r in rows),"evidence":evidence,"mapping_status":"candidate_only","coverage_status":"selected_native_exports_not_complete_game"})
+    dump(dest/"manifest.json",{"schema_version":1,"game":"POKOPIA","version":"2.0.1","source_repository":SOURCE,"source_revision":REVISION,"files":len(rows),"unique_content":len({r["sha256"] for r in rows}),"categories":counts,"planned_categories":{k:v[1] for k,v in GROUPS.items()},"upstream_hash_matches":sum(r["upstream_hash_matched"] for r in rows),"evidence":evidence,"mapping_status":"candidate_only","coverage_status":"selected_native_exports_not_complete_game"})
     print(json.dumps(counts), "total",len(rows))
 
 if __name__=="__main__":
