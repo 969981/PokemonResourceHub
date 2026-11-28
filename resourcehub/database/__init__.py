@@ -1,12 +1,13 @@
 """SQLite bootstrap; production importers are not implemented yet."""
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from resourcehub.catalog import ROOT
 
 def init_db(path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         db.execute("PRAGMA foreign_keys=ON")
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version not in (0, 1):
