@@ -1,7 +1,7 @@
 name: Export and publish authorized LA and BDSP images
 on:
   push:
-    branches: ['feat/home-delta-eight-source']
+    branches: ['main', 'feat/home-delta-eight-source']
     paths:
       - '.github/workflows/publish-la-bdsp-images.yml'
       - 'resourcehub/importers/authorized_images.py'
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   la:
-    if: github.ref == 'refs/heads/feat/home-delta-eight-source'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source')
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -57,7 +57,7 @@ jobs:
           path: package/
           if-no-files-found: error
   bdsp:
-    if: github.ref == 'refs/heads/feat/home-delta-eight-source'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -84,7 +84,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [la,bdsp]
-    if: always() && github.ref == 'refs/heads/feat/home-delta-eight-source' && (needs.la.result == 'success' || needs.bdsp.result == 'success')
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source') && (needs.la.result == 'success' || needs.bdsp.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:

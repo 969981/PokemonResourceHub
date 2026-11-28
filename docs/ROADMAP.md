@@ -77,3 +77,8 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - HUB-082–087: semantic coverage, atlas slicing, remaining resources, eight-source database and browser planned. See [expansion contract](EIGHT_SOURCE_EXPANSION.md).
 
 - HUB-077: pinned delta CI 46106161962 passed; owner-authorized public full-path materialization and SQLite overlay implemented, publication CI pending.
+
+- HUB-077: HOME publication CI 46106349411 passed, asset commit 1ca22bf; 10,641 HOME paths and 67,069 total indexed paths.
+- HUB-079/086: eight-source overlay builder and publication gate implemented; real LA and BDSP packages required, CI pending.
+- HUB-087: local read-only browser implemented with pagination, path/hash/key search and provenance detail; real database smoke pending.
+- HUB-088/089: publication workflows support main and feature branches; versioned release and checksum support, other games' additional export coverage pending.
