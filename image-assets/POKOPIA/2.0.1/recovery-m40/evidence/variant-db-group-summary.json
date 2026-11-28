@@ -1,0 +1,65 @@
+[
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/decoded/root_008798_24b83555.fdata_idrk.bin",
+    "db_sha256": "63c9df3c9c14026f9003e015d7f5fe698fec28319b1fb078c232e9365a65a685",
+    "sprite_pairs": 48,
+    "distinct_sprites": 48,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/decoded/root_009884_28f8bf29.fdata_idrk.bin",
+    "db_sha256": "09dbda947e606dbacfac324700cd2fbe613f475273b4ca5eaa1c0ae95e739ffc",
+    "sprite_pairs": 48,
+    "distinct_sprites": 48,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_012201_33020c2f.kidsobjdb",
+    "db_sha256": "2226e12a03f40390dee376e1e4731749198faa22df7995a44ac75126e9265efc",
+    "sprite_pairs": 50,
+    "distinct_sprites": 50,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_012817_35dfd067.kidsobjdb",
+    "db_sha256": "c5951cae85f1f7fd25c5bf947ae1bc3e3a25db99199c59f64055a06b94fbb49e",
+    "sprite_pairs": 50,
+    "distinct_sprites": 50,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_025727_6c61fd52.kidsobjdb",
+    "db_sha256": "b3af8f39170670b3832c1cbeb12602f03f8eff86a7420cc54ad9a7eed93a8716",
+    "sprite_pairs": 50,
+    "distinct_sprites": 50,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_034303_90a5b54f.kidsobjdb",
+    "db_sha256": "6271d975a8080ee5ddc28fa9e740bacf3954a96fc2d7fc241f4fdc7b06227ae0",
+    "sprite_pairs": 50,
+    "distinct_sprites": 50,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_038220_a11c0799.kidsobjdb",
+    "db_sha256": "b4ef1be638b6887e2d1bd9e98dc4163f6b8294fb575c45ef9622eff197b7326e",
+    "sprite_pairs": 50,
+    "distinct_sprites": 50,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_052384_dc8f9f08.kidsobjdb",
+    "db_sha256": "438e80b8c64525c3e1be80614c428fa4505b0bf1b5c12564fb5984b31602a4f8",
+    "sprite_pairs": 45,
+    "distinct_sprites": 45,
+    "native_locale": "UNKNOWN"
+  },
+  {
+    "db_path": "UnPack/2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/0xacd220a8.fdata/native/root_052415_dcaf5f9f.kidsobjdb",
+    "db_sha256": "6f7e054747b2c73fd1230645a0405205edcf38ec0dacf153242b3015876a7c0a",
+    "sprite_pairs": 50,
+    "distinct_sprites": 50,
+    "native_locale": "UNKNOWN"
+  }
+]

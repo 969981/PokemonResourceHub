@@ -1,0 +1,770 @@
+[
+  {
+    "path": "png/ui/still_tutorial_029__085975bf__a2c55590__r0.png",
+    "category": "ui",
+    "sha256": "3d40eddc734443a6f36eb5c1a32ab71ddbdb8c8e604cce8e9920c8ad60edb28c",
+    "width": 844,
+    "height": 472,
+    "byte_size": 190663
+  },
+  {
+    "path": "png/ui/still_tutorial_029__085975bf__cf18cb64__r0.png",
+    "category": "ui",
+    "sha256": "ed44f7828934bc61229b3b793c31408703937416600c931013f3299bead2eb07",
+    "width": 844,
+    "height": 472,
+    "byte_size": 189433
+  },
+  {
+    "path": "png/ui/8000_title_logo__0f93b543__8cf3f714__r0.png",
+    "category": "ui",
+    "sha256": "2bceac2e65cf5a8a775f453fd4fb233564d98b40f0205c059e1990d383b121d2",
+    "width": 756,
+    "height": 592,
+    "byte_size": 131114
+  },
+  {
+    "path": "png/ui/8000_title_logo__0f93b543__b9476ce8__r0.png",
+    "category": "ui",
+    "sha256": "4f0a216ae6827c3e20a2be467ca28b1d38b5a6be92d4abf5cfb0aa68572e4d58",
+    "width": 756,
+    "height": 592,
+    "byte_size": 152061
+  },
+  {
+    "path": "png/ui/8000_title_press_btn__0f93b543__8cf3f714__r1.png",
+    "category": "ui",
+    "sha256": "66f9a15dba98d4317f031874a57ec7594ab0ebd45dce49979a874a21f3063d6b",
+    "width": 652,
+    "height": 120,
+    "byte_size": 24956
+  },
+  {
+    "path": "png/ui/8000_title_press_btn__0f93b543__b9476ce8__r1.png",
+    "category": "ui",
+    "sha256": "f1229244dcc8a9f9357fe4e8541ef5fa6168561d1b96c60460a24fc75c195710",
+    "width": 652,
+    "height": 120,
+    "byte_size": 17039
+  },
+  {
+    "path": "png/ui/still_tutorial_187__10d33d78__9141e1c9__r0.png",
+    "category": "ui",
+    "sha256": "cf17b6612d87bf03573fef84f058b4b0995e67ac5c8335bb9e0824b3fb907d06",
+    "width": 844,
+    "height": 472,
+    "byte_size": 312049
+  },
+  {
+    "path": "png/ui/still_tutorial_187__10d33d78__bd95579d__r0.png",
+    "category": "ui",
+    "sha256": "3d4d6708a1e90d13f189aaf0efe8620c52c0719f206d18d36e17073941b71033",
+    "width": 844,
+    "height": 472,
+    "byte_size": 311052
+  },
+  {
+    "path": "png/ui/8000_txt_gate_open__12be86e9__41e58bba__r0.png",
+    "category": "ui",
+    "sha256": "855be8f3914465d22623acafcb55ed487e4a6b2bb8158d89f570a6f8bb657f02",
+    "width": 1024,
+    "height": 256,
+    "byte_size": 87288
+  },
+  {
+    "path": "png/ui/8000_txt_gate_open__12be86e9__6e39018e__r0.png",
+    "category": "ui",
+    "sha256": "0e522d56afc34c1dc12fe75079679753ce46f8b5f1fdd7749fe14b3ca1e8050e",
+    "width": 1024,
+    "height": 256,
+    "byte_size": 82341
+  },
+  {
+    "path": "png/ui/still_tutorial_147__2af506fc__73ad0d4d__r0.png",
+    "category": "ui",
+    "sha256": "9dee8b881c7b17a7dbee8408cec91376c33db6c44666fe86ae203a11e961dd28",
+    "width": 844,
+    "height": 472,
+    "byte_size": 126217
+  },
+  {
+    "path": "png/ui/still_tutorial_147__2af506fc__a0008321__r0.png",
+    "category": "ui",
+    "sha256": "f508c16dbae7cbd298931f437e83650099b705be180fb52e9e33bbd6cda1a366",
+    "width": 844,
+    "height": 472,
+    "byte_size": 126632
+  },
+  {
+    "path": "png/ui/still_tutorial_063__2d5ac6b5__60d19186__r0.png",
+    "category": "ui",
+    "sha256": "3293cff0b2ac170467116bf6564fb6469fdfea3073a50a1205d34933409c06f8",
+    "width": 844,
+    "height": 472,
+    "byte_size": 272222
+  },
+  {
+    "path": "png/ui/still_tutorial_063__2d5ac6b5__8d25075a__r0.png",
+    "category": "ui",
+    "sha256": "fa8007ac0b0daa379ff0c34168ae768872f138587f7eb8ad79d9330cba02eaf5",
+    "width": 844,
+    "height": 472,
+    "byte_size": 290663
+  },
+  {
+    "path": "png/ui/still_tutorial_006__34fbe7be__108a14e3__r0.png",
+    "category": "ui",
+    "sha256": "d6af55ca93815f6be3869cd6ab427f3d57bb937ee9eeb249720569b5e165467d",
+    "width": 844,
+    "height": 472,
+    "byte_size": 277556
+  },
+  {
+    "path": "png/ui/still_tutorial_006__34fbe7be__e4369f0f__r0.png",
+    "category": "ui",
+    "sha256": "533303093dbe28b45833dcc107b89c9806a4b926648df71301d626eff819719f",
+    "width": 844,
+    "height": 472,
+    "byte_size": 277745
+  },
+  {
+    "path": "png/ui/still_tutorial_214__38c0addd__3a594cae__r0.png",
+    "category": "ui",
+    "sha256": "cd17cc14a41d6827b8acd0a8a1ca71a93e1d6b0cbb437601fd349efa65c38aae",
+    "width": 844,
+    "height": 472,
+    "byte_size": 42959
+  },
+  {
+    "path": "png/ui/still_tutorial_214__38c0addd__66acc282__r0.png",
+    "category": "ui",
+    "sha256": "543e68d7817f2adb0305e741c83982d2170ee92bf7e8282bd6657ccbaaba6615",
+    "width": 844,
+    "height": 472,
+    "byte_size": 41130
+  },
+  {
+    "path": "png/ui/still_tutorial_126__428bc57d__7fa1344e__r0.png",
+    "category": "ui",
+    "sha256": "005ae4ea7d995a5ed5f1f91179732e3f8b56da1ab314c296bea4f8b9ba8ad860",
+    "width": 844,
+    "height": 472,
+    "byte_size": 262341
+  },
+  {
+    "path": "png/ui/still_tutorial_126__428bc57d__abf4aa22__r0.png",
+    "category": "ui",
+    "sha256": "14733f72923313448e5face9d34ffb1add868ff6269323188165f897d1bad63c",
+    "width": 844,
+    "height": 472,
+    "byte_size": 266203
+  },
+  {
+    "path": "png/ui/still_tutorial_057__49cbd21a__1ac58d3f__r0.png",
+    "category": "ui",
+    "sha256": "ed937103e7122ca7bc4d76b028e0a9f91efac7779ef2ea039c48ceff85691de6",
+    "width": 844,
+    "height": 472,
+    "byte_size": 189413
+  },
+  {
+    "path": "png/ui/still_tutorial_057__49cbd21a__ee72176b__r0.png",
+    "category": "ui",
+    "sha256": "2fff7956d30fd55516b5d1626ca2129b8833be5d58e61d40c0c09a737c0467f4",
+    "width": 844,
+    "height": 472,
+    "byte_size": 190833
+  },
+  {
+    "path": "png/ui/still_tutorial_004__4a079b3c__19b3c18d__r0.png",
+    "category": "ui",
+    "sha256": "b35d1d306b4376f43ce8e9b872a51b2181a36862588b531fb5da596b4c67a2fa",
+    "width": 844,
+    "height": 472,
+    "byte_size": 242259
+  },
+  {
+    "path": "png/ui/still_tutorial_004__4a079b3c__46073761__r0.png",
+    "category": "ui",
+    "sha256": "5aec8cbdf6999a4cf815670c4a782dfe0edc48c14bf00e61841b4f15d4857c1c",
+    "width": 844,
+    "height": 472,
+    "byte_size": 242031
+  },
+  {
+    "path": "png/ui/0800_txt_new_craft__5b12134b__3422991c__r0.png",
+    "category": "ui",
+    "sha256": "2e3af69bb33f5d7809e1ce060237010e93ca570077085d4236af77ace555ac65",
+    "width": 900,
+    "height": 112,
+    "byte_size": 22673
+  },
+  {
+    "path": "png/ui/0800_txt_new_craft__5b12134b__60760ef0__r0.png",
+    "category": "ui",
+    "sha256": "7a422d761360afd05e21d2031f03e0446409bc60972bc55932d9f0b515c5aa3c",
+    "width": 900,
+    "height": 112,
+    "byte_size": 20722
+  },
+  {
+    "path": "png/ui/still_tutorial_206__6a3d6cc0__29ca6ae5__r0.png",
+    "category": "ui",
+    "sha256": "e981350d176f25c25a6859de319a9ed188f9e1d97496ceb2a091c5144c03fddb",
+    "width": 844,
+    "height": 472,
+    "byte_size": 67179
+  },
+  {
+    "path": "png/ui/still_tutorial_206__6a3d6cc0__fd76f511__r0.png",
+    "category": "ui",
+    "sha256": "a8655f589e4b48e50148ed00a2498c63bcfe3812a036c77c2cbc52e85cf4d9ca",
+    "width": 844,
+    "height": 472,
+    "byte_size": 64669
+  },
+  {
+    "path": "png/ui/still_tutorial_137__717d795d__6c47d82e__r0.png",
+    "category": "ui",
+    "sha256": "0485d5ac8f469f9bf1cce7d7834ff015dbd1e231d88997b150007d630e05945a",
+    "width": 844,
+    "height": 472,
+    "byte_size": 124801
+  },
+  {
+    "path": "png/ui/still_tutorial_137__717d795d__989b4e02__r0.png",
+    "category": "ui",
+    "sha256": "adfbf7838b4b6616dd58776b6b366c30131b020adaa980a04952ff1c22fc9fd0",
+    "width": 844,
+    "height": 472,
+    "byte_size": 128187
+  },
+  {
+    "path": "png/ui/still_tutorial_238__8198621f__0a7ce7c4__r0.png",
+    "category": "ui",
+    "sha256": "660c7b401d25e29e58ddb50685d21b6054483dd239df656cfa39275b8358ef63",
+    "width": 844,
+    "height": 472,
+    "byte_size": 306610
+  },
+  {
+    "path": "png/ui/still_tutorial_238__8198621f__de2971f0__r0.png",
+    "category": "ui",
+    "sha256": "948f81575cca97710d1e1582be5a9bad14d3d5c717861b9a83e38399afce1804",
+    "width": 844,
+    "height": 472,
+    "byte_size": 303386
+  },
+  {
+    "path": "png/ui/still_tutorial_070__8663e191__b8727a62__r0.png",
+    "category": "ui",
+    "sha256": "dbfb60f225f25ad839838ce5c4ecc846686f91197f0454e81809e261305c23d2",
+    "width": 844,
+    "height": 472,
+    "byte_size": 255370
+  },
+  {
+    "path": "png/ui/still_tutorial_070__8663e191__e4c5f036__r0.png",
+    "category": "ui",
+    "sha256": "7082c8d5d4bd6f9a5f36fde14616bb4b3e9f6739b1f7f12c9c4dcc767165f50e",
+    "width": 844,
+    "height": 472,
+    "byte_size": 254531
+  },
+  {
+    "path": "png/ui/still_tutorial_009__956a5a81__93faeb52__r0.png",
+    "category": "ui",
+    "sha256": "073e6899b557060824ad54f683b60a793278a6a5bf997d6556247c1f4501885e",
+    "width": 844,
+    "height": 472,
+    "byte_size": 235382
+  },
+  {
+    "path": "png/ui/still_tutorial_009__956a5a81__c04e6126__r0.png",
+    "category": "ui",
+    "sha256": "e6756860eb9a0ea573a548903d7bbdd75eda081551cde82571b970c7e8457586",
+    "width": 844,
+    "height": 472,
+    "byte_size": 261308
+  },
+  {
+    "path": "png/ui/still_tutorial_236__96a4159d__13a6946e__r0.png",
+    "category": "ui",
+    "sha256": "7c71926ad31064ed36b49231209d8a15aab705eb7ffdac589134786f391b0824",
+    "width": 844,
+    "height": 472,
+    "byte_size": 81753
+  },
+  {
+    "path": "png/ui/still_tutorial_236__96a4159d__3ffa0a42__r0.png",
+    "category": "ui",
+    "sha256": "66112e134e066e1271e6e1ee58118ab7812627eaa8db64b4964438d67792a79e",
+    "width": 844,
+    "height": 472,
+    "byte_size": 85445
+  },
+  {
+    "path": "png/ui/still_tutorial_186__9b591737__ac007308__r0.png",
+    "category": "ui",
+    "sha256": "bded987441156f8e0ebb3194e23f616d45e055dba008024d9744c05f1df5fb80",
+    "width": 844,
+    "height": 472,
+    "byte_size": 304128
+  },
+  {
+    "path": "png/ui/still_tutorial_186__9b591737__d853e8dc__r0.png",
+    "category": "ui",
+    "sha256": "6525a903f42b16e0571698224f8740e709d05800d14eae34ca745706f6a3054d",
+    "width": 844,
+    "height": 472,
+    "byte_size": 302410
+  },
+  {
+    "path": "png/ui/still_tutorial_133__9b94e059__039592fe__r0.png",
+    "category": "ui",
+    "sha256": "4a81f6759048571108d5703499afd1dd460efa444773346df2d71e3f9f1957a2",
+    "width": 844,
+    "height": 472,
+    "byte_size": 340535
+  },
+  {
+    "path": "png/ui/still_tutorial_133__9b94e059__d7421d2a__r0.png",
+    "category": "ui",
+    "sha256": "4654106458248008f7f6494d4022a89985ac972ab33c36a0454ee5a5277a751c",
+    "width": 844,
+    "height": 472,
+    "byte_size": 340387
+  },
+  {
+    "path": "png/ui/8000_minigame_clear__a0083622__0c51bf73__r0.png",
+    "category": "ui",
+    "sha256": "4b2bca019069aca64a8b6649bdd20aa480291ccd304c00ed7f88935e95cd4e07",
+    "width": 900,
+    "height": 160,
+    "byte_size": 22584
+  },
+  {
+    "path": "png/ui/8000_minigame_clear__a0083622__38a53547__r0.png",
+    "category": "ui",
+    "sha256": "107eb2bf0052fad63290abb51b989ea91ce31f76e177e4cc436cf360e340947e",
+    "width": 900,
+    "height": 160,
+    "byte_size": 37250
+  },
+  {
+    "path": "png/ui/8000_minigame_failure__a0083622__0c51bf73__r1.png",
+    "category": "ui",
+    "sha256": "879f2a3cf95ea1e4d4c61a6caef77c28dd7e12435761311ea0e4d4bad3394cf2",
+    "width": 900,
+    "height": 160,
+    "byte_size": 24758
+  },
+  {
+    "path": "png/ui/8000_minigame_failure__a0083622__38a53547__r1.png",
+    "category": "ui",
+    "sha256": "0a8c561e00a4f35dc19f633be0724fef807348312768e184c911bfe09b086d28",
+    "width": 900,
+    "height": 160,
+    "byte_size": 32238
+  },
+  {
+    "path": "png/ui/8000_minigame_finish__a0083622__0c51bf73__r2.png",
+    "category": "ui",
+    "sha256": "bb39355e07585f53bbd7b8ae6f8a54f9db27f66e18e6094517a2e02bbf4ae988",
+    "width": 900,
+    "height": 160,
+    "byte_size": 33073
+  },
+  {
+    "path": "png/ui/8000_minigame_finish__a0083622__38a53547__r2.png",
+    "category": "ui",
+    "sha256": "4d3da9af161721cd01e424fa1bbd28cd131bbbf8693c3ee4825dbce542cf35e4",
+    "width": 900,
+    "height": 160,
+    "byte_size": 20604
+  },
+  {
+    "path": "png/ui/8000_minigame_result__a0083622__0c51bf73__r3.png",
+    "category": "ui",
+    "sha256": "a4ecad0f8ed962f9f7d59e2de818b512659e8b2f5148adc9203287bd7cb67ba6",
+    "width": 900,
+    "height": 160,
+    "byte_size": 44092
+  },
+  {
+    "path": "png/ui/8000_minigame_result__a0083622__38a53547__r3.png",
+    "category": "ui",
+    "sha256": "659e6da78a56eae10f7c3a8a6f9f07ca15cf636f920f014fd763fc16f523ae65",
+    "width": 900,
+    "height": 160,
+    "byte_size": 30293
+  },
+  {
+    "path": "png/ui/8000_minigame_start__a0083622__0c51bf73__r4.png",
+    "category": "ui",
+    "sha256": "534c23fb948409f766814cad47fd7c930e9db9b5a8aa7aec9f04d6f07643e363",
+    "width": 900,
+    "height": 160,
+    "byte_size": 24983
+  },
+  {
+    "path": "png/ui/8000_minigame_start__a0083622__38a53547__r4.png",
+    "category": "ui",
+    "sha256": "3885847b58cde08400a80c59418489863b1ddf8f2b4a727504b6e4cfe6e0dca2",
+    "width": 900,
+    "height": 160,
+    "byte_size": 20523
+  },
+  {
+    "path": "png/ui/8000_minigame_timeup__a0083622__0c51bf73__r5.png",
+    "category": "ui",
+    "sha256": "cd695c872d09d51b8be513758fd4aec19af5ddedc0d47815b90bd37ef4057992",
+    "width": 900,
+    "height": 160,
+    "byte_size": 29885
+  },
+  {
+    "path": "png/ui/8000_minigame_timeup__a0083622__38a53547__r5.png",
+    "category": "ui",
+    "sha256": "a9f094d8067db6ed90bb4d2eafe2d5a7361bf346ad3a7c9f72ab0a044e50d055",
+    "width": 900,
+    "height": 160,
+    "byte_size": 45584
+  },
+  {
+    "path": "png/ui/still_tutorial_030__a085ab15__9adda5e6__r0.png",
+    "category": "ui",
+    "sha256": "223b7fc83c9f3f131b241272c541887f42c09fd1e6924f7e5f5b41821b7b71a7",
+    "width": 844,
+    "height": 472,
+    "byte_size": 199614
+  },
+  {
+    "path": "png/ui/still_tutorial_030__a085ab15__c7311bba__r0.png",
+    "category": "ui",
+    "sha256": "9c8f95e6bfc792e03444dc915bc29c99d7d694c7822a4bcbe17b3ddabec98542",
+    "width": 844,
+    "height": 472,
+    "byte_size": 201137
+  },
+  {
+    "path": "png/ui/still_tutorial_150__ae1588d4__36483b25__r0.png",
+    "category": "ui",
+    "sha256": "64b17e258c87e90e348103062e02c55d237ee5ee456c58bb374e5d60ca5c5b10",
+    "width": 844,
+    "height": 472,
+    "byte_size": 140216
+  },
+  {
+    "path": "png/ui/still_tutorial_150__ae1588d4__629bb0f9__r0.png",
+    "category": "ui",
+    "sha256": "f670886ec15316599206faa9eedcb822f2df04b8777c258aa925f23afb52449d",
+    "width": 844,
+    "height": 472,
+    "byte_size": 140906
+  },
+  {
+    "path": "png/ui/still_tutorial_215__ae3ad41e__1f9abb6f__r0.png",
+    "category": "ui",
+    "sha256": "e9fc07e28e19a3839b469b3d151371ed2396a7a1beb6bfe0eb1da53f45b892d7",
+    "width": 844,
+    "height": 472,
+    "byte_size": 118808
+  },
+  {
+    "path": "png/ui/still_tutorial_215__ae3ad41e__4bee3143__r0.png",
+    "category": "ui",
+    "sha256": "ae3d9118d5646d000d2543177dc0f9f19d0351e6771d5b3a7c858a29971c9790",
+    "width": 844,
+    "height": 472,
+    "byte_size": 119126
+  },
+  {
+    "path": "png/ui/still_tutorial_112__b32b9eda__0f89b9ff__r0.png",
+    "category": "ui",
+    "sha256": "23dabc7df7db8939ca9c955cf9ab1923713934984638abe6ce02da8204e9ae87",
+    "width": 844,
+    "height": 472,
+    "byte_size": 305097
+  },
+  {
+    "path": "png/ui/still_tutorial_112__b32b9eda__e336442b__r0.png",
+    "category": "ui",
+    "sha256": "53d84af7e954bcb853f29d2157f8023d056fd2904e52cd2a92f8f7c63d617128",
+    "width": 844,
+    "height": 472,
+    "byte_size": 304977
+  },
+  {
+    "path": "png/ui/still_tutorial_081__b5559571__a5191e42__r0.png",
+    "category": "ui",
+    "sha256": "120da32a8a4e64b8da412d401e6cee1123d0d327a62537f8a57c09d597894141",
+    "width": 844,
+    "height": 472,
+    "byte_size": 77967
+  },
+  {
+    "path": "png/ui/still_tutorial_081__b5559571__d16c9416__r0.png",
+    "category": "ui",
+    "sha256": "20ccf5d82b2ea8afce62a4cdcb0fd7228fc4910d05f0ff0aa47d5a06d01e2fa9",
+    "width": 844,
+    "height": 472,
+    "byte_size": 77840
+  },
+  {
+    "path": "png/ui/still_tutorial_146__b57ae0bb__8e6b9e8c__r0.png",
+    "category": "ui",
+    "sha256": "9539fff4feff8519c5397ccb15327dfd822744cf704561582da1744055ae72f5",
+    "width": 844,
+    "height": 472,
+    "byte_size": 110240
+  },
+  {
+    "path": "png/ui/still_tutorial_146__b57ae0bb__babf1460__r0.png",
+    "category": "ui",
+    "sha256": "8dc177f74727eb3ba648b75b2c57e6a02f2537b87616d3d322d58af38acce627",
+    "width": 844,
+    "height": 472,
+    "byte_size": 110389
+  },
+  {
+    "path": "png/ui/still_tutorial_127__b805ebbe__64e2a30f__r0.png",
+    "category": "ui",
+    "sha256": "7c2d30b77856f71f817332a30ed8ac1ec8c6c97d61272edd1355a7287d786c7e",
+    "width": 844,
+    "height": 472,
+    "byte_size": 260672
+  },
+  {
+    "path": "png/ui/still_tutorial_127__b805ebbe__913618e3__r0.png",
+    "category": "ui",
+    "sha256": "94b41e2718377ed1f18251314bc64ce762649e5b1a755963a84d500eb14118e9",
+    "width": 844,
+    "height": 472,
+    "byte_size": 294257
+  },
+  {
+    "path": "png/ui/still_tutorial_024__bcf6b67a__287e2bcb__r0.png",
+    "category": "ui",
+    "sha256": "68ec779abd6bd00f979abf986e0acf40f54e40c382ad159a1b46caa1a60c2050",
+    "width": 844,
+    "height": 472,
+    "byte_size": 216604
+  },
+  {
+    "path": "png/ui/still_tutorial_024__bcf6b67a__54d1a19f__r0.png",
+    "category": "ui",
+    "sha256": "4fe426851b8482d86b87f9e14843ab705cb5ba2e1fcb17e6e2d57da6380ad6f6",
+    "width": 844,
+    "height": 472,
+    "byte_size": 221072
+  },
+  {
+    "path": "png/ui/still_tutorial_005__bf81c17d__2b48a622__r0.png",
+    "category": "ui",
+    "sha256": "b876390ca96d23ca9f7f47b1e1b86558115b5e762dd542bc3a24c3b8e970f1c2",
+    "width": 844,
+    "height": 472,
+    "byte_size": 190786
+  },
+  {
+    "path": "png/ui/still_tutorial_005__bf81c17d__fef5304e__r0.png",
+    "category": "ui",
+    "sha256": "89f5040273938c4094b74213641e160ff93617adc2d3c0c62d9164191f28a67c",
+    "width": 844,
+    "height": 472,
+    "byte_size": 189428
+  },
+  {
+    "path": "png/ui/still_tutorial_213__c346879c__5517dded__r0.png",
+    "category": "ui",
+    "sha256": "b64202f3ec0a0109a690aa102e3f061d0ac22bafd0839c4b2cfebc60b5df4185",
+    "width": 844,
+    "height": 472,
+    "byte_size": 70342
+  },
+  {
+    "path": "png/ui/still_tutorial_213__c346879c__816b53c1__r0.png",
+    "category": "ui",
+    "sha256": "0a4b2acbc45c0c6bd463dc68729d73c024767a5babf2ba3760f6e4b433b443ad",
+    "width": 844,
+    "height": 472,
+    "byte_size": 69570
+  },
+  {
+    "path": "png/ui/still_tutorial_209__caabdf83__ad3b4154__r0.png",
+    "category": "ui",
+    "sha256": "4810f5c497715e80cbe8e948427f2618a36f0bf10bb8104299c0f76605bbad29",
+    "width": 844,
+    "height": 472,
+    "byte_size": 110867
+  },
+  {
+    "path": "png/ui/still_tutorial_209__caabdf83__d98eb728__r0.png",
+    "category": "ui",
+    "sha256": "e8ab1a2e0d4807684aa57c2c1bbbddc537e6f42aa2003f9b10c2e92f03a9c1a8",
+    "width": 844,
+    "height": 472,
+    "byte_size": 104992
+  },
+  {
+    "path": "png/ui/8000_txt_clear_0__d81e7ff7__5f583bc8__r0.png",
+    "category": "ui",
+    "sha256": "f16e258958147e61259579c8b0c0cc9c13ef96ff310991046cd6dc8dac51fe5a",
+    "width": 720,
+    "height": 120,
+    "byte_size": 10477
+  },
+  {
+    "path": "png/ui/8000_txt_clear_0__d81e7ff7__8babb19c__r0.png",
+    "category": "ui",
+    "sha256": "0474f2ba0390c651c711a6afa9f1778c0f712dba884e91f850c4b472e44b48b8",
+    "width": 720,
+    "height": 120,
+    "byte_size": 11171
+  },
+  {
+    "path": "png/ui/8000_txt_mission_0__d81e7ff7__5f583bc8__r1.png",
+    "category": "ui",
+    "sha256": "d3ba6bea4807e59e3aa1c112e230d87072d26e2f35b34bff0f56ff8ee6fc7767",
+    "width": 720,
+    "height": 120,
+    "byte_size": 25985
+  },
+  {
+    "path": "png/ui/8000_txt_mission_0__d81e7ff7__8babb19c__r1.png",
+    "category": "ui",
+    "sha256": "5b27459d5c4f4f23b7e63d87299e74f837debf89e6aa3bc512aac520dd762f4f",
+    "width": 720,
+    "height": 120,
+    "byte_size": 23443
+  },
+  {
+    "path": "png/ui/8000_txt_mission_1__d81e7ff7__5f583bc8__r2.png",
+    "category": "ui",
+    "sha256": "cbc869029dc64b446a938bb3d2bd9fee6b8f9af0bd21518b32021b2c24481f5a",
+    "width": 720,
+    "height": 120,
+    "byte_size": 26667
+  },
+  {
+    "path": "png/ui/8000_txt_mission_1__d81e7ff7__8babb19c__r2.png",
+    "category": "ui",
+    "sha256": "7679237af4a6928c929077fb2c9164a2ee8be9ab9c4d4d6ac0384e50982258c6",
+    "width": 720,
+    "height": 120,
+    "byte_size": 23725
+  },
+  {
+    "path": "png/ui/8000_txt_start_0__d81e7ff7__5f583bc8__r3.png",
+    "category": "ui",
+    "sha256": "97b3f38bf10731d820bb449e37005e50baf40d132ba4449c988cd52c8ef6f1ee",
+    "width": 720,
+    "height": 120,
+    "byte_size": 11498
+  },
+  {
+    "path": "png/ui/8000_txt_start_0__d81e7ff7__8babb19c__r3.png",
+    "category": "ui",
+    "sha256": "7fdc7eb379617c744f8494e5b82f16de013f65f162495bfd6722e4f420e50b96",
+    "width": 720,
+    "height": 120,
+    "byte_size": 16467
+  },
+  {
+    "path": "png/ui/still_tutorial_211__d8523b1a__8a95006b__r0.png",
+    "category": "ui",
+    "sha256": "4f78810b807397d46e1a11092e07379259d5ecfda53923f6ae5fbd1cd350e427",
+    "width": 844,
+    "height": 472,
+    "byte_size": 137170
+  },
+  {
+    "path": "png/ui/still_tutorial_211__d8523b1a__b6e8763f__r0.png",
+    "category": "ui",
+    "sha256": "4cc7fab3293a9ed6c4d13b57938f329b1701ae521da3242347f12dcad8a75df3",
+    "width": 844,
+    "height": 472,
+    "byte_size": 135322
+  },
+  {
+    "path": "png/ui/still_tutorial_207__dfb79301__0f0bd9a6__r0.png",
+    "category": "ui",
+    "sha256": "9092433be12e08ee635d6182cc18decab02c2576c118a54ed1a3514584fe6461",
+    "width": 844,
+    "height": 472,
+    "byte_size": 145047
+  },
+  {
+    "path": "png/ui/still_tutorial_207__dfb79301__e2b863d2__r0.png",
+    "category": "ui",
+    "sha256": "412e80692e0d686a03ad97e7e5a5df19ba8d82959b0c1f49aeb7126b6814a643",
+    "width": 844,
+    "height": 472,
+    "byte_size": 142497
+  },
+  {
+    "path": "png/ui/still_tutorial_176__e1e18998__a49b3de9__r0.png",
+    "category": "ui",
+    "sha256": "0418a0ee7025dfb7baa2395b2f52a1af93ba42911e9eb0b9dd360db9966997c9",
+    "width": 844,
+    "height": 472,
+    "byte_size": 245423
+  },
+  {
+    "path": "png/ui/still_tutorial_176__e1e18998__d0eeb3bd__r0.png",
+    "category": "ui",
+    "sha256": "5586dfbc835d39e246dae8dbc2b4cdbd630ef9c9c351361154f9dc9a5b9361ac",
+    "width": 844,
+    "height": 472,
+    "byte_size": 295433
+  },
+  {
+    "path": "png/ui/still_tutorial_054__e95d5f57__3eadcb28__r0.png",
+    "category": "ui",
+    "sha256": "c473326215841caeec0818f34cc7c3dd71e20f74755b3e183f58c54c0a4aa66a",
+    "width": 844,
+    "height": 472,
+    "byte_size": 297099
+  },
+  {
+    "path": "png/ui/still_tutorial_054__e95d5f57__6b0140fc__r0.png",
+    "category": "ui",
+    "sha256": "6d062596deae9f45b8040d62c3cc419e83beaeb61752bd062bcbca1b52b9405e",
+    "width": 844,
+    "height": 472,
+    "byte_size": 297878
+  },
+  {
+    "path": "png/ui/still_tutorial_088__ebaca138__16369b5d__r0.png",
+    "category": "ui",
+    "sha256": "475c5fd475dd601460ef6523d7df85aba7446aea9e0b527319a54f77557745f4",
+    "width": 844,
+    "height": 472,
+    "byte_size": 130399
+  },
+  {
+    "path": "png/ui/still_tutorial_088__ebaca138__e9e32589__r0.png",
+    "category": "ui",
+    "sha256": "8cb23ead59a4b8e7605b708b7467e14f260595b0ec3aaaa78dea9fa3c70889cd",
+    "width": 844,
+    "height": 472,
+    "byte_size": 125217
+  },
+  {
+    "path": "png/ui/still_tutorial_071__fbde07d2__9db3e923__r0.png",
+    "category": "ui",
+    "sha256": "aae70f0d437afc89fcc0c629c9a82e7c06b266939c28fab7130d1cc329cfa79a",
+    "width": 844,
+    "height": 472,
+    "byte_size": 337222
+  },
+  {
+    "path": "png/ui/still_tutorial_071__fbde07d2__ca075ef7__r0.png",
+    "category": "ui",
+    "sha256": "404ebff79c092be4b05906d32562428fb88685d91d424105b90fe3bbd9b064e0",
+    "width": 844,
+    "height": 472,
+    "byte_size": 334254
+  }
+]
