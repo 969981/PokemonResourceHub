@@ -87,3 +87,11 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - HUB-083/084: SWSH raw UV crops and LGPE targeted UI texture decoding/publication jobs added; real CI pending, semantic mapping and full source coverage not claimed.
 
 - LA/BDSP targeted export verified; actual public publication and eight-source DB pending. ZA path classification and SV UI structure audit passed; SV PNG export remains separate. PR #6 explicit real publication acceptance workflow added.
+
+## Pokemon image coverage (PIC-001–010)
+- PIC-005/006 prerequisite: SWSH zero-delta supplemental staging repaired; CI pending. Native selectors, UV coverage, and one pixel discrepancy remain open.
+- PIC-001/002: normalized logical keys and independently evidenced expected-resource universe planned.
+- PIC-003/004: LGPE Personal/form/gender/shiny selector research planned; 221 image records, 153 non-placeholder species candidates, no verified selector.
+- PIC-005/006: SWSH CapList semantics and layout selector proof planned; 884 filename matches are candidates only.
+- PIC-007/008: SV Pokemon semantic mapping and UI resource targeting planned; 2,038 source files structurally decoded.
+- PIC-009/010: LA small/large icon key diff and native selector planned.

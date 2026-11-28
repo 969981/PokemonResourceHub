@@ -10,15 +10,45 @@ a.VERSIONS.update(SWSH="1.3.2",LGPE="1.0.2")
 def rows(path):
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
+def validate_swsh_uv(source, records):
+    summary=json.loads((source/"manifest.json").read_text(encoding="utf-8"))
+    counts=summary["counts"]
+    if (summary["errors"]!=0 or counts["assets"]!=15407
+            or counts["png_links"]!=counts["assets"]
+            or counts["flyt_seen"]!=counts["flyt_PARSED"]
+            or summary["uv_rect_candidates"]!=len(records)
+            or not records):
+        raise ValueError("incomplete SWSH UV audit")
+    if any(type(r.get("full_texture")) is not bool for r in records):
+        raise ValueError("missing or invalid full_texture classification")
+    subrects=[r for r in records if not r["full_texture"]]
+    if summary["subrect_candidates"]!=len(subrects):
+        raise ValueError("SWSH subrect count mismatch")
+    if any(not r.get("local_png") for r in subrects):
+        raise ValueError("missing SWSH subrect PNG")
+    return summary,subrects
+
 def stage(game,source,out):
     out.mkdir(parents=True,exist_ok=False)
     result=[]
     if game=="SWSH":
+        records=rows(source/"atlas_uv_candidates.jsonl")
+        summary,subrects=validate_swsh_uv(source,records)
+        if not subrects:
+            audit=dict(schema_version=1,game=game,version=a.VERSIONS[game],
+                       source_revision=a.REVISIONS[game],status="no_subrect_candidates",
+                       files=0,coverage_status="partial_static_uv_audit",
+                       mapping_status="unresolved",
+                       upstream_manifest_sha256=a.sha(source/"manifest.json"),
+                       uv_ledger_sha256=a.sha(source/"atlas_uv_candidates.jsonl"),
+                       upstream_summary=summary)
+            (out/"zero-delta-audit.json").write_text(json.dumps(audit,indent=2)+"\n",encoding="utf-8")
+            (out/"source-audit.json").write_text(json.dumps(records,indent=2)+"\n",encoding="utf-8")
+            print(json.dumps(audit,indent=2))
+            return
         from PIL import Image
         import hashlib
-        records=rows(source/"atlas_uv_candidates.jsonl")
-        for r in records:
-            if r.get("full_texture") or not r.get("local_png"):continue
+        for r in subrects:
             path=safe_path(source,r["local_png"])
             with Image.open(path) as im:
                 if hashlib.sha256(im.tobytes()).hexdigest()!=r["rgba_sha256"]:raise ValueError("UV crop pixel hash mismatch")

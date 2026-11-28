@@ -44,8 +44,15 @@ jobs:
           python scripts/swsh_image_package.py --pixels artifacts/swsh-texture-parity/pixels.jsonl --png-dir artifacts/swsh-texture-parity/png --crop-candidates
       - run: python -m resourcehub.importers.supplemental_images stage --game SWSH --source upstream/artifacts/SWSHImageResources --out package
       - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('package/manifest.json') != '' }}
         with:
           name: supplemental-SWSH
+          path: package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('package/zero-delta-audit.json') != '' }}
+        with:
+          name: SWSH-zero-delta-audit
           path: package/
           if-no-files-found: error
   lgpe:
