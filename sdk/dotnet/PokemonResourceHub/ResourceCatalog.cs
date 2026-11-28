@@ -71,6 +71,13 @@ public sealed class ResourceCatalog
     }
     public ResourceMatch? GetPkhexResource(string key,string project="PKHeX.Drawing.PokeSprite") =>
         Resolve("PKHEX","ResX:"+project,"resource_key",key);
+    public ResourceMatch? GetPokemonImage(ushort species,byte form=0,byte gender=0,uint formArgument=0,
+        string context="Gen9a",string style="b",bool shiny=false,bool allowShiny=true) =>
+        GetPkhexResource(PkhexSpriteKey.Get(species,form,gender,formArgument,context,style,shiny,allowShiny));
+    public ResourceMatch? GetHomeBallImage(int nativeDisplayId,bool allowPlaceholder=false) =>
+        Resolve("HOME","HOME.BallDisplayInput","ball",nativeDisplayId.ToString(CultureInfo.InvariantCulture),allowPlaceholder:allowPlaceholder);
+    public ResourceMatch? GetHomeBallItemImage(int nativeItemId) =>
+        Resolve("HOME","HOME.BallItemID","item",nativeItemId.ToString(CultureInfo.InvariantCulture));
     public ResourceMatch? GetItemImage(int itemId,string style="b") =>
         Resolve("PKHEX","PKHeX.ModernItemIndex","item",itemId.ToString(CultureInfo.InvariantCulture),style);
     public ResourceMatch? GetBallImage(int ballId) =>
