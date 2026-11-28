@@ -51,3 +51,30 @@ NineSourceCatalog is present on main but absent from this feature branch.
 Do not merge or publish until V1.2 acceptance; integration must use the current
 nine-source catalog baseline, keep PKHeX ID namespaces separate, and validate
 source/version/path/hash joins. Retain existing catalog files and query contracts.
+
+## V1.2 acceptance / V1.3 native selector investigation
+
+All eight distinct PR CI workflows passed at ec5a0ac. Native run 46111684883,
+artifact 15250155306 (26,340,318 bytes, SHA256 647c45bcc4523fa81d984df14bafe6555905e39c26379f2b83e23f6d68f0c2ce)
+was downloaded and independently inspected. 321 review rows: 307 single-path
+zero-pad candidates (302 distinct paths), 14 no candidates, zero ambiguous.
+All 307 have three-digit tokens and matching four-digit BNTX texture names.
+Item 1230 item_332 shares item_0332 with 77 exact-match IDs; no promotion.
+Unresolved IDs 1837–1841 and 1947–1955 all use item_dummy and lack nonempty
+name matches in all imported locales. This is a dummy-name observation,
+not proof of invalid items or native fallback behavior. 35 SV IDs lack names.
+Names: ZA 535 x 11, SV 1113 x 10, SWSH 964 x 10 = 26655 records.
+
+SV upstream run 46107144571, focus artifacts 15248038099/15248207169:
+both builds show BL 00a2c28c -> 02112f54 and BL at 02112fb4,
+02112fdc, 02113034, 0211305c -> 00dc5c18. Read pinned dual C exports:
+02112f54 calls generic resource loader for owner +1a98,+1b30,+1ad8,+1b70;
+00dc5c18 stores subobject fields +8,+18,+20,+30. The ItemData bin anchor
+03bd55c1 is independently backed by earlier ELF string and ADRP+ADD evidence.
+BFBS literal loads through +1b70. No IconName selector proof yet.
+
+New sv_item_selector_audit.py scans both SHA-pinned ELFs and C inventories
+for receiver offsets, branch targets, raw immediate candidates, expanded
+item strings/xrefs, loader string anchors and dummy path names in the Git tree.
+Outputs short evidence excerpts only. Receiver identity and function boundaries
+are candidates; no automatic promotion. New dual-build workflow pending CI.
