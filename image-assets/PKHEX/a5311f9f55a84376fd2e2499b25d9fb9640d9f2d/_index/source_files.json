@@ -1,0 +1,446 @@
+[
+  {
+    "path": "PKHeX.Core/Game/Enums/Species.cs",
+    "sha256": "427ba0e7b59635cc1bee768abd896bfc22428794c63aeb0011e7d7adb0d8a7c4"
+  },
+  {
+    "path": "PKHeX.Core/Game/Enums/Ball.cs",
+    "sha256": "7ed95b957356a3970f956ee92e5c3c112bf89fa7cf131d817a96ae5ccfd72b3c"
+  },
+  {
+    "path": "PKHeX.Core/Game/Enums/MoveType.cs",
+    "sha256": "2b73741a8dee333c0883e0c3cff39bc9272e3b7aca3fdd187d2cbe0339995b4a"
+  },
+  {
+    "path": "PKHeX.Core/Ribbons/RibbonIndex.cs",
+    "sha256": "d1142a363077624ff2d94ed035c857b5416c882499b657546fff4c1f216f65bf"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_en.txt",
+    "sha256": "ced422707941cb377098c7b82fa6e0a1cc1d93fe27e8f43915952dd1b3313831"
+  },
+  {
+    "path": "PKHeX.Core/Game/GameStrings/GameStrings.cs",
+    "sha256": "5fa536eb3bf2b13317c035a5cb17c329dfbe83fe345ff94dd3ea252109df2c47"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_de.txt",
+    "sha256": "1746ea44dd93b07862fdfd53f90edbc53f699f1a9be46b8d3d696439b2ab461f"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_en.txt",
+    "sha256": "ad68656133f7a14db9659c4ac4a82a1c8b3b24b109ad2b9d98116b6183e5ee4f"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_es.txt",
+    "sha256": "4a184d0525924f330cfc9def5730167252c323aed28ef435bd0d56ff17ccc500"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_fr.txt",
+    "sha256": "a3d0df9490e2859a79b399c24c827107558884583b3fe404b183e7a94ea3c90b"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_it.txt",
+    "sha256": "a2b35744a6060288330de74d724071a613d150810752b58c26b43221ee8938b6"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_ja.txt",
+    "sha256": "d1e2c636d1abc8e562ba2cdfc262185f511d4ce1291dacea45949d9195a4931f"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_ko.txt",
+    "sha256": "3b6449bc59dc758efb9dcff595affc4859269482c345538a7ae1020c24c4cabe"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_zh-Hans.txt",
+    "sha256": "1c17b75097e5a31fa6ab037c6459ce6c9edccb14f7d7e1d8b676457ffe4cb9fb"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen1/text_ItemsG1_zh-Hant.txt",
+    "sha256": "03fcd1a65d79275b6973145d16fa93db5bdd13edcc78d0c3711a39a94f0da5e8"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_de.txt",
+    "sha256": "5d7ece76680690d2e9066263fb72a0676aea61248102c557a59ad08fa314b643"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_en.txt",
+    "sha256": "4738756661bd7fb0c1a5727db00c08046d0b63f81d5e22a9bb0f5d146e367fc8"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_es.txt",
+    "sha256": "8e2aae169d07301e2c51657a88d19af80784800d2b99fcc4dcaf6273fdcfa936"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_fr.txt",
+    "sha256": "239577725edf944c21012ba3fe2d9f7474f2bb524ed7a86dfa31ae52e8abd677"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_it.txt",
+    "sha256": "8861fa9dd575f8aa0ec86450aef6f3cf4d1e777f31262d34f5f621ef4802a382"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_ja.txt",
+    "sha256": "24f2725544cd2f330935a034dd0d51001ea26d8cb5d4a5eb6f1ba335a1ca6259"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_ko.txt",
+    "sha256": "51029a6b36f8c928bd71b99c515e9decfd016cda416da90c50870615c419a6b3"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_zh-Hans.txt",
+    "sha256": "82a63b92eb62d7f3074fc4f879e6f533263eb556b729115eefe1394cfb431046"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen2/text_ItemsG2_zh-Hant.txt",
+    "sha256": "309061be09829f7de43c0d15ab8f31121437d9b1662ef968cce4d50753c15d82"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_de.txt",
+    "sha256": "e8a38ddc1ef6d0821912d9e15c17302289e6ec0e84a80a7d9779c865d9f6916d"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_en.txt",
+    "sha256": "2476b7ed1cf6297fed4ece1569f007110d0f2c5092b6e51e16edf1cb708c012c"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_es.txt",
+    "sha256": "cd0b1267587208fe38eedfd6256dd193795767e4d1eb4da8fba0fa3e4b36ae84"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_fr.txt",
+    "sha256": "04e392991ff7669bb6572226b78de293daa6879ee244bc5cc83743a4bf447293"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_it.txt",
+    "sha256": "6540ac13e4d8014926f1030091e82719a7be72c545cba1c46ce195186f7f607f"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_ja.txt",
+    "sha256": "e98b24ff1e85d9d8f0df5d589aa26efbb91325a0c1bb50d9afe37b29eb504c34"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_ko.txt",
+    "sha256": "00aa099fd49870de0c832836fc3137fe3a8ed5730e614d3ca109f6be3f52e7ff"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_zh-Hans.txt",
+    "sha256": "bb651031e4f755ef22e758c5fbd7162ac4468df292847bf9ddf69cfd0b57868d"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/gen3/text_ItemsG3_zh-Hant.txt",
+    "sha256": "686bcbf5473671d7204b6a114ebdca5bffd6c450635743d46101ef90c6081ba1"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_de.txt",
+    "sha256": "0b8267a55620d78b5329216ec63bba1169ce17960b17afbf7113f7ef77c934b6"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_es.txt",
+    "sha256": "c01a54d6eed94aaa71282970aac3ad497575de9a92cdd0cc02c4632db320d8da"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_fr.txt",
+    "sha256": "841a372a48d87ced8177fc5da64f9308553deda9fad0efce6b49143b3303d392"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_it.txt",
+    "sha256": "f5ac5a5417cc6c409bbae8caaadebf6cbecbde828812e01b280b09e1c4c9d722"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_ja.txt",
+    "sha256": "a22f6b5be3e4e5119cd340380e1041ffa29039aa693b8baf33c1ea47d01c3ac1"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_ko.txt",
+    "sha256": "239fd93ac06c0d92416a2535d0ff29e0b93f263a88bb7baed26d3562636e099d"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_zh-Hans.txt",
+    "sha256": "72aa48ea32f9dd9961f34a6d0fe4c7f0c3c49f8b15dce3c7f804a3e9c4fa6546"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/items/text_Items_zh-Hant.txt",
+    "sha256": "27863443bd798c6fe1cfd0919e527f76a2c9f09abe76d6c52047dbdf7ce0c768"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Abilities_de.txt",
+    "sha256": "be71a7c9dc4c4c983ddb9c79025bf8736b6bb7d51b1cc712639be407c875a8bb"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Forms_de.txt",
+    "sha256": "58aabfa5ee36136997b121475f0b04909c453a346e3f351c8b6bc8c92a907edd"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Moves_de.txt",
+    "sha256": "0a135ece4aea56dcbfa38009f4e478583ac55a2fb153c65a1744c6b9b84d422c"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Ribbons_de.txt",
+    "sha256": "35551cff7babd71669be31a3ed9bd9191f802dd5b1581b8f17f89bee989c73af"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Species_de.txt",
+    "sha256": "b54e723969c5918c3c54be839f65d193384a8821d1f593f14e720c0b75463465"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Types_de.txt",
+    "sha256": "02c5847fe8d06f2bd857176a2f73ecc3aba7ecaa9750e6cd3c5d44054050f042"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/de/text_Wallpaper_de.txt",
+    "sha256": "100e726a00ce3d2122a8b537ec2fee3750a608c323abe8902cb6635790e4739e"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Abilities_en.txt",
+    "sha256": "84a3caeaa9f238545225e8d9987e8fbefde4f074f7d5289cd575f8db8961b4e5"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Forms_en.txt",
+    "sha256": "ed05882b779f5a0efd0f0c4ae74e49d6e4c1b8ab8a6ad0189bf4b595e3eb14f7"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Moves_en.txt",
+    "sha256": "0530e3b28b58bd674769375bb25fb2afd35ef49a522283e33ece6d1f2bcdb719"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Ribbons_en.txt",
+    "sha256": "aca0561449f8059966eaeeddbdd28f7951ab3d0ea083c55f0a5cd5c9e8e7b913"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Species_en.txt",
+    "sha256": "cffb48727a4321f171abad8fd8d3e0342fccfa7a1684f371b2535feecaed6798"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Types_en.txt",
+    "sha256": "0f0d332936a67e0b1e31b20533d996a091b23f51d83f8147d6503170229ea3a8"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/en/text_Wallpaper_en.txt",
+    "sha256": "7d18d498550e728e853f1043497e6c814c657c146d8cf18d12e4365ba0158e7a"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Abilities_es.txt",
+    "sha256": "a12aea6c10bf5274c7589d0fdfc085fccd696097b62dba0784a2d050262e237a"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Forms_es.txt",
+    "sha256": "93c288a59c5365d3a987bf3cb5eec1bff782fe90a4aef66c66f528d67288217f"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Moves_es.txt",
+    "sha256": "6aa990e6b180e377cf884c26e3d476f55a21700af81ea3cc9f0baf5cadd7704a"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Ribbons_es.txt",
+    "sha256": "16dd064135977b309391dbee2f6f845e1c545b7f8015259e303e70e9fb9fa3e9"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Species_es.txt",
+    "sha256": "4ae407b51eb94afe57341fbc06839d37a2417402a2c727ae3b83a62610771451"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Types_es.txt",
+    "sha256": "1d86e7eb75d63e47cad7ea3da232b12b921eb5f63689b6c8f45f77c9fe4da634"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/es/text_Wallpaper_es.txt",
+    "sha256": "2cf684a08e8cda42323cfac9a5944b5de0c86cb4d8c1786b3460226a0679ae8f"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Abilities_fr.txt",
+    "sha256": "9e717ff74a61226e15b26dc008625ecbdc3784485b9ad94cb0c74934da8d32af"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Forms_fr.txt",
+    "sha256": "f215e095de72b77072d96c402f04fb004961535e0f53b6e971f82f179399e539"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Moves_fr.txt",
+    "sha256": "1c5e6e3e53390b4f8494e523e0e7baf6e29205ee707ab09c8a70d45a451dd172"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Ribbons_fr.txt",
+    "sha256": "2e638b029237552338f609794712541c8782b44907215c40a3efb2d3f2dba9fe"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Species_fr.txt",
+    "sha256": "8aa5776970ce0e1a948fbec120d26cdcde71aa5f797972a8069e321fff665cb0"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Types_fr.txt",
+    "sha256": "9dc58cceb27e123e0e8233a4ceee1666421e44d0737058f21e9ba1b6d5e98507"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/fr/text_Wallpaper_fr.txt",
+    "sha256": "de0cb0abd8f56a482210954a866a8515a7fdc04b98d6df870c09acd93fcf3cd3"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Abilities_it.txt",
+    "sha256": "989bb4a9a7607bf97633fefe3a4265793b99d42b08099d262f656cdf02807846"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Forms_it.txt",
+    "sha256": "75d1a48e8a307bfa50fc82bf5433a0ed8df20e804e9e167a5e8c563bb463104c"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Moves_it.txt",
+    "sha256": "7dd059c64244513d58e013a7fb5da7f522155d23540e4735e95b085c00b4d006"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Ribbons_it.txt",
+    "sha256": "80024676a19bb5ca29bb01fb3ad2319d4e7392b664d6f48bc7937cb75e73b6c4"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Species_it.txt",
+    "sha256": "831036eddadf5ab1cc0998b29c97a2b2704675d5ec55c354d0f21255b26bb086"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Types_it.txt",
+    "sha256": "5e6c8e73cc0678041c9c92eeb279623a68ac0afb8184bfd1bfb58f2fcb8aab53"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/it/text_Wallpaper_it.txt",
+    "sha256": "b0c8c77785f3db2d446bf1b2971e254ab925c3fed8d55400174b62300e37bfa1"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Abilities_ja.txt",
+    "sha256": "14be9433da8d5849542711cf43893c00217a9df620d24471ca637b4d6d207e4b"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Forms_ja.txt",
+    "sha256": "cd2180c4d54092fdd347b4297783ef5c6bbd2e44f4d6bfdb13e33b8b9af3a87c"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Moves_ja.txt",
+    "sha256": "eb9f4cec160f21bf0dee5029f1cf03c7606ef0e773349b9747ade0c121f6a296"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Ribbons_ja.txt",
+    "sha256": "9c3cbcafe1d0cd96a4cd2cff98916cb53827c68abd2ae685f57b7e0f9f3437d0"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Species_ja.txt",
+    "sha256": "1a37186e0d615cb7abbab24664cc88cd4a70bce60621e4c90e0a368c2fb60236"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Types_ja.txt",
+    "sha256": "73cc22201713ea0ba07cdb1d19eebda7b969f2cd8e7f8f5cab987cb27e463011"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ja/text_Wallpaper_ja.txt",
+    "sha256": "f66c1a9c99107187fdd9615880cffb7acf4abde85b5bc514d8867286b34a6f5b"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Abilities_ko.txt",
+    "sha256": "ad605993422ab813a17f9011cae1f60cb80260b3a03964052188d10e38132b33"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Forms_ko.txt",
+    "sha256": "c60aa48eeecacb1727190b9602742e6a2de388685d26178ac449eed622902e98"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Moves_ko.txt",
+    "sha256": "00431074f8cda5994ae8e4364124c57ed7915e15ea51457d8cbe903913affbeb"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Ribbons_ko.txt",
+    "sha256": "a4e607a6e0db407ae237153f1b94782f822f852a148da7d7fa11d9a747536fcc"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Species_ko.txt",
+    "sha256": "c68abac6d6746607e01bc73992989a6bfe87993adf4ac61ca297be9f862b2ffe"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Types_ko.txt",
+    "sha256": "cbc253fb04697e257593b8bef954b1e45ae93db68b9348abfd2d24d0b79cd732"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/ko/text_Wallpaper_ko.txt",
+    "sha256": "1ce29ab75ba19920a9368d2770e7f79a9becf54f0d9ab18b4c16b259e4fc9fd9"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Abilities_zh-Hans.txt",
+    "sha256": "b3b35034726a0d52050fd20e9738a496e64941ccb298d51ac87e09150247a8fc"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Forms_zh-Hans.txt",
+    "sha256": "b319c9c28194ed79607ac375871c99fa2b37946910c222818e827fc66b966381"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Moves_zh-Hans.txt",
+    "sha256": "fdc8608385e1bb1036a89eb3b2a96d8a5f46400db0d4f08071ce72008441a3bd"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Ribbons_zh-Hans.txt",
+    "sha256": "03d6bccb188174fa53a8fa1dc76055fcfa8aa680702f07890828cb6907cfe417"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Species_zh-Hans.txt",
+    "sha256": "fa609a429485e2d6d5833cbfb7ac40359d69a2249d796d6fc8058dc5b44aa3ab"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Types_zh-Hans.txt",
+    "sha256": "3d03854533d8a7250d6bdfc87c7dce0d19257ce8b7467f5cf84e2edff595de14"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hans/text_Wallpaper_zh-Hans.txt",
+    "sha256": "d338218a064928c29fa428bdf60e1a21f8277ac7f016fe0efd9c91c181940f78"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Abilities_zh-Hant.txt",
+    "sha256": "f5b0ff2674342cd4f3ea56399053913d6669ac9a6d2aab5503ee5632f1b45d89"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Forms_zh-Hant.txt",
+    "sha256": "1039a28b5a4057dbdefab115da73de846430786259d9cdfa24c32e4baf78ae95"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Moves_zh-Hant.txt",
+    "sha256": "1b44576a21b8305f14b839c76331b805b7e4b46a28435a2e273bfd571c365e96"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Ribbons_zh-Hant.txt",
+    "sha256": "5d63c76e9dcd3e3b9844759d3576f8a645cd1737529e0ae646006c2469068a80"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Species_zh-Hant.txt",
+    "sha256": "e0f4a2451e87ca2d597c6a6c29b004ff0f67acb64275ae50b999bf1ea97f67bd"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Types_zh-Hant.txt",
+    "sha256": "6744d3b1313d89e90a8b0a356bf410311c4bc0cb9b869900b4ab2723e93253c3"
+  },
+  {
+    "path": "PKHeX.Core/Resources/text/other/zh-Hant/text_Wallpaper_zh-Hant.txt",
+    "sha256": "d2571835965d007271e9ce8a511d633fda3d6178cf751da0a8c2bfeb0cd13fb7"
+  },
+  {
+    "path": "PKHeX.Drawing.PokeSprite/Util/SpriteName.cs",
+    "sha256": "195d91ee1553bb6b435550eb37eddf81d93619ded17180afe4417ab1d23deb51"
+  },
+  {
+    "path": "PKHeX.Drawing.PokeSprite/Builder/SpriteBuilder.cs",
+    "sha256": "340db3917d1eda682778768e566e83bdc488be47e4c19d466f8878b6d3fec818"
+  },
+  {
+    "path": "PKHeX.Drawing.Misc/Util/RibbonSpriteUtil.cs",
+    "sha256": "d1d6840fb917c529995e70ba8fa7654af6f19fbdbe40ffbecb6d03c791839181"
+  },
+  {
+    "path": "PKHeX.Drawing.Misc/Util/WallpaperUtil.cs",
+    "sha256": "54187c47f8aaa09ea37942edcf83ec597448918c8ce6ab43738ccb7b06ed909c"
+  },
+  {
+    "path": "PKHeX.Drawing.PokeSprite/Properties/Resources.resx",
+    "sha256": "3d302d71eb8892ff692192427fd3d95ee2aab3e36ee50d618382fb99a3a0c11d"
+  },
+  {
+    "path": "PKHeX.Drawing.Misc/Properties/Resources.resx",
+    "sha256": "b11508b70ede7014a1287a1fd0aa5e330159052ff19c1b1aae258069c73c188d"
+  },
+  {
+    "path": "PKHeX.WinForms/Properties/Resources.resx",
+    "sha256": "eaa8ad484d872629ea05001f7a0b778eb69b8051ed9693a359288eb8e03692a0"
+  }
+]

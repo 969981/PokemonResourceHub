@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "game": "LGPE",
+  "version": "1.0.2",
+  "source_revision": "e193643b3261dd6b11075956627f61a1ed8cd13f",
+  "files": 1038,
+  "unique_hashes": 1038,
+  "coverage_status": "partial_targeted_export",
+  "mapping_status": "candidate",
+  "redistribution_status": "owner_confirmed",
+  "files_sha256": "a4864073a4538fa7729cfd0b31d33976951163464a2c63f91ab660ef883ffdfc",
+  "audit_sha256": "1f9f5527acaafa4067d8599c1502c3ad452882d5fd6ec8305e00f95b4ecc917e"
+}

@@ -1,0 +1,982 @@
+[
+  {
+    "source_path": "textures/box",
+    "source_sha256": "dbe9bd401019034d8435b43b2f0366fc1d38f2d9022d51a027be52f4426119ed",
+    "objects": 62,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common",
+    "source_sha256": "dd0063e09d79ef750dd40c590ba8b22b7105b7eb7ef149d4ef021338b1dc132a",
+    "objects": 335,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.en",
+    "source_sha256": "767a94f1bf73675f83ea7c921a275ac7c8543000dae614105dbe503172f7dfd4",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.fr",
+    "source_sha256": "57ca71f6bdd9fc122659936bd7528a54c7fa7a810c7eb55f262b0c070e01277a",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.ge",
+    "source_sha256": "874e7080c75f22f82c827d640276717ece4afd70395613a93b4693bd58884ece",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.it",
+    "source_sha256": "ae1b1528fb04af8c7ebe2339afdeada20969b168ed47795e90aa9cef261e6e4b",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.jp",
+    "source_sha256": "2334e1044cd6294abc6d73f89d738fe4d5917218889e82c0ea6bbdd4b5651c43",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.ko",
+    "source_sha256": "d51550125474af40c85a54c099b633d4c05ff7ebeac87ad287ae8658dbf3c2b7",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.si",
+    "source_sha256": "e2ecb22423aaff644828a29205901039a9aceb0093368ae3e0a53d4a7e7eb961",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.sp",
+    "source_sha256": "6f8d8bf0038c056330b3893119a2a445ac51aa974cec4f5964535b868bf59311",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/common_lang.tr",
+    "source_sha256": "6257f5270b82b49a849057f9c2bc6b646865096e867224e8d92c1bffb0583fbf",
+    "objects": 70,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/field/event/telescope",
+    "source_sha256": "ce1fad9b79626e43cf94b8c0c01bc890846c132efce85b82de874d50b80009ca",
+    "objects": 12,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/field/event/tradition",
+    "source_sha256": "80fa485b28e24224182b94e3aa9ca9374798405bbf3b70345bfd6b1e4aee0b92",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/field/firstboot",
+    "source_sha256": "ddca6322d9b1db9894fada8a08e7a21a4e917c4bc6c8f3627977f922ef84222d",
+    "objects": 29,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/field/pantheon",
+    "source_sha256": "507b39efd23934a5a51c6d717311e5b07d44144a9bc71f6996fdd2d16d742200",
+    "objects": 48,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/field/tips",
+    "source_sha256": "247b0a4ba93ea91c95e66109114df7906e489cb2c8aa39dd5e974a741f1f418f",
+    "objects": 13,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.en",
+    "source_sha256": "66d544010ea65c0181748a88de78f2a9a6e0dca3af432085484408c152fd7ed5",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.fr",
+    "source_sha256": "2528e07b8affb1d57cb68109fa0bb9ae133d2eaa0c278d0d4acc8a977e3fcca2",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.ge",
+    "source_sha256": "78015c12245d9d5055e86373578909c6ade3334a5d6ce67f50087fcedd44fb0b",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.it",
+    "source_sha256": "7b40fc8f550943c3d5d0d21b9a31fc2bf0fced210754ade966a41ee518a66f16",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.jp",
+    "source_sha256": "5aa4d7768a1ede8048e3cc18e692e2b177a8c4dc6ba7e4080a912854cb599a3a",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.ko",
+    "source_sha256": "b262416049f6d4c3d25b351e1bbb174ea568edc8d955526249d3a490ddf5d3fd",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.si",
+    "source_sha256": "80f7e5b7991e6d8ada34dbb1118785d9b0b40e2ef9a69df3536621cf4d5c503f",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.sp",
+    "source_sha256": "b294644de6220e73da6cd8a8a7848fbce17beb5f44e92b3d85f149226e566d8e",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_f.tr",
+    "source_sha256": "2123d2461dfa52dbebb8b946dae490f5f189931c51bc44092ef81c207288753d",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.en",
+    "source_sha256": "884eb3735b76684f6fab22f70d63db8281b9e698a20d3c0939e3925fd39961ae",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.fr",
+    "source_sha256": "5129688672ef3469982dd95f9e74e3951ec28307d26e5835e299320e499cc1f8",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.ge",
+    "source_sha256": "5e38fdcf3869e13cc2f7a889d18bc27f2cdb549ebf4bdee85a9d4d171aeb3765",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.it",
+    "source_sha256": "40f36e3cd05918f2ff939ab1c887ba7ad739e669fabea7b0ae4e674a6d061ae9",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.jp",
+    "source_sha256": "d3ebf20f546276724d6654b6a2fb242a026e63b0e4e0f04eb2ee13b9db8fc292",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.ko",
+    "source_sha256": "87eb2137fcaadf6f52a80a42a99da2840d6bc6521203b3d19b270784a111420b",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.si",
+    "source_sha256": "47874452d705ac7b21512de6f78ae03f617ea2a73dd0cef2329e73244ef1752f",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.sp",
+    "source_sha256": "5be3e4d8a42302d57950a2b20d4b956c9acc23361f7b6c659a8c9de3aaf73fbf",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_champ_logo_m.tr",
+    "source_sha256": "ed18a704b6d4c437a40169374b2fdead86dd1863581e4a1012c939a4e65ec33d",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.en",
+    "source_sha256": "b76075e54c7517d563b2d440a296162c4928bb1933355a9576bf6b39ad35aea5",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.fr",
+    "source_sha256": "ae0ec4389098a8d38def8ea948428efd89ec969936a1134913c041e0825e4893",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.ge",
+    "source_sha256": "ad3d9dfc5e23d649b89733caa68e5710dd8fe4b263daa4092532f91601ad0b3d",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.it",
+    "source_sha256": "b163a520a4c6214ac27d860e39c0160a98ea906116e98f5107f904b500e25d34",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.jp",
+    "source_sha256": "4b47d607c7b8f29a86709d90ab5c6d50d96bff8b78940708f7e994d6e08c28c4",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.ko",
+    "source_sha256": "c64eaa2d31918e1f235d49161875799f78042a978af48ff5eb596a21e0cb5a11",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.si",
+    "source_sha256": "ec51e03fa5b64935e99c4c44faa38b042591a01b5ff22633316c300bfb2cfa53",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.sp",
+    "source_sha256": "4b4a9904e95a9db598c8a6b67b3dbe34f831481d3557642881fefe393ea2eba9",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_cograts_logo.tr",
+    "source_sha256": "d0d20c501ce385b2ed3de8526bb7159b598ca3772dd8efb4fb8873f5ccf55837",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.en",
+    "source_sha256": "b1083dbfbcc6856ffd4cc63edddb031285f1d05bf8738219598446465dabe840",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.fr",
+    "source_sha256": "92a13bf076bc384d0b8470227398bce0a7f4f5cc582a04d52da49d78024b1d14",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.ge",
+    "source_sha256": "dabb94ff99c711d10cf723fc10837c745339b575ec732dd3883157951b1a4485",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.it",
+    "source_sha256": "5269c43aaf8ea3ea9e7139fde0ed9ff67ecd8fd7aec23a274495f55edb55340f",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.jp",
+    "source_sha256": "4eb55949af5a5838ed99614099c696e9dc17c3be5ed0d92a3057fc5f00641b24",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.ko",
+    "source_sha256": "f1028b27af790d48105e356d424d73b4426e9c17f239fc59680c7665dc1e65ec",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.si",
+    "source_sha256": "9f725487ad5b8b6521da640267f0f6667c2a7b471c2ec2dba61f40480618e50f",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.sp",
+    "source_sha256": "aa7fd7f396098649a6b8a32ded92ea0b21a86eb9a9ea50c8aecbc32274410cac",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_d.tr",
+    "source_sha256": "4d5b964d3a3639d1a51b64321339ea328e09f057938f6078eeddf6f9fa988895",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.en",
+    "source_sha256": "f3cc1720f5b112d9e5db1edbdfc847ed95221a0b86c8073ab1d8a8e1cdcffcc6",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.fr",
+    "source_sha256": "f27aa04884ad300f3127272fc5991bd9845dc9db79ab4655fa24c3feee65f640",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.ge",
+    "source_sha256": "7841362e7904b83532e28e7eb944bd722eed2ef0d337f208c8320a34a6306c30",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.it",
+    "source_sha256": "a67554806f726072cefae173acfa52e5c7d6d068b2f9542322678b1aebba8836",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.jp",
+    "source_sha256": "b6091fe22e62c2ee3fa1499e96e1d4e2e7524a0c860a8f1f8bd4aa56b487bd82",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.ko",
+    "source_sha256": "23488281b08b650ce0e7ac1213f2d2e3acae072f3add4f223daa6c2fbf46ba00",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.si",
+    "source_sha256": "0a80de8028e862dc2e937f81484e9b335775d4d040af91d902a3285340ce73bf",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.sp",
+    "source_sha256": "03feeea10151504519616c8c6daeb6f733bc7b7866cf55df13de859576dff830",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/langdatas/fame_title_logo_p.tr",
+    "source_sha256": "f82fb9a3df33be73bfceb4c37a7b3b094be878c54b6b90ed947be501676db48e",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/prefabs/champlogofemale",
+    "source_sha256": "d999d8a1229f057f65b51707774ab06f432fd4ae48c53e2f26cfbf6ebe75fee5",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/halloffame/prefabs/champlogomale",
+    "source_sha256": "5b557c2cc6a172e9f4f0753697ef786259209a2c3d40c2a141f9da258fc3f9a0",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/map",
+    "source_sha256": "a4a6638514393fdc5286fa1f84134a2ad82720f5926540b5b8a5ccefa634e4d6",
+    "objects": 51,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/menutop",
+    "source_sha256": "523151a1f7a2ad6b8768fc34360d5c60bb927f758b61a25b15738a12dac923af",
+    "objects": 59,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/pokemon",
+    "source_sha256": "c4a3450bee3adb2efd9ad26ed8e3e4d7954bc23a0b451890e05c792c5a077402",
+    "objects": 114,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/report",
+    "source_sha256": "d3cbf89aed9b3933747b036335ea2c1c8ebeaffc7a3447095c0475b4c65215ff",
+    "objects": 7,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/setting",
+    "source_sha256": "9ed7897912d10111c8523ecd68c35613c0be21beca3114492d16fb358bf132b5",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/trainercard",
+    "source_sha256": "0827210ef59fbbac75f5865f896babe822a10535d9b606fabc83e03304da3045",
+    "objects": 22,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "textures/zukan",
+    "source_sha256": "c227c031f141c0a249cf6fe9dc628cd0245032a2611f67cf7767b21a5effd0c0",
+    "objects": 278,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.en",
+    "source_sha256": "c992cb8d8d9214d022bb9d3f12eae933b0e24a54305dbc3a173b975bb95223f1",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.fr",
+    "source_sha256": "7305c946ba4c2f6b1ed1289655f00aef01e8d0f38caeae1cad5771a261ff4ac3",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.ge",
+    "source_sha256": "c7d1b5a2a86dfbb44191a4b8d272e339c2d744811dd2c9bfa65c2a80d3b56f20",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.it",
+    "source_sha256": "fda619968b06588ba38ab604608aca0b9456d454e26010f4043cb45726be98a0",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.jp",
+    "source_sha256": "775c8bde4d459808f6dbba9910df9a485d82e869249112c7c210b7482555333f",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.ko",
+    "source_sha256": "ed56a8877a5f36902eee5acef09867b636472c71646ed413bf5ceeb77852ad93",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.si",
+    "source_sha256": "4e9d8fe802314da67aea75d8d095b9b49e75f7e04d395d3fdf819c09cebe58d5",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.sp",
+    "source_sha256": "3f3ff03547f3c5726f5b14f8ae67ad0fb508a11d41f63aa187348cf5efb0e61d",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/battle_lang.tr",
+    "source_sha256": "4adf896f0eb60ad59718b7bb4248b724c29de471f2f2db8e70eba99d2481c35c",
+    "objects": 11,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui",
+    "source_sha256": "1d2ae5a0952fd55931bb119ee1d47b4ae654ed91b6a203291a7848e633906cfa",
+    "objects": 324,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.en",
+    "source_sha256": "75063702787379401f2b8e663959c93c8e1934c995b3d740bfe60f0f1820be0a",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.fr",
+    "source_sha256": "12095b615072a04e93c87ef36b6a75356acbbf1849c89977fb15de045344832e",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.ge",
+    "source_sha256": "9b116851f4a02e03642fc6518e1377b9e361c6329e708d88c78ed92b75e3472a",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.it",
+    "source_sha256": "ac75bedfd5a9271f06a60a99950e2d33f5d8cf249c2cd10876f9dd82968c3351",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.jp",
+    "source_sha256": "58552022c251b5934c56e33f32d0c016d257a6c387dc6a5defe277ee39c4479a",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.ko",
+    "source_sha256": "ddfb057a7a21bd7456a6ba5bdad78673b8bfaffb49879edc5211198c330fbd1b",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.si",
+    "source_sha256": "b35cb71d3663047ecd9e7ef4b22f49800861e1dfab3251593740b065d5f89959",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.sp",
+    "source_sha256": "c117f32a1c34c87dfe95ff48d6be4d37ce9e643ee71d502a8d6f572789cdb6c5",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "shareduiassets/sharedui_lang.tr",
+    "source_sha256": "8410f5e49d98becd6b9ee1073d6355bebe9e90cfef20c5e8a35a2662741c4a07",
+    "objects": 8,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/demo/halloffame/famecogratslogo",
+    "source_sha256": "6615c772d6b06cebd4067c1f70f65988d391c7ed0cbdd38ad190d810e3e11e0e",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/demo/halloffame/fametitlelogod",
+    "source_sha256": "c9c5d4f28b378a4c9c37668a765f0005ad1325161146eed1310efc2399d0aa42",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/demo/halloffame/fametitlelogop",
+    "source_sha256": "f2e714ca3890386f716e7e74cdf157a87065fa057ee26011de67f710710e0138",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/demo/halloffame/levelframe",
+    "source_sha256": "4658ecddcc14bba6b3eb9f54205297439cebd35bab0ec21c4532fa0130c710ee",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/demo/halloffame/ribbonunder",
+    "source_sha256": "a3766787b15f65de78c7a9016bb462e516c0adba03814e6293635ba39360ade0",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/demo/halloffame/ribbonupper",
+    "source_sha256": "1e3b6ff194fb6857a4d28fff31acaa879db5a224698b19d5253523f473a2b75f",
+    "objects": 2,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/badgeget",
+    "source_sha256": "44bb00771c2179b1066149d3e2588cde448f4cb6be1f336eee6c5aa0ee6f5110",
+    "objects": 5,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/battleruleselect",
+    "source_sha256": "7bd54f4715408f7cfe1b1edd263eb080f7e672e8e6eb7514dff8a505989efdae",
+    "objects": 1,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/battleviewuisystem",
+    "source_sha256": "3797da55a99a16d64f5af94e723f4a51b47cde6546c5de6586126146ab932929",
+    "objects": 11,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/common/netbg",
+    "source_sha256": "c2bcd328ab5fc94b871c15025dfb913368e49c8579052c64975344ba01f2f8cf",
+    "objects": 9,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/common/netloadingicon",
+    "source_sha256": "21a38fab6344f6293ffbd2ac70736f569ff1acb8077554b2922d3e4939ab8cfa",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/contcapsuleselect",
+    "source_sha256": "96636040601afc11450bf1a51fce915824f81260cfa752e435d226b5853388a5",
+    "objects": 48,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/contestboutique",
+    "source_sha256": "c5de7dd13d0a10ce4374954a73a2de85251976aa94a41e578fc75d41428d4afb",
+    "objects": 13,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/contestinfo",
+    "source_sha256": "abc7d891a427c70a2b340ab8685673d773176413f5146a7bcf9d538da957eb65",
+    "objects": 6,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/contestphoto",
+    "source_sha256": "edf0b42e0799c22302d414f14afd6fb4fbd2ca10f01175a2e03eb51566750d14",
+    "objects": 13,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/contmatching",
+    "source_sha256": "28fd63b4c2e1667bee4610d0fbbbe7e6456f1ee747d2701a3bc255bef438d37d",
+    "objects": 12,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/contpokeselect",
+    "source_sha256": "5fbe255da758b4d197e0d5becf4025b632f8a41a245acf2d3e9e1b6b084065cd",
+    "objects": 15,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/contwazaselect",
+    "source_sha256": "7048b5ab9872c3171fb5cf4c3013157a862bca4a3241a61162f01c240e6c572b",
+    "objects": 7,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/fureaipokeselect",
+    "source_sha256": "2f93b5ecbd1a9868c6dbc22714613b04feda06a3b5d9388dd42910bb4f0174cc",
+    "objects": 11,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/pofin",
+    "source_sha256": "1af529e20df42a9a94cea72dd8f4ddcbf371644da8f12d2df5f2f4304c383000",
+    "objects": 67,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/pofinplayingui",
+    "source_sha256": "5e39fea9f5a2308970d2a09d981148d5207190a743aa673aaccf238cdce3d1c9",
+    "objects": 15,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/pofinresult",
+    "source_sha256": "bd5b82719f1d62610df062cc6c9ca1c749d7f03d256715290b03e3aac9d9a9eb",
+    "objects": 12,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/sellitemug",
+    "source_sha256": "5bb6b1b6c3c8605b02db2db41b727b10d592c4978a1304a4fc2aba988b16f654",
+    "objects": 66,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/sellugitem",
+    "source_sha256": "5ca352865a0d430cf3c28195dbe15d5d75d297fa7f48b5d909c5a0a8aa8b22be",
+    "objects": 32,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/shopug",
+    "source_sha256": "127648adafe537940dba639040e7fb69edced668893fb7de6af16e48de4590c6",
+    "objects": 19,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/teampokemonselect",
+    "source_sha256": "8001093909e0251db956f1a8a3f80d9c8b9032de6b6416715cfcae730ba88f0c",
+    "objects": 16,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/teamselect",
+    "source_sha256": "9975207dab08833768d428d41db60f1f03f8c25db1cc1e06f75f4542d074bdab",
+    "objects": 12,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/transition/transition_01",
+    "source_sha256": "3431d51052b9e04dadb823e8608cec1436bd1e7475504c4b406c317f6a794bc9",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/transition/transition_02",
+    "source_sha256": "6d67f461a74566692582c73ef9c002780b0dbd79cfe8d5178fb9d44e7f1633e0",
+    "objects": 0,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/ugbaseexpansion",
+    "source_sha256": "dedb1a9b1b85f643656c65d4e62844bbb380e819352f3b87da6c756776571e42",
+    "objects": 5,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/uguis",
+    "source_sha256": "0b41f133b13d0df2ca70d815906da7f6a584b04012fe8903cd1a6aeeabd667b4",
+    "objects": 12,
+    "failures": [],
+    "status": "scanned"
+  },
+  {
+    "source_path": "ui/prefab/unionmatching",
+    "source_sha256": "eda76a0e229681d09ee450d850fb91ec59351debe6d77ceee745e3fc6124ef88",
+    "objects": 12,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/prefab/unionrecode",
+    "source_sha256": "2435af8c88d21b41e5006f64ddffb67409a5d687c9840263d78f237389b85b74",
+    "objects": 12,
+    "failures": [
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui/prefab'"
+      }
+    ],
+    "status": "partial"
+  },
+  {
+    "source_path": "ui/uiresidentwindow",
+    "source_sha256": "21b8eab4537a2822d63efc7b7b53a906dabdb80c9a152d3195b8e90e065d038e",
+    "objects": 752,
+    "failures": [
+      {
+        "path_id": -9153817671322567024,
+        "error": "File cab-59a2982a625fcd400e23e15191fbc064 not found in BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui"
+      },
+      {
+        "path_id": -7317432052710082781,
+        "error": "File cab-59a2982a625fcd400e23e15191fbc064 not found in BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui"
+      },
+      {
+        "path_id": -4194639731758862138,
+        "error": "File cab-59a2982a625fcd400e23e15191fbc064 not found in BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui"
+      },
+      {
+        "path_id": 4280272867503276363,
+        "error": "File cab-59a2982a625fcd400e23e15191fbc064 not found in BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui"
+      },
+      {
+        "path_id": 4321102368126375576,
+        "error": "File cab-59a2982a625fcd400e23e15191fbc064 not found in BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui"
+      },
+      {
+        "path_id": 5900061902493089219,
+        "error": "[Errno 21] Is a directory: '/home/runner/work/PokemonResourceHub/PokemonResourceHub/BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui'"
+      },
+      {
+        "path_id": 8944860549655841067,
+        "error": "File cab-59a2982a625fcd400e23e15191fbc064 not found in BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui"
+      }
+    ],
+    "status": "partial"
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "game": "BDSP",
+  "version": "1.3.0",
+  "source_revision": "850812f0fca325221db4deea554a0df9379bfda2",
+  "files": 3428,
+  "unique_hashes": 2858,
+  "coverage_status": "partial_targeted_export",
+  "mapping_status": "candidate",
+  "redistribution_status": "owner_confirmed",
+  "files_sha256": "24e43dd88a2f730f1478f5238fb389494f4c52de51435d534ca5d7a26ff66f19",
+  "audit_sha256": "37fc7782440716bd17c23b9b10b1cb7778bc6a61c5fc665ce991ca013564beb5"
+}

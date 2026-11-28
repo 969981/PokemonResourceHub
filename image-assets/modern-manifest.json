@@ -1,0 +1,116 @@
+{
+  "packages": [
+    {
+      "schema_version": 1,
+      "game": "BDSP",
+      "version": "1.3.0",
+      "source_revision": "850812f0fca325221db4deea554a0df9379bfda2",
+      "repository": "969981/BDSP_Resources",
+      "group": "core",
+      "files": 3688,
+      "unique_hashes": 3666,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-summary.json": "27c1fe43ca50bd51c0d680bb55f676ffc294a09729e2e603b88666f877ddb7ff",
+        "bdsp_image_lookup.json": "58b5f62655a97ae8f6cfc31202eb02c8e3b8d4494ad26439d8980ab4debe6c2e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "game": "LGPE",
+      "version": "1.0.2",
+      "source_revision": "e193643b3261dd6b11075956627f61a1ed8cd13f",
+      "repository": "969981/LGPE_Resources",
+      "group": "core",
+      "files": 725,
+      "unique_hashes": 544,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-core-icon-validation.json": "23aa5e6ea6099470eb8be6796d0af6bd026bd14998dc56a0eb5e426357a6fc7c",
+        "1-core-icon-database.json": "2b17dc65637a3dad2ff3383fac92a5c18e0333cf04d32cfaf827ee15c2ad8e8e"
+      }
+    },
+    {
+      "schema_version": 1,
+      "game": "SV",
+      "version": "4.0.0",
+      "source_revision": "071b960b93558e4207271a645f619da98e0b5953",
+      "repository": "969981/SV_Resources",
+      "group": "items",
+      "files": 2558,
+      "unique_hashes": 523,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-summary.json": "5c41180cefc5c854c67bfac9c5b1e33eb0d1b3386e829424b4b8ea5f83f5c5ed",
+        "1-textures.jsonl": "f425d523f39c038b841e7b6adf670afe20e8a32e0c170eea76a07cadb4656d7e",
+        "2-sources.jsonl": "45c87ce01aff49c87628067ebfd20eb9a781e6f5d26ad86d0fe70ebacd11b212"
+      }
+    },
+    {
+      "schema_version": 1,
+      "game": "SV",
+      "version": "4.0.0",
+      "source_revision": "071b960b93558e4207271a645f619da98e0b5953",
+      "repository": "969981/SV_Resources",
+      "group": "pokemon",
+      "files": 2038,
+      "unique_hashes": 1843,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-summary.json": "c7a02da0c7c241df66bfdc6c494a645b65508274278aaa306babe6a47594467a",
+        "1-textures.jsonl": "611c7ed92d2d713f3d252b9c864fee8aa1db56b6aaeb24487f942fb5e765eb31",
+        "2-sources.jsonl": "20289ab69852da38b8192ad758ff58aad3ecc784942a6b9b8385a2c830fa9286"
+      }
+    },
+    {
+      "schema_version": 1,
+      "game": "SV",
+      "version": "4.0.0",
+      "source_revision": "071b960b93558e4207271a645f619da98e0b5953",
+      "repository": "969981/SV_Resources",
+      "group": "ribbons",
+      "files": 113,
+      "unique_hashes": 113,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-summary.json": "a8f37d10c2793125c77ce56336f9ef8153ebe377e1c7288e614b927ab06f518f",
+        "1-textures.jsonl": "56ff7a3872a831790538fe5c562dd5bd74a9b8da094b1ef1d1d51525491f1ea1",
+        "2-sources.jsonl": "3462d2efe055fea0ac5afc182fef9244ec485981d92f83b0d02afe1a68e51bfd"
+      }
+    },
+    {
+      "schema_version": 1,
+      "game": "SWSH",
+      "version": "1.3.2",
+      "source_revision": "becac49d005d40d0f97e6652a34cc313e739cf2b",
+      "repository": "969981/SWSH_Resources",
+      "group": "core",
+      "files": 4693,
+      "unique_hashes": 4591,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-manifest.json": "e926e2939752e2b487c5e71016d56f6abdd5a9f10dffa01db5c715952eef38c9",
+        "1-assets.jsonl": "acc833fc854b946ccdfdd296d024e9e3fe80592eaccab92b5a00d2ac10ed45c1",
+        "2-semantic_links.jsonl": "71281725cdb994d97f1590495651e07a16d7c98ba9d8616d28da5dce337fd7b7"
+      }
+    },
+    {
+      "schema_version": 1,
+      "game": "ZA",
+      "version": "2.0.2",
+      "source_revision": "341237c237735e62ccf1359642633d98addae6ac",
+      "repository": "969981/ZA_Resources",
+      "group": "core",
+      "files": 35208,
+      "unique_hashes": 7401,
+      "mapping_status": "inventory_only_until_native_mapping_reviewed",
+      "evidence_hashes": {
+        "0-summary.json": "671bdbc23912cef5455ef05895a92290443142df24bb4f310ac3d2391c4d1b54",
+        "1-texture.jsonl": "426cb16e0b9c17c501ed7093dd4b826ea439475420970224d5f7096590025cbb",
+        "2-source.jsonl": "aa64dfbecd2cbe06f3a159dec2cc6b2e0db9dcd582eaa92e060fc1262771365d"
+      }
+    }
+  ],
+  "total_files": 49023,
+  "status": "partial_or_complete_by_package"
+}

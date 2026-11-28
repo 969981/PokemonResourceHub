@@ -1,0 +1,36 @@
+{
+  "counts": {
+    "assets": 15407,
+    "category:ui": 11735,
+    "png_links": 15407,
+    "category:backgrounds": 8,
+    "category:company_logos": 61,
+    "category:items": 907,
+    "category:avatars": 82,
+    "category:pokemon": 886,
+    "category:ribbons_marks": 100,
+    "category:stamps": 27,
+    "category:types": 324,
+    "category:brand_logos": 18,
+    "category:wallpapers_candidate": 191,
+    "category:curry": 645,
+    "category:maps": 193,
+    "category:trainer_cards": 230,
+    "flyt_seen": 3066,
+    "flyt_PARSED": 3066
+  },
+  "semantic_links": {
+    "pokemon_resource_token": 884,
+    "item_sprite": 964,
+    "ball_candidate": 26,
+    "ribbon_mark_candidate": 100,
+    "type_candidate": 324
+  },
+  "layout_panes": 14125,
+  "uv_rect_candidates": 12074,
+  "subrect_candidates": 0,
+  "errors": 0,
+  "pixel_exact": 15406,
+  "scope": "Static classification and UV candidates; not native rendering",
+  "source_pixels": "artifacts/swsh-texture-parity/pixels.jsonl"
+}

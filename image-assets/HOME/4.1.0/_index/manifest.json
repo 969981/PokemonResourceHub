@@ -1,0 +1,181 @@
+{
+  "source_commit": "624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7",
+  "version": "4.1.0",
+  "counts": {
+    "portrait": 3538,
+    "box_icon": 3506
+  },
+  "selector_keys": 3506,
+  "selector_rows": 7012,
+  "unpaired": 32,
+  "dimension_issues": 16,
+  "dimension_examples": [
+    {
+      "path": "pokemon/poke_capture_1007_001_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_001_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_002_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_002_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_003_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_003_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_004_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1007_004_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_001_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_001_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_002_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_002_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_003_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_003_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_004_uk_n_00000000_f_n.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    },
+    {
+      "path": "pokemon/poke_capture_1008_004_uk_n_00000000_f_r.png",
+      "usage": "portrait",
+      "width": 112,
+      "height": 112,
+      "expected_width": 512,
+      "expected_height": 512,
+      "status": "quarantined_dimension"
+    }
+  ],
+  "auxiliary_files": 440,
+  "auxiliary_mappings": 1193,
+  "auxiliary_categories": {
+    "achievement_atlas": 1,
+    "ball": 39,
+    "ball_atlas_candidate": 1,
+    "box_marking": 42,
+    "box_marking_atlas": 1,
+    "item": 75,
+    "language": 10,
+    "mark": 22,
+    "medal_material": 8,
+    "medal_ui": 25,
+    "mint_atlas_candidate": 1,
+    "origin": 512,
+    "pokemon_status": 10,
+    "stamp_candidate": 8,
+    "type": 360,
+    "version": 72,
+    "wallpaper": 6
+  },
+  "unique_hashes": 6682,
+  "core_sha256": "0b693e9acf4f5ec0e2f75a26e51001a982df36e7ee3ff6348d3721f2a7062d9b"
+}

@@ -1,0 +1,2 @@
+# Image assets
+Actual image snapshot staging, requested by the owner. HOME 4.1.0 pinned 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7; PKHeX pinned a5311f9f55a84376fd2e2499b25d9fb9640d9f2d. Original paths and image bytes preserved. Existing public source availability does not establish redistribution rights; review rights and upstream notices before merging or publishing releases. No ROM or raw archives. Initial samples are individually verified; bulk workflow populates full snapshots and indexes. ZA/SV/SWSH await verified derived PNG packages.

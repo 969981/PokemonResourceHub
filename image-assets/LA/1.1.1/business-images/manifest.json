@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "game": "LA",
+  "version": "1.1.1",
+  "source_revision": "ae620d84d6ea45efe1e7e26bdc74bf307170bdc7",
+  "files": 2568,
+  "unique_hashes": 2157,
+  "coverage_status": "partial_targeted_export",
+  "mapping_status": "candidate",
+  "redistribution_status": "owner_confirmed",
+  "files_sha256": "6f125cd2fc542263c4a48a681f75bdd08f25e87353493d479c793f0751068de3",
+  "audit_sha256": "6429b49faad1acf6be27f39d0a3bf7974d8ff1023fe5df5d350784f24c0d97f8"
+}

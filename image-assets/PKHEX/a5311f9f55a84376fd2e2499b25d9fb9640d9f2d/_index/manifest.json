@@ -1,0 +1,39 @@
+{
+  "source_commit": "a5311f9f55a84376fd2e2499b25d9fb9640d9f2d",
+  "schema_version": 1,
+  "exporter_version": "0.3.0",
+  "tables": {
+    "files": 7405,
+    "aliases": 7405,
+    "entities": 3879,
+    "ball_items": 38,
+    "sprite_candidates": 5157,
+    "business_aliases": 1584,
+    "localization": 64980,
+    "special_sprites": 73,
+    "issues": 1,
+    "source_files": 111
+  },
+  "categories": {
+    "bag": 15,
+    "ball": 37,
+    "donut": 41,
+    "flavor_power": 281,
+    "item": 1139,
+    "mark": 53,
+    "marking": 28,
+    "overlay": 17,
+    "pokemon": 5230,
+    "ribbon": 108,
+    "status": 7,
+    "trainer": 76,
+    "type": 76,
+    "ui": 68,
+    "wallpaper": 229
+  },
+  "unique_file_hashes": 7122,
+  "duplicate_file_count": 283,
+  "issues": {
+    "outside_image_scope": 1
+  }
+}

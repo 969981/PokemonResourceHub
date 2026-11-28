@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "game": "BDSP",
+  "version": "1.3.0",
+  "source_revision": "850812f0fca325221db4deea554a0df9379bfda2",
+  "repository": "969981/BDSP_Resources",
+  "group": "core",
+  "files": 3688,
+  "unique_hashes": 3666,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-summary.json": "27c1fe43ca50bd51c0d680bb55f676ffc294a09729e2e603b88666f877ddb7ff",
+    "bdsp_image_lookup.json": "58b5f62655a97ae8f6cfc31202eb02c8e3b8d4494ad26439d8980ab4debe6c2e"
+  }
+}

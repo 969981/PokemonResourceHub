@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "game": "ZA",
+  "version": "2.0.2",
+  "source_revision": "341237c237735e62ccf1359642633d98addae6ac",
+  "repository": "969981/ZA_Resources",
+  "group": "core",
+  "files": 35208,
+  "unique_hashes": 7401,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-summary.json": "671bdbc23912cef5455ef05895a92290443142df24bb4f310ac3d2391c4d1b54",
+    "1-texture.jsonl": "426cb16e0b9c17c501ed7093dd4b826ea439475420970224d5f7096590025cbb",
+    "2-source.jsonl": "aa64dfbecd2cbe06f3a159dec2cc6b2e0db9dcd582eaa92e060fc1262771365d"
+  }
+}

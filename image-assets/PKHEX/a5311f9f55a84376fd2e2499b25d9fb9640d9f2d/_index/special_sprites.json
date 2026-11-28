@@ -1,0 +1,732 @@
+[
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "a_490_e",
+    "kind": "manaphy_egg",
+    "species": 490,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "a",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "a_egg",
+    "kind": "egg",
+    "species": null,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "a",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_0",
+    "kind": "empty_slot",
+    "species": null,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_12_gmax",
+    "kind": "gigantamax",
+    "species": 12,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_12_gmaxs",
+    "kind": "gigantamax",
+    "species": 12,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_131_gmax",
+    "kind": "gigantamax",
+    "species": 131,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_131_gmaxs",
+    "kind": "gigantamax",
+    "species": 131,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_133_gmax",
+    "kind": "gigantamax",
+    "species": 133,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_133_gmaxs",
+    "kind": "gigantamax",
+    "species": 133,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_143_gmax",
+    "kind": "gigantamax",
+    "species": 143,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_143_gmaxs",
+    "kind": "gigantamax",
+    "species": 143,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_249x",
+    "kind": "shadow_lugia",
+    "species": 249,
+    "base_form_candidate": null,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_249xs",
+    "kind": "shadow_lugia",
+    "species": 249,
+    "base_form_candidate": null,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_25_gmax",
+    "kind": "gigantamax",
+    "species": 25,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_25_gmaxs",
+    "kind": "gigantamax",
+    "species": 25,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_3_gmax",
+    "kind": "gigantamax",
+    "species": 3,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_3_gmaxs",
+    "kind": "gigantamax",
+    "species": 3,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_490_e",
+    "kind": "manaphy_egg",
+    "species": 490,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_52_gmax",
+    "kind": "gigantamax",
+    "species": 52,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_52_gmaxs",
+    "kind": "gigantamax",
+    "species": 52,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_569_gmax",
+    "kind": "gigantamax",
+    "species": 569,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_569_gmaxs",
+    "kind": "gigantamax",
+    "species": 569,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_68_gmax",
+    "kind": "gigantamax",
+    "species": 68,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_68_gmaxs",
+    "kind": "gigantamax",
+    "species": 68,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_6_gmax",
+    "kind": "gigantamax",
+    "species": 6,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_6_gmaxs",
+    "kind": "gigantamax",
+    "species": 6,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_809_gmax",
+    "kind": "gigantamax",
+    "species": 809,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_809_gmaxs",
+    "kind": "gigantamax",
+    "species": 809,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_812_gmax",
+    "kind": "gigantamax",
+    "species": 812,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_812_gmaxs",
+    "kind": "gigantamax",
+    "species": 812,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_815_gmax",
+    "kind": "gigantamax",
+    "species": 815,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_815_gmaxs",
+    "kind": "gigantamax",
+    "species": 815,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_818_gmax",
+    "kind": "gigantamax",
+    "species": 818,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_818_gmaxs",
+    "kind": "gigantamax",
+    "species": 818,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_823_gmax",
+    "kind": "gigantamax",
+    "species": 823,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_823_gmaxs",
+    "kind": "gigantamax",
+    "species": 823,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_826_gmax",
+    "kind": "gigantamax",
+    "species": 826,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_826_gmaxs",
+    "kind": "gigantamax",
+    "species": 826,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_834_gmax",
+    "kind": "gigantamax",
+    "species": 834,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_834_gmaxs",
+    "kind": "gigantamax",
+    "species": 834,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_839_gmax",
+    "kind": "gigantamax",
+    "species": 839,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_839_gmaxs",
+    "kind": "gigantamax",
+    "species": 839,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_841_gmax",
+    "kind": "gigantamax",
+    "species": 841,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_841_gmaxs",
+    "kind": "gigantamax",
+    "species": 841,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_844_gmax",
+    "kind": "gigantamax",
+    "species": 844,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_844_gmaxs",
+    "kind": "gigantamax",
+    "species": 844,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_849_gmax",
+    "kind": "gigantamax",
+    "species": 849,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_849_gmaxs",
+    "kind": "gigantamax",
+    "species": 849,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_851_gmax",
+    "kind": "gigantamax",
+    "species": 851,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_851_gmaxs",
+    "kind": "gigantamax",
+    "species": 851,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_858_gmax",
+    "kind": "gigantamax",
+    "species": 858,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_858_gmaxs",
+    "kind": "gigantamax",
+    "species": 858,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_861_gmax",
+    "kind": "gigantamax",
+    "species": 861,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_861_gmaxs",
+    "kind": "gigantamax",
+    "species": 861,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_869_gmax",
+    "kind": "gigantamax",
+    "species": 869,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_869_gmaxs",
+    "kind": "gigantamax",
+    "species": 869,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_879_gmax",
+    "kind": "gigantamax",
+    "species": 879,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_879_gmaxs",
+    "kind": "gigantamax",
+    "species": 879,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_884_gmax",
+    "kind": "gigantamax",
+    "species": 884,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_884_gmaxs",
+    "kind": "gigantamax",
+    "species": 884,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_892_1_gmax",
+    "kind": "gigantamax",
+    "species": 892,
+    "base_form_candidate": 1,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_892_1_gmaxs",
+    "kind": "gigantamax",
+    "species": 892,
+    "base_form_candidate": 1,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_892_gmax",
+    "kind": "gigantamax",
+    "species": 892,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_892_gmaxs",
+    "kind": "gigantamax",
+    "species": 892,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_94_gmax",
+    "kind": "gigantamax",
+    "species": 94,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_94_gmaxs",
+    "kind": "gigantamax",
+    "species": 94,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_99_gmax",
+    "kind": "gigantamax",
+    "species": 99,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_99_gmaxs",
+    "kind": "gigantamax",
+    "species": 99,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_9_gmax",
+    "kind": "gigantamax",
+    "species": 9,
+    "base_form_candidate": 0,
+    "shiny": 0,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_9_gmaxs",
+    "kind": "gigantamax",
+    "species": 9,
+    "base_form_candidate": 0,
+    "shiny": 1,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_egg",
+    "kind": "egg",
+    "species": null,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "b_unknown",
+    "kind": "unknown",
+    "species": null,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "b",
+    "status": "classified_key"
+  },
+  {
+    "project": "PKHeX.Drawing.PokeSprite",
+    "resource_key": "c_egg",
+    "kind": "egg",
+    "species": null,
+    "base_form_candidate": null,
+    "shiny": null,
+    "style": "c",
+    "status": "classified_key"
+  }
+]

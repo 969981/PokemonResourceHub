@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "game": "SWSH",
+  "version": "1.3.2",
+  "source_revision": "becac49d005d40d0f97e6652a34cc313e739cf2b",
+  "repository": "969981/SWSH_Resources",
+  "group": "core",
+  "files": 4693,
+  "unique_hashes": 4591,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-manifest.json": "e926e2939752e2b487c5e71016d56f6abdd5a9f10dffa01db5c715952eef38c9",
+    "1-assets.jsonl": "acc833fc854b946ccdfdd296d024e9e3fe80592eaccab92b5a00d2ac10ed45c1",
+    "2-semantic_links.jsonl": "71281725cdb994d97f1590495651e07a16d7c98ba9d8616d28da5dce337fd7b7"
+  }
+}

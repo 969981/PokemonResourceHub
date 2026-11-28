@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "game": "LGPE",
+  "version": "1.0.2",
+  "source_revision": "e193643b3261dd6b11075956627f61a1ed8cd13f",
+  "repository": "969981/LGPE_Resources",
+  "group": "core",
+  "files": 725,
+  "unique_hashes": 544,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-core-icon-validation.json": "23aa5e6ea6099470eb8be6796d0af6bd026bd14998dc56a0eb5e426357a6fc7c",
+    "1-core-icon-database.json": "2b17dc65637a3dad2ff3383fac92a5c18e0333cf04d32cfaf827ee15c2ad8e8e"
+  }
+}
