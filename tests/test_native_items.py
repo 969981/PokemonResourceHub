@@ -39,3 +39,17 @@ class NativeItemsTests(unittest.TestCase):
         i=dict(item_id=5,icon_name="item_0085",placeholder=False)
         self.assertEqual(join("SWSH",[i],by,{5:{"x"}})[0]["status"],"static_table_match")
         self.assertEqual(join("SWSH",[i],by,{})[0]["status"],"candidate_missing_crosscheck")
+
+class NativeItemNameTests(unittest.TestCase):
+    def test_label_not_ordinal(self):
+        from resourcehub.mapping.native_item_names import id_from_label
+        self.assertEqual(id_from_label("ITEMNAME_00085"),85)
+        self.assertIsNone(id_from_label("ITEMNAME_085_ACC"))
+        self.assertIsNone(id_from_label("ITEMNAME_TEST"))
+    def test_duplicate_message_index_rejected(self):
+        from resourcehub.mapping.native_item_names import indexed
+        with self.assertRaises(ValueError):
+            indexed([{"index":1},{"index":1}])
+    def test_nonsequential_indices(self):
+        from resourcehub.mapping.native_item_names import indexed
+        self.assertEqual(indexed([{"index":5,"text":"A"},{"index":2,"text":"B"}])[2]["text"],"B")
