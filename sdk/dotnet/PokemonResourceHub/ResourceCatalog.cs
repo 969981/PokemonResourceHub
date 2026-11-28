@@ -8,7 +8,7 @@ public sealed record ResourceMatch(string Source, string Version, string Revisio
     string Kind, string BusinessKey, string Variant, string MappingStatus, string Evidence,
     string RelativePath, string AbsolutePath, string Sha256, long ByteSize, int? Width, int? Height);
 
-public sealed class ResourceCatalog
+public sealed partial class ResourceCatalog
 {
     private readonly string _connectionString, _root;
     public ResourceCatalog(string database, string assetRoot)
