@@ -82,3 +82,6 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - HUB-079/086: eight-source overlay builder and publication gate implemented; real LA and BDSP packages required, CI pending.
 - HUB-087: local read-only browser implemented with pagination, path/hash/key search and provenance detail; real database smoke pending.
 - HUB-088/089: publication workflows support main and feature branches; versioned release and checksum support, other games' additional export coverage pending.
+
+- HUB-082/085: ZA native classification and SV UI structural audit jobs added, real results pending; no SV PNG export claimed.
+- HUB-083/084: SWSH raw UV crops and LGPE targeted UI texture decoding/publication jobs added; real CI pending, semantic mapping and full source coverage not claimed.

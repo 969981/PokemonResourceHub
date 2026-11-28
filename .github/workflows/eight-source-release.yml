@@ -6,7 +6,7 @@ on:
       - 'resourcehub/database/eight_sources.py'
       - '.github/workflows/eight-source-release.yml'
   workflow_run:
-    workflows: ['Export and publish authorized LA and BDSP images']
+    workflows: ['Export and publish authorized LA and BDSP images', 'Export additional authorized game images']
     types: [completed]
   workflow_dispatch:
 permissions:

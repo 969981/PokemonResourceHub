@@ -10,6 +10,8 @@ from tempfile import NamedTemporaryFile
 from resourcehub.database.unified import safe_path,compact
 from resourcehub.importers.authorized_images import verify, REVISIONS, VERSIONS
 
+from resourcehub.importers import supplemental_images  # registers pinned supplemental source specs
+
 HOME_COMMIT="1ca22bf29704fff7f779eca3c31f340a3cac1302"
 BASE_COMMIT="c0addc5840a3cf21c9199ecb6ee1c9ea718189c0"
 
@@ -62,6 +64,9 @@ def build(base,checkout,commit,out):
                 with p.open("rb") as f:
                     if hashlib.file_digest(f,"sha256").hexdigest()!=sha:raise ValueError("baseline drift "+rel)
             packages=[ingest(db,root,"LA","business-images"),ingest(db,root,"BDSP","auxiliary")]
+            for game in ("SWSH","LGPE"):
+                if (root/game/VERSIONS[game]/"auxiliary"/"manifest.json").is_file():
+                    packages.append(ingest(db,root,game,"auxiliary"))
             expected={"HOME","PKHEX","LGPE","SWSH","BDSP","LA","SV","ZA"}
             counts=dict(db.execute("SELECT source_id,COUNT(*) FROM asset_file GROUP BY source_id"))
             assert set(counts)==expected and sum(counts.values())==67069+sum(m["files"] for m in packages)
