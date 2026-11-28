@@ -78,3 +78,11 @@ for receiver offsets, branch targets, raw immediate candidates, expanded
 item strings/xrefs, loader string anchors and dummy path names in the Git tree.
 Outputs short evidence excerpts only. Receiver identity and function boundaries
 are candidates; no automatic promotion. New dual-build workflow pending CI.
+
+## V1.3 original ItemData field evidence
+
+Direct read of pinned SV itemdata_array.bin (84892 bytes; Git blob c5029fbeebad8c06d4034d07fb0a52df09cdaf65) and schema ItemDataArray.fbs confirms 1148 records. Item 328 (TM001) has IconName item_0332 and Item 1230 (TM00) has item_332. Both have ItemType=7, ItemGroup=4, FieldPocket=5, FieldFunctionType=2, SlotMaxNum=999; Price=1600/10000 respectively. Native item_0332.bntx exists, size 45160, Git blob 5aaa333cf76dbb4b3ee4e05dc936775ae33a4586. Exact item_332 directory query returned 404. These are static corroborations, not runtime padding proof.
+
+All 14 item_dummy records have absent Price and SlotMaxNum=999. IDs 1837–1841 have ItemType=9 (EVENT), FieldPocket=8 (EVENT), SortNum=255. IDs 1947–1955 have ItemType=3 (NORMAL), FieldPocket=7 (PICNIC), SortNum=60–68. Their nonempty localized names are absent in V1.2. Adjacent IDs 1836, 1842, 1946 and 1956 have distinct non-dummy icons. Reserved/unused status and rendering fallback remain unproven. Do not mark these records as invalid or assign substitute icons.
+
+sv_item_business_audit.py exports all native business fields with explicit presence flags, image statuses and localized names to sv-item-business-fields.jsonl and sv-item-business-summary.json. New CI will verify table blob and mapping record offsets. No promotion, no main changes. The original selector CI 46113702270 remains independent.
