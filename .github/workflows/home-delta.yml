@@ -1,0 +1,50 @@
+name: HOME delta audit
+on:
+  pull_request:
+    paths:
+      - 'resourcehub/importers/home_delta.py'
+      - 'tests/test_home_delta.py'
+      - '.github/workflows/home-delta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/PokeHome_Resources
+          ref: 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7
+          path: upstream-home
+          sparse-checkout: HomeImageResources
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c0addc5840a3cf21c9199ecb6ee1c9ea718189c0
+          path: baseline
+          sparse-checkout: image-assets/HOME
+          persist-credentials: false
+      - run: python -m resourcehub.importers.home_delta --upstream upstream-home --baseline baseline --out build/home-delta.json
+      - name: Verify pinned coverage and metadata-only result
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path('build/home-delta.json').read_text())
+          assert (r['source_paths'],r['baseline_paths'],r['missing_paths'])==(10641,7484,3157)
+          assert r['counts']=={'existing_content_alias':1116,'new_unique_payload':2028,'delta_content_alias':13}
+          assert len({x['source_path'] for x in r['rows']})==3157
+          assert all(x['mapping_status']=='archive_path_only' for x in r['rows'])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-delta-metadata
+          path: build/home-delta.json
+          if-no-files-found: error

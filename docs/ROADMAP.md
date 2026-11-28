@@ -69,3 +69,9 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - HUB-065/067/068: six-source database and HOME/LGPE type style regression accepted at 7f35ad1 (28,704 files, 68,025 lookup rows, 324 additional crosswalks).
 - HUB-071/072: full snapshot lock pending ZA/core and final Git commit; full workflow configured, no seven-source artifact yet.
 - Release blocker: resolve NU1903 SQLite native dependency warning, then rerun SDK tests.
+
+## Eight-source expansion
+- HUB-081: seven-source snapshot CI 46105838400 passed; 63,912 paths, 32,478 hashes, 138,441 lookups.
+- HUB-077: delta audit and local unique-payload staging implemented; real CI pending.
+- HUB-078–080: upstream exporter contracts identified, actual exports pending.
+- HUB-082–087: semantic coverage, atlas slicing, remaining resources, eight-source database and browser planned. See [expansion contract](EIGHT_SOURCE_EXPANSION.md).
