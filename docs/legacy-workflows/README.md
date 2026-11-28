@@ -1,0 +1,3 @@
+# Legacy image import workflows
+
+These two original, branch-specific bootstrap workflows are retained verbatim for reproducibility, but are no longer active GitHub Actions. Re-running them against main would overwrite or reject already materialized snapshots. All existing pinned snapshot commits remain reachable in main history. Current publication workflows publish validated incremental HOME, LA/BDSP and supplemental images to main, and the eight-source catalog reads main. Source-change triggers remain; editing a publication workflow alone no longer automatically reruns expensive exports. Use workflow_dispatch for explicit reruns.

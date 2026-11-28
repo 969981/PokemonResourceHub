@@ -1,9 +1,8 @@
 name: Export additional authorized game images
 on:
   push:
-    branches: [main, feat/home-delta-eight-source]
+    branches: [main]
     paths:
-      - '.github/workflows/supplemental-images.yml'
       - 'resourcehub/importers/supplemental_images.py'
   workflow_dispatch:
 permissions:
@@ -135,7 +134,7 @@ jobs:
           if-no-files-found: warn
   publish:
     needs: [swsh,lgpe]
-    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source') && (needs.swsh.result == 'success' || needs.lgpe.result == 'success')
+    if: always() && (github.ref == 'refs/heads/main') && (needs.swsh.result == 'success' || needs.lgpe.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
@@ -159,7 +158,7 @@ jobs:
           PY
       - uses: actions/checkout@v4
         with:
-          ref: assets/full-game-images
+          ref: main
           path: publication
           sparse-checkout: |
             image-assets/SWSH
@@ -179,7 +178,7 @@ jobs:
           git add image-assets/SWSH image-assets/LGPE
           if ! git diff --cached --quiet; then
             git commit -m 'assets: publish verified SWSH UV crops and LGPE UI texture candidates'
-            git push origin HEAD:refs/heads/assets/full-game-images
+            git push origin HEAD:refs/heads/main
           fi
           git rev-parse HEAD > ../public-output/asset-commit.txt
       - env:

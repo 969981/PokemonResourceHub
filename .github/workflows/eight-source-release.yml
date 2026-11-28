@@ -1,10 +1,9 @@
 name: Build and release eight-source catalog
 on:
   push:
-    branches: [main, feat/home-delta-eight-source]
+    branches: [main]
     paths:
       - 'resourcehub/database/eight_sources.py'
-      - '.github/workflows/eight-source-release.yml'
   workflow_run:
     workflows: ['Export and publish authorized LA and BDSP images', 'Export additional authorized game images']
     types: [completed]
@@ -22,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.head_branch == 'main' || github.event.workflow_run.head_branch == 'feat/home-delta-eight-source'))
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -38,7 +37,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - uses: actions/checkout@v4
         with:
-          ref: assets/full-game-images
+          ref: main
           path: snapshot
           sparse-checkout: image-assets
           persist-credentials: false

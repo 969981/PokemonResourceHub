@@ -1,7 +1,7 @@
 name: SV targeted UI Pokemon and character export
 on:
   push:
-    branches: [feat/home-delta-eight-source, main]
+    branches: [main]
     paths:
       - 'resourcehub/importers/sv_ui_candidates.py'
       - 'tests/test_sv_ui_candidates.py'

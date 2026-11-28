@@ -1,7 +1,7 @@
 name: SV native character and layout evidence
 on:
   push:
-    branches: [feat/home-delta-eight-source, main]
+    branches: [main]
     paths:
       - 'resourcehub/importers/sv_native_character_images.py'
       - 'resourcehub/validation/sv_candidate_review.py'

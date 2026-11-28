@@ -1,7 +1,7 @@
 name: SV native trainer identity and multilingual evidence
 on:
   push:
-    branches: [feat/home-delta-eight-source, main]
+    branches: [main]
     paths:
       - 'resourcehub/importers/sv_character_identity.py'
       - 'tests/test_sv_character_identity.py'

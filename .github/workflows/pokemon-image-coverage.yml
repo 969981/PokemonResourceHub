@@ -1,7 +1,7 @@
 name: Pokemon image coverage and character candidates
 on:
   push:
-    branches: [feat/home-delta-eight-source, main]
+    branches: [main]
     paths:
       - 'resourcehub/validation/pokemon_image_coverage.py'
       - 'resourcehub/exporters/character_images.py'

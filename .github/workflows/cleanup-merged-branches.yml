@@ -7,14 +7,17 @@ on:
 permissions:
   contents: write
   pull-requests: read
+  actions: read
 jobs:
   cleanup:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          sparse-checkout: .github
       - name: Delete only explicitly approved merged heads
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -22,6 +25,12 @@ jobs:
           set -euo pipefail
           git fetch origin main
           while read -r branch expected; do
+            if [ "$branch" = 'assets/full-game-images' ]; then
+              for run in 46109461365 46109461345 46109461373; do
+                gh run watch "$run" --interval 15
+                test "$(gh run view "$run" --json status --jq .status)" = completed
+              done
+            fi
             actual=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
             if [ -z "$actual" ]; then echo "Already absent: $branch"; continue; fi
             if [ "$actual" != "$expected" ]; then echo "Preserve moved branch: $branch"; continue; fi
@@ -35,4 +44,8 @@ jobs:
           feat/unified-resource-db-v2 592ae91d075f047ce72162532b16a71b80a0b062
           feat/pkhex-drawing-adapter-crosswalk 49f10d1fab3e609e7858c3445bb29c2dbf470000
           feat/modern-unified-catalog 71c9f88a39e1b8de4092c3eb4d5934de327c1c65
+          feat/home-delta-eight-source 98c8f3f665f8743532d841dfcd17faec8c9882b0
+          assets/initial-image-import 3f170f7a121491084796a845cbc62a21c9d32724
+          assets/modern-games-import c0addc5840a3cf21c9199ecb6ee1c9ea718189c0
+          assets/full-game-images 2929f4d4a740d92f09dd2cf2e4a672532d7af8ba
           BRANCHES

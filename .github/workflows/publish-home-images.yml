@@ -1,9 +1,8 @@
 name: Publish authorized HOME images
 on:
   push:
-    branches: ['main', 'feat/home-delta-eight-source']
+    branches: ['main']
     paths:
-      - '.github/workflows/publish-home-images.yml'
       - 'resourcehub/importers/home_publish.py'
       - 'catalog/redistribution.json'
   workflow_dispatch:
@@ -15,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source')
+    if: (github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 35
     permissions:
@@ -52,7 +51,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: assets/full-game-images
+          ref: main
           path: publication
           sparse-checkout: image-assets/HOME
       - uses: actions/download-artifact@v4
@@ -67,7 +66,7 @@ jobs:
           test -n "$DB"
           python -m resourcehub.importers.home_publish --upstream upstream-home --baseline baseline --destination publication --database "$DB" --out public-output
           (cd public-output && sha256sum -c SHA256SUMS.txt)
-      - name: Commit verified image paths to public asset branch
+      - name: Commit verified image paths to main
         working-directory: publication
         run: |
           git config user.name 'github-actions[bot]'
@@ -75,7 +74,7 @@ jobs:
           git add image-assets/HOME/4.1.0
           if ! git diff --cached --quiet; then
             git commit -m 'assets: publish authorized HOME 4.1.0 complete image paths'
-            git push origin HEAD:refs/heads/assets/full-game-images
+            git push origin HEAD:refs/heads/main
           fi
           git rev-parse HEAD > ../public-output/asset-commit.txt
       - name: Publish immutable versioned GitHub Release

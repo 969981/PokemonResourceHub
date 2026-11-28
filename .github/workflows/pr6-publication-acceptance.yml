@@ -1,16 +1,12 @@
 name: PR 6 actual publication and catalog acceptance
 on:
-  push:
-    branches: [feat/home-delta-eight-source]
-    paths:
-      - '.github/workflows/pr6-publication-acceptance.yml'
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 jobs:
   publications:
-    if: github.ref == 'refs/heads/feat/home-delta-eight-source'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
