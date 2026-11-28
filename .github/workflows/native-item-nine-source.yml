@@ -1,0 +1,75 @@
+name: Native item nine-source catalog integration
+on:
+  pull_request:
+    paths:
+      - 'resourcehub/database/native_item_extension.py'
+      - 'sdk/dotnet/PokemonResourceHub/NativeItemCatalog.cs'
+      - 'sdk/dotnet/PokemonResourceHub/ResourceCatalog.cs'
+      - 'tools/NativeItemCatalogProbe/**'
+      - '.github/workflows/native-item-nine-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            resourcehub
+            sdk
+            tools/NativeItemCatalogProbe
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 46121772637
+          name: pokemon-resources-v2-nine-sources
+          path: input/base
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 46123076227
+          name: NativeItemImageResources-V1.3
+          path: input/native
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 46123076275
+          name: sv-native-icon-namespace
+          path: input/namespace
+      - uses: actions/checkout@v4
+        with:
+          ref: 9eb7992bb575585badc69ce3c738e84fdcfa02cb
+          path: snapshot
+          filter: blob:none
+          sparse-checkout: |
+            image-assets/ZA/2.0.2/core
+            image-assets/SV/4.0.0/items
+            image-assets/SWSH/1.3.2/core
+          persist-credentials: false
+      - name: Build additive catalog
+        run: |
+          set -euo pipefail
+          mkdir -p build/native-catalog
+          python -m resourcehub.database.native_item_extension --base input/base/pokemon_resources_v2_nine_sources.sqlite --native input/native --namespace input/namespace --assets snapshot/image-assets --out build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite | tee build/native-catalog/manifest.json
+      - name: Validate SDK on actual database and assets
+        run: dotnet run --project tools/NativeItemCatalogProbe/NativeItemCatalogProbe.csproj -c Release -- build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite snapshot/image-assets
+      - name: Hash final artifacts
+        run: |
+          cd build/native-catalog
+          sha256sum pokemon_resources_v2_nine_sources_native_items.sqlite manifest.json > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nine-source-native-item-catalog-v1
+          path: build/native-catalog/
+          if-no-files-found: error
