@@ -1,0 +1,85 @@
+name: Publish Pokopia M36 M37 recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/publish_pokopia_recovery.py'
+      - '.github/workflows/publish-pokopia-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: full-game-image-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout: |
+            tools
+            resourcehub
+            image-assets/POKOPIA
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/poko_resources
+          ref: d85e429a0faedb0f9f8be476db7d1a9932371dd5
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            Scripts/resources/
+            Scripts/unpack/
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/root.rdb
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/root.rdx
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/system.rdb
+            2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE/system.rdx
+            UnPack/2.0.1/Resources/Textures/texinfo_names.csv
+            UnPack/2.0.1/Resources/Textures/Indexes/
+            UnPack/2.0.1/Resources/Items/Native_2.0.1/native_item_catalog.csv
+            UnPack/2.0.1/Resources/Items/Native_2.0.1/native_icon_complete_catalog.csv
+            UnPack/2.0.1/Resources/Pokemon/NativeRecoveryM25/m25_8_complete_native_629_kids_icon_source_index.csv
+            UnPack/2.0.1/Resources/Villagers/Native_2.0.1/M26/m26_62_third_party_portrait_roster.csv
+            UnPack/2.0.1/Resources/Villagers/Icons/
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow==13.0.0 numpy==2.5.5 texture2ddecoder==1.0.6
+      - name: Reproduce accepted native PNG and original typed evidence
+        working-directory: upstream
+        run: |
+          set -euo pipefail
+          python -m Scripts.resources.m35_rdb_image_payload_inventory --plan
+          git sparse-checkout add --stdin < build/m35/sparse-paths.txt
+          python -m Scripts.resources.m35_rdb_image_payload_inventory
+          python -m Scripts.resources.m36_recover_decoded_atlases --plan
+          git sparse-checkout add --stdin < build/m36/sparse-paths.txt
+          python -m Scripts.resources.m36_recover_decoded_atlases
+          python -m Scripts.resources.m37_mounted_pokemon_object_mapping --plan
+          git sparse-checkout add --stdin < build/m37/sparse-paths.txt
+          python -m Scripts.resources.m37_mounted_pokemon_object_mapping
+      - name: Verify accepted evidence and stage publication
+        env:
+          PYTHONPATH: .
+        run: python tools/publish_pokopia_recovery.py --upstream upstream --dest "$RUNNER_TEMP/pokopia-recovery"
+      - name: Publish additive native PNG paths
+        run: |
+          set -euo pipefail
+          target=image-assets/POKOPIA/2.0.1/recovery-m36
+          if test -d "$target"; then diff -qr "$target" "$RUNNER_TEMP/pokopia-recovery"; exit 0; fi
+          mv "$RUNNER_TEMP/pokopia-recovery" "$target"
+          git add "$target"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'assets: publish verified M36 M37 Pokopia recovery'
+          for i in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+          done
+          exit 1

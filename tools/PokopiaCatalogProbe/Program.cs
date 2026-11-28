@@ -23,3 +23,13 @@ if(p.FindImageAliases("item_id","6").Count!=0||p.FindImageAliases("item_id","6",
 if(p.FindImageAliases("portrait_reference","16",true).Count!=6||p.FindImageAliases("portrait_reference","16").Count!=0)throw new Exception("ambiguous portrait candidates missing");
 if(p.FindImageAliases("pokemon_label_number","0025").Count!=0||p.FindImageAliases("pokemon_label_number","0025",true).Count==0)throw new Exception("filename candidate gate");
 Console.WriteLine("Pokopia standard alias SDK acceptance passed.");
+
+if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m36")))
+{
+    for(var id=317;id<=378;id++)
+    {
+        if(p.GetPortraitStatus(id)?.Published!=true||p.GetVillagerPortraitCandidates(id.ToString()).Count!=1)throw new Exception("recovered portrait not available");
+        if(p.FindImageAliases("portrait_reference",id.ToString()).Count!=0||p.FindImageAliases("portrait_reference",id.ToString(),true).Count!=1)throw new Exception("recovered portrait candidate gate");
+    }
+    Console.WriteLine("Pokopia M36/M37 supplemental SDK acceptance passed.");
+}
