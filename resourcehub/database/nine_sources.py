@@ -190,6 +190,10 @@ def build(base,assets,upstream,out):
             add_text(db,root)
             identity=add_identity(db,root,files,csvrows)
             recovery=add_recovery(db,assets)
+            # Recompute final identity counts after supplemental import, not the baseline-only snapshot.
+            identity["portrait_status"]=dict(db.execute("SELECT candidate_status,count(*) FROM pokopia_portrait_reference GROUP BY candidate_status"))
+            identity["portrait_references_with_published_png"]=db.execute("SELECT count(*) FROM pokopia_portrait_reference WHERE file_id IS NOT NULL").fetchone()[0]
+            assert identity["portrait_references_with_published_png"]==(369 if recovery["published"] else 307)
             standard=add_standard(db,root,files,csvrows)
             after=counts(db)
             assert {k:v for k,v in after.items() if k!=SOURCE}==before and after[SOURCE]==m["files"]+recovery["paths"]
