@@ -5,8 +5,9 @@ from pathlib import Path
 
 REV="071b960b93558e4207271a645f619da98e0b5953"
 BIAS=0x100000
-OFFSETS=(0x1b30,0x1b38,0x1b48,0x1b50,0x1b60,0x1b70,0x1b78,0x1b88,0x1b90,0x1ba0)
-CORE={0x02112f54,0x00a2bd98,0x00dc5c18}
+OFFSETS=(0x1b18,0x1b20,0x1b28,0x1b30,0x1b38,0x1b48,0x1b50,0x1b60,0x1b70,0x1b78,0x1b88,0x1b90,0x1ba0)
+CORE={0x02112f54,0x00a2bd98,0x00dc5c18,0x019215e0,0x00fb9e50,0x00fb4dd0,0x01831094,0x01831190}
+OWNER_RX=re.compile(r"\b(?:PTR_)?DAT_047d89(?:00|08|10)\b",re.I)
 CALL=re.compile(r"\bFUN_([0-9a-f]{8})\s*\(",re.I)
 PATH_RX=re.compile(r"item_dummy|itemdata_array|IconName|ItemIcon|appli[/\\]tex[/\\]icon_item|item_%[0-9]*[du]|icon_item|item_[0-9]{3,4}(?![0-9])",re.I)
 OFF_RX={o:re.compile(rf"(?:\+\s*(?:0x{o:x}|{o})\b|\[\s*(?:0x{o//8:x}|{o//8})\s*\])",re.I) for o in OFFSETS}
@@ -16,10 +17,11 @@ def analyze_c(src,fn):
     offsets={str(hex(o)):[i for i,l in enumerate(lines,1) if rx.search(l)] for o,rx in OFF_RX.items()}
     offsets={k:v for k,v in offsets.items() if v}
     markers=[i for i,l in enumerate(lines,1) if PATH_RX.search(l)]
+    owner_lines=[i for i,l in enumerate(lines,1) if OWNER_RX.search(l)]
     calls={int(m.group(1),16) for m in CALL.finditer(src)}-{fn}
-    if not offsets and not markers and fn not in CORE and not calls.intersection(CORE):return None,calls
-    evidence=sorted(set(markers)|{i for v in offsets.values() for i in v})
-    row={"function":f"{fn:08x}","offset_lines":offsets,"path_lines":markers,
+    if not offsets and not markers and not owner_lines and fn not in CORE and not calls.intersection(CORE):return None,calls
+    evidence=sorted(set(markers)|set(owner_lines)|{i for v in offsets.values() for i in v})
+    row={"function":f"{fn:08x}","offset_lines":offsets,"path_lines":markers,"owner_global_lines":owner_lines,
          "calls_core":[f"{x:08x}" for x in sorted(calls&CORE)],
          "excerpts":[{"line":i,"text":lines[i-1].strip()[:200]} for i in evidence[:16]],
          "status":"DECOMPILE_CANDIDATE"}
@@ -60,7 +62,7 @@ def run(upstream,game,out):
         if row:
             row["c_sha256"]=hashlib.sha256(raw).hexdigest()
             rows.append(row);candidates.add(fn)
-    focus=CORE|{int(r["function"],16) for r in rows if r["offset_lines"] and (r["path_lines"] or len(r["offset_lines"])>=2)}
+    focus=CORE|{int(r["function"],16) for r in rows if r["owner_global_lines"] or (r["offset_lines"] and (r["path_lines"] or len(r["offset_lines"])>=2))}
     edges=[];fields=[]
     for s in segs:
         if not s["flags"]&1:continue
@@ -101,6 +103,9 @@ def run(upstream,game,out):
     out.mkdir(parents=True,exist_ok=False)
     for name,seq in (("receiver-candidates",rows),("direct-branches",edges),("raw-field-immediates",fields),("item-strings",strings),("item-string-xrefs",refs),("loader-string-anchors",anchors),("dummy-path-candidates",tree)):
         write(out/(name+".jsonl"),seq)
+    parsed_fields={hex(o) for o in (0x1b18,0x1b20,0x1b28)}
+    write(out/"parsed-itemdata-consumers.jsonl",[r for r in rows if parsed_fields.intersection(r["offset_lines"])])
+    write(out/"itemdata-owner-global-candidates.jsonl",[r for r in rows if r["owner_global_lines"]])
     report={"game":game,"elf_sha256":HASHES[game],"c_functions":len(entries),"receiver_candidates":len(rows),"focus_functions":len(focus),"direct_branches":len(edges),"raw_field_immediates":len(fields),"item_strings":len(strings),"string_xrefs":len(refs),"dummy_path_candidates":len(tree),"loader_strings":anchors,"selector_confirmed":False,"promoted":0}
     (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2),flush=True)
