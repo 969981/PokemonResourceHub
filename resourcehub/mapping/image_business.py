@@ -85,11 +85,38 @@ def classify(r):
     label="unresolved"
     for p in paths:
         stem=PurePosixPath(p).stem
-        if len(stem)>2 and not HASH.fullmatch(stem) and not stem.isdecimal():
+        if len(stem)>2 and re.search(r"[a-zA-Z]",stem) and not HASH.fullmatch(stem) and not stem.isdecimal() and not stem.startswith(("[","{")):
             label=stem
             break
     return ("item" if item else "pokemon","usage_unresolved",game+".ArchivePath",r["source_path"],"",
             "unresolved" if valid else "quarantined",label)
+
+def tokens(kind,ns,key,label):
+    """Structured raw tokens are searchable; no implicit canonical crosswalk."""
+    result=dict(species_token=None,form_token=None,gender_token=None,shiny_token=None,
+                native_item_token=None,verified_item_id=None)
+    if kind=="item":
+        if ns=="PKHeX.ModernItemIndex" and key.isdecimal():
+            result["verified_item_id"]=int(key)
+        if ns in ("PKHeX.ModernItemIndex","HOME.BallItemID","SWSH.NativeItemID","LGPE.ItemResourceCandidate") and key.isdecimal():
+            result["native_item_token"]=int(key)
+        else:
+            m=ITEM.search(label)
+            if m:
+                result["native_item_token"]=int(m[1])
+    else:
+        m=POKE.search(label)
+        if m:
+            result["species_token"]=int(m[1])
+            if m[2] is not None:
+                result["form_token"]=int(m[2])
+        if ns=="HOME.PokemonSelector":
+            m=re.fullmatch(r"poke_(?:capture|icon)_(\d{4})_(\d{3})_([a-z]{2})_.*_([nr])",label,re.I)
+            if m:
+                result.update(gender_token=m[3],shiny_token=m[4])
+        elif ns.startswith("ResX:") and SPRITE.fullmatch(key):
+            result["species_token"]=int(SPRITE.fullmatch(key)[2])
+    return result
 
 def read_names(folder):
     if folder is None:
@@ -133,6 +160,7 @@ def records(db,item_names):
             out.append(dict(source=r["source_id"],version=r["version"],source_revision=r["revision"],
                             kind=kind,usage=usage,namespace=ns,business_key=key,variant=variant,status=status,
                             source_mapping_status=r["mapping_status"],file_status=r["file_status"],
+                            **tokens(kind,ns,key,label),
                             source_path=r["source_path"],original_path=r["relative_path"],named_path=alias,
                             sha256=r["sha256"],width=r["width"],height=r["height"],native_names=names(r),
                             localized_names=localized,evidence=r["evidence"],source_metadata=obj(r["metadata"])))
@@ -166,9 +194,11 @@ def export(database,out,*,item_names=None,assets=None):
         for r in rows:
             f.write(json.dumps(r,ensure_ascii=False,sort_keys=True)+"\n")
     with closing(sqlite3.connect(out/"image-mappings.sqlite")) as db,db:
-        db.execute("CREATE TABLE image_mapping ("+",".join(k+(" INTEGER" if k in ("width","height") else " TEXT") for k in fields)+",PRIMARY KEY(named_path))")
+        db.execute("CREATE TABLE image_mapping ("+",".join(k+(" INTEGER" if k in ("width","height","species_token","form_token","native_item_token","verified_item_id") else " TEXT") for k in fields)+",PRIMARY KEY(named_path))")
         db.executemany("INSERT INTO image_mapping VALUES ("+",".join("?" for _ in fields)+")",(values(r) for r in rows))
         db.execute("CREATE INDEX business_lookup ON image_mapping(source,namespace,business_key,variant,usage,status)")
+        db.execute("CREATE INDEX pokemon_tokens ON image_mapping(source,species_token,form_token,usage,status)")
+        db.execute("CREATE INDEX item_tokens ON image_mapping(source,native_item_token,verified_item_id,status)")
         db.execute("CREATE INDEX original_lookup ON image_mapping(original_path)")
         db.execute("CREATE INDEX content_lookup ON image_mapping(sha256)")
         db.execute("CREATE TABLE catalog_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
