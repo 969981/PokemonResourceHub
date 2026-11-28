@@ -54,7 +54,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/item/itemdata/itemdata_array.bin
-            /Unpack/4.0.0/romfs/arc/data.trpfs/semantic_exports/verified_names_itemname.csv
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual_converted/message/dat/*/common/itemname.messages.csv
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual_converted/message/dat/*/common/itemname.labels.csv
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
