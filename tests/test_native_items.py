@@ -53,3 +53,24 @@ class NativeItemNameTests(unittest.TestCase):
     def test_nonsequential_indices(self):
         from resourcehub.mapping.native_item_names import indexed
         self.assertEqual(indexed([{"index":5,"text":"A"},{"index":2,"text":"B"}])[2]["text"],"B")
+
+class SVItemReviewTests(unittest.TestCase):
+    def test_numeric_token_is_not_item_id(self):
+        from resourcehub.mapping.sv_item_review import numeric_token
+        self.assertEqual(numeric_token("item_001"),numeric_token("item_0001.bntx"))
+        self.assertIsNone(numeric_token("item_special"))
+        self.assertIsNone(numeric_token("item_1_extra"))
+    def test_sv_name_label_crosscheck(self):
+        import tempfile
+        from pathlib import Path
+        from resourcehub.mapping.native_item_names import entries,ROOTS
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            p=root/ROOTS["SV"]/"JPN"/"common"
+            p.mkdir(parents=True)
+            (p/"itemname.labels.csv").write_text("ordinal,hash64,label\n1,ABC,ITEMNAME_001\n",encoding="utf-8")
+            m=p/"itemname.messages.csv"
+            m.write_text("ordinal,label,hash64,language,flags,text,text_status\n1,ITEMNAME_001,ABC,ja,0,マスターボール,DECODED\n",encoding="utf-8")
+            self.assertEqual(list(entries("SV",root))[0][:5],("JPN","ITEMNAME_001",1,"ABC","マスターボール"))
+            m.write_text("ordinal,label,hash64,language,flags,text,text_status\n1,ITEMNAME_001,DEF,ja,0,wrong,DECODED\n",encoding="utf-8")
+            with self.assertRaises(ValueError):list(entries("SV",root))
