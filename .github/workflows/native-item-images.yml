@@ -4,6 +4,7 @@ on:
     paths:
       - 'resourcehub/mapping/native_items.py'
       - 'resourcehub/mapping/native_item_names.py'
+      - 'resourcehub/mapping/sv_item_review.py'
       - 'tests/test_native_items.py'
       - '.github/workflows/native-item-images.yml'
   workflow_dispatch:
@@ -69,9 +70,10 @@ jobs:
             /Unpack/v1.3.2/parsed/bin/message/*/common/itemname.tbl.json
           persist-credentials: false
       - run: python -m resourcehub.mapping.native_items --assets snapshot/image-assets --upstream upstream --out NativeItemImageResources
+      - run: python -m resourcehub.mapping.sv_item_review --assets snapshot/image-assets --out NativeItemImageResources
       - run: python -m resourcehub.mapping.native_item_names --upstream upstream --out NativeItemImageResources
       - uses: actions/upload-artifact@v4
         with:
-          name: NativeItemImageResources-V1.1
+          name: NativeItemImageResources-V1.2
           path: NativeItemImageResources/
           if-no-files-found: error
