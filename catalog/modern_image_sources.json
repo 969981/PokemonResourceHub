@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "game": "ZA",
+      "version": "2.0.2",
+      "revision": "341237c237735e62ccf1359642633d98addae6ac",
+      "repository": "969981/ZA_Resources",
+      "status": "export_pending"
+    },
+    {
+      "game": "SV",
+      "version": "4.0.0",
+      "revision": "071b960b93558e4207271a645f619da98e0b5953",
+      "repository": "969981/SV_Resources",
+      "status": "export_pending"
+    },
+    {
+      "game": "LGPE",
+      "version": "1.0.2",
+      "revision": "e193643b3261dd6b11075956627f61a1ed8cd13f",
+      "repository": "969981/LGPE_Resources",
+      "status": "export_pending"
+    },
+    {
+      "game": "BDSP",
+      "version": "1.3.0",
+      "revision": "850812f0fca325221db4deea554a0df9379bfda2",
+      "repository": "969981/BDSP_Resources",
+      "status": "export_pending"
+    },
+    {
+      "game": "SWSH",
+      "version": "1.3.2",
+      "revision": "becac49d005d40d0f97e6652a34cc313e739cf2b",
+      "repository": "969981/SWSH_Resources",
+      "status": "export_pending"
+    }
+  ]
+}

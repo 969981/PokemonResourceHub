@@ -1,0 +1,211 @@
+name: Import five modern game image packages
+on:
+  push:
+    branches: ['assets/modern-games-import']
+    paths: ['.github/workflows/import-modern-images.yml', 'tools/stage_modern_images.py', 'tools/commit_modern_images.py', 'catalog/modern_image_sources.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    if: github.ref == 'refs/heads/assets/modern-games-import'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - game: ZA
+            group: core
+            os: ubuntu-latest
+            revision: 341237c237735e62ccf1359642633d98addae6ac
+            sparse: |
+              /scripts/Build-ZAImageResources.py
+              /scripts/Audit-ZA-UILayout.py
+              /scripts/Decode-ZA-BNTX.py
+              /Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/ui/data/
+              /Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/ui/tex/
+              /Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/ik_pokemon/data/**/icon/*.bntx
+          - game: LGPE
+            group: core
+            os: ubuntu-latest
+            revision: e193643b3261dd6b11075956627f61a1ed8cd13f
+            sparse: |
+              /LGPE-Research/src/lgpe_research/
+              /LGPE-Research/scripts/
+              /LGPE-Research/tests/
+              /LGPE-Research/docs/image-resources/evidence/
+              /LGPE-Research/decoded/1.0.2/romfs/bin/message/Simp_Chinese/common/
+              /1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/pokelib/personal/
+              /1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/app/icon_item/
+              /1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/app/icon_type/
+              /1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/app/icon_pokemon/
+          - game: BDSP
+            group: core
+            os: ubuntu-latest
+            revision: 850812f0fca325221db4deea554a0df9379bfda2
+            sparse: |
+              /scripts/
+              /tests/
+              /1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/Managed/Metadata/
+              /1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/Pml/
+              /1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/Dpr/
+              /1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/Message/
+              /1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/
+          - game: SWSH
+            group: core
+            os: ubuntu-latest
+            revision: becac49d005d40d0f97e6652a34cc313e739cf2b
+            sparse: |
+              /scripts/
+              /tests/
+              /Unpack/v1.3.2/catalog/image_source_inventory.csv
+              /Unpack/v1.3.2/catalog/item_properties.csv
+              /v1.3.2/1/bin/appli/**/*.bntx
+              /v1.3.2/1/bin/appli/**/*.arc
+              /v1.3.2/1/bin/graphics/**/*.bntx
+              /v1.3.2/1/system_resource/texture/*.bntx
+              /v1.3.2/1/bin/appli/icon_pokemon/pokecaplist.bin
+          - game: SV
+            group: pokemon
+            os: windows-latest
+            revision: 071b960b93558e4207271a645f619da98e0b5953
+            sparse: |
+              /scripts/resource_pipeline/
+              /tools/SV.BntxExport/
+              /tools/gftool/NxMiddleware/BnTxx/
+              /tests/test_sv_image_batch_export.py
+              /Unpack/4.0.0/romfs/arc/data.trpfs/_index/export.jsonl
+              /Unpack/4.0.0/romfs/arc/data.trpfs/_index/batches/
+              /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/pokemon/data/**/icon/
+          - game: SV
+            group: items
+            os: windows-latest
+            revision: 071b960b93558e4207271a645f619da98e0b5953
+            sparse: |
+              /scripts/resource_pipeline/
+              /tools/SV.BntxExport/
+              /tools/gftool/NxMiddleware/BnTxx/
+              /tests/test_sv_image_batch_export.py
+              /Unpack/4.0.0/romfs/arc/data.trpfs/_index/export.jsonl
+              /Unpack/4.0.0/romfs/arc/data.trpfs/_index/batches/
+              /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/icon_item/
+          - game: SV
+            group: ribbons
+            os: windows-latest
+            revision: 071b960b93558e4207271a645f619da98e0b5953
+            sparse: |
+              /scripts/resource_pipeline/
+              /tools/SV.BntxExport/
+              /tools/gftool/NxMiddleware/BnTxx/
+              /tests/test_sv_image_batch_export.py
+              /Unpack/4.0.0/romfs/arc/data.trpfs/_index/export.jsonl
+              /Unpack/4.0.0/romfs/arc/data.trpfs/_index/batches/
+              /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/icon_ribbon/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            catalog
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/${{ matrix.game }}_Resources
+          ref: ${{ matrix.revision }}
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: ${{ matrix.sparse }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: ZA original decoder
+        if: matrix.game == 'ZA'
+        working-directory: upstream
+        shell: bash
+        run: |
+          python -m pip install Pillow==12.3.0
+          python scripts/Build-ZAImageResources.py --self-test
+          python scripts/Build-ZAImageResources.py --export
+          python ../tools/stage_modern_images.py --game ZA --source .za-work/ZAImageResources --out ../package --evidence .za-work/ZAImageResources/manifests/summary.json --evidence .za-work/ZAImageResources/manifests/texture.jsonl --evidence .za-work/ZAImageResources/manifests/source.jsonl
+      - name: LGPE native core icons
+        if: matrix.game == 'LGPE'
+        working-directory: upstream/LGPE-Research
+        shell: bash
+        env:
+          PYTHONPATH: src:.
+        run: |
+          python -m pip install texture2ddecoder==1.0.6 Pillow==11.3.0
+          python -m unittest discover -s tests -p test_image_resources.py -v
+          python scripts/verify_core_icons.py --report work/core-icon-validation.json --png-dir work/png
+          python scripts/build_core_icon_database.py
+          python ../../tools/stage_modern_images.py --game LGPE --source work/png --out ../../package --evidence work/core-icon-validation.json --evidence work/core-icon-database.json
+      - name: BDSP validated Unity images
+        if: matrix.game == 'BDSP'
+        working-directory: upstream
+        shell: bash
+        run: |
+          python -m pip install UnityPy==1.25.4 Pillow==13.0.0
+          python -m unittest discover -s tests -p test_bdsp_focus.py -v
+          python scripts/bdsp_focus.py --output Unpack/v1.3.0/focus
+          python ../tools/stage_modern_images.py --game BDSP --source Unpack/v1.3.0/focus/images --out ../package --evidence Unpack/v1.3.0/focus/summary.json --bdsp-db Unpack/v1.3.0/focus/bdsp.sqlite
+      - name: SWSH verified texture package
+        if: matrix.game == 'SWSH'
+        working-directory: upstream
+        shell: bash
+        run: |
+          python -m pip install numpy==2.2.6 Pillow==12.3.0 texture2ddecoder==1.0.6
+          python -m unittest discover -s tests -p test_swsh_texture_parity.py -v
+          python scripts/swsh_texture_parity_audit.py --png --verify-png
+          python scripts/swsh_image_package.py --pixels artifacts/swsh-texture-parity/pixels.jsonl --png-dir artifacts/swsh-texture-parity/png
+          python ../tools/stage_modern_images.py --game SWSH --source artifacts/SWSHImageResources/png --out ../package --evidence artifacts/SWSHImageResources/manifest.json --evidence artifacts/SWSHImageResources/assets.jsonl --evidence artifacts/SWSHImageResources/semantic_links.jsonl
+      - uses: actions/setup-dotnet@v4
+        if: matrix.game == 'SV'
+        with:
+          dotnet-version: '10.0.x'
+      - name: SV native batch images
+        if: matrix.game == 'SV'
+        working-directory: upstream
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -p test_sv_image_batch_export.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tools/SV.BntxExport/SV.BntxExport.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m scripts.resource_pipeline.SVImageBatchExport --root Unpack/4.0.0/romfs/arc/data.trpfs --out work/sv-batch --group "${{ matrix.group }}" --decoder tools/SV.BntxExport/bin/Release/net10.0-windows/SV.BntxExport.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ../tools/stage_modern_images.py --game SV --group "${{ matrix.group }}" --source work/sv-batch/png --out ../package --evidence work/sv-batch/evidence/summary.json --evidence work/sv-batch/evidence/textures.jsonl --evidence work/sv-batch/evidence/sources.jsonl
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: modern-${{ matrix.game }}-${{ matrix.group }}
+          path: package/
+          if-no-files-found: error
+          retention-days: 7
+  commit-successful-packages:
+    if: always() && github.ref == 'refs/heads/assets/modern-games-import'
+    needs: export
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: assets/modern-games-import
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: modern-*
+          path: modern-download
+      - run: python tools/commit_modern_images.py
+      - name: Publish verified packages to asset branch only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add image-assets/
+          git commit -m 'assets: import verified modern game image packages'
+          git push origin HEAD:refs/heads/assets/modern-games-import
