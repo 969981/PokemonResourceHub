@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "research_revision": "7f5e411e5851f0a3ec65f20336408eff618e13e6",
+  "m39_run": 46117149052,
+  "files": 330,
+  "distinct_contents": 327,
+  "sprite_records": 50,
+  "locale": "UNKNOWN",
+  "candidate_only": true,
+  "evidence": {
+    "native-variants.csv": "4e651b60181a12facfc969b222ea8fe6e39cd3223df4b93729e39bc08847e0a2",
+    "summary.json": "4da8fa25de49c34b6b8ff693204eae6f9c00aa53f5c01abee385e25add1be988",
+    "variant-plan-audit.csv": "74b7f1682e650430af568677368870b91b18ecde748c0d77acd9b29f47aafc2f"
+  }
+}
