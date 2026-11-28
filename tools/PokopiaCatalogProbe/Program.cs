@@ -33,3 +33,10 @@ if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m36")))
     }
     Console.WriteLine("Pokopia M36/M37 supplemental SDK acceptance passed.");
 }
+
+if(Directory.Exists(Path.Combine(args[1],"POKOPIA","2.0.1","recovery-m39")))
+{
+    var variants=p.FindImageAliases("native_variant","07901300/0");
+    if(variants.Count!=3||variants.Any(x=>x.Candidate))throw new Exception("native variant query mismatch");
+    Console.WriteLine("Pokopia M39 native variant SDK acceptance passed.");
+}

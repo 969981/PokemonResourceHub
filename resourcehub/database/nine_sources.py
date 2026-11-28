@@ -13,6 +13,7 @@ from resourcehub.database.unified import safe_path, compact
 from resourcehub.database.pokopia_identity import add_identity
 from resourcehub.database.pokopia_standard import add_standard
 from resourcehub.database.pokopia_recovery import add_recovery
+from resourcehub.database.pokopia_variants import add_variants
 
 SOURCE = "POKOPIA"
 VERSION = "2.0.1"
@@ -194,16 +195,17 @@ def build(base,assets,upstream,out):
             identity["portrait_status"]=dict(db.execute("SELECT candidate_status,count(*) FROM pokopia_portrait_reference GROUP BY candidate_status"))
             identity["portrait_references_with_published_png"]=db.execute("SELECT count(*) FROM pokopia_portrait_reference WHERE file_id IS NOT NULL").fetchone()[0]
             assert identity["portrait_references_with_published_png"]==(369 if recovery["published"] else 307)
+            variants=add_variants(db,assets)
             standard=add_standard(db,root,files,csvrows)
             after=counts(db)
-            assert {k:v for k,v in after.items() if k!=SOURCE}==before and after[SOURCE]==m["files"]+recovery["paths"]
+            assert {k:v for k,v in after.items() if k!=SOURCE}==before and after[SOURCE]==m["files"]+recovery["paths"]+variants["paths"]
             db.execute("INSERT INTO catalog_meta VALUES (?,?)",("nine_source_base_release",BASE_TAG))
             db.execute("INSERT INTO catalog_meta VALUES (?,?)",("nine_source_snapshot_commit",githead(assets.parent)))
             db.execute("INSERT INTO catalog_meta VALUES (?,?)",("pokopia_identity_schema","1"))
-            db.execute("INSERT INTO catalog_meta VALUES (?,?)",("pokopia_standard_schema","2" if recovery["published"] else "1"))
+            db.execute("INSERT INTO catalog_meta VALUES (?,?)",("pokopia_standard_schema","3" if variants["published"] else ("2" if recovery["published"] else "1")))
             assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
             assert not db.execute("PRAGMA foreign_key_check").fetchall()
-            report={"schema_version":2,"sources":after,"base_release":BASE_TAG,"base_snapshot":baseline,"pokopia_revision":REV,"asset_snapshot":githead(assets.parent),"total_files":sum(after.values()),"entities":dict(db.execute("SELECT kind,count(*) FROM pokopia_entity GROUP BY kind")),"text_tables":db.execute("SELECT count(*) FROM pokopia_text_table").fetchone()[0],"text_forms":db.execute("SELECT count(*) FROM pokopia_text").fetchone()[0],"reference_candidates":db.execute("SELECT count(*) FROM pokopia_reference").fetchone()[0],"identity":identity,"recovery":recovery,"standard":standard,"coverage":"native verified records plus explicitly marked candidates"}
+            report={"schema_version":2,"sources":after,"base_release":BASE_TAG,"base_snapshot":baseline,"pokopia_revision":REV,"asset_snapshot":githead(assets.parent),"total_files":sum(after.values()),"entities":dict(db.execute("SELECT kind,count(*) FROM pokopia_entity GROUP BY kind")),"text_tables":db.execute("SELECT count(*) FROM pokopia_text_table").fetchone()[0],"text_forms":db.execute("SELECT count(*) FROM pokopia_text").fetchone()[0],"reference_candidates":db.execute("SELECT count(*) FROM pokopia_reference").fetchone()[0],"identity":identity,"recovery":recovery,"variants":variants,"standard":standard,"coverage":"native verified records plus explicitly marked candidates"}
         tmp.replace(out)
         return report
     finally: tmp.unlink(missing_ok=True)
