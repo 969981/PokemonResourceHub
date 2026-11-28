@@ -6,7 +6,7 @@ from pathlib import Path
 REV="071b960b93558e4207271a645f619da98e0b5953"
 BIAS=0x100000
 OFFSETS=(0x1b18,0x1b20,0x1b28,0x1b30,0x1b38,0x1b48,0x1b50,0x1b60,0x1b70,0x1b78,0x1b88,0x1b90,0x1ba0)
-CORE={0x02112f54,0x00a2bd98,0x00dc5c18,0x019215e0,0x00fb9e50,0x00fb4dd0,0x01831094,0x01831190}
+CORE={0x02112f54,0x00a2bd98,0x00dc5c18,0x019215e0,0x00fb9e50,0x00fb4dd0,0x01831094,0x01831190,0x018dc090,0x01830ec4,0x018312bc,0x01830f6c,0x02113b0c,0x021133fc,0x02113570,0x021136e4,0x01a566bc,0x00efa07c,0x00e90ee0}
 OWNER_RX=re.compile(r"\b(?:PTR_)?DAT_047d89(?:00|08|10)\b",re.I)
 CALL=re.compile(r"\bFUN_([0-9a-f]{8})\s*\(",re.I)
 PATH_RX=re.compile(r"item_dummy|itemdata_array|IconName|ItemIcon|appli[/\\]tex[/\\]icon_item|item_%[0-9]*[du]|icon_item|item_[0-9]{3,4}(?![0-9])",re.I)
@@ -85,12 +85,26 @@ def run(upstream,game,out):
             text=m.group()[:-1].decode("ascii")
             if PATH_RX.search(text):
                 strings.append({"va":s["va"]+m.start()-s["offset"],"file_offset":m.start(),"text":text})
-    refs=xrefs(data,segs,strings)
+    # Exact suffix references matter: compiler string pooling may merge Id/IconName
+    # into a longer string. Preserve start address of each exact token.
+    tokens=(b"Id",b"IconName",b"values",b"ItemGroup",b"item_dummy",b"item_%04d",b"item_%03d")
+    exact=[]
+    for s in segs:
+        if s["flags"]&1:continue
+        for token in tokens:
+            start=s["offset"]
+            while True:
+                pos=data.find(token+b"\0",start,s["offset"]+s["size"])
+                if pos<0:break
+                exact.append({"va":s["va"]+pos-s["offset"],"file_offset":pos,"text":token.decode(),"suffix_pooled":pos>s["offset"] and 32<=data[pos-1]<=126})
+                start=pos+1
+    all_strings={r["va"]:r for r in strings+exact}
+    refs=xrefs(data,segs,list(all_strings.values()))
     for r in refs:
         r["pc_ghidra"]=f"{r['pc']+BIAS:08x}"
         fn=owner(r["pc"]+BIAS);r["owner_nearest"]=f"{fn:08x}" if fn is not None else None
     anchors=[]
-    for addr in (0x3bd55c1,0x3ca751d,0x3c78377):
+    for addr in (0x3bd55c1,0x3ca751d,0x3c78377,0x03c19e97):
         off=locate(segs,addr-BIAS,1);end=data.find(b"\0",off,off+256)
         if end<0:raise ValueError("unbounded anchor string")
         anchors.append({"ghidra_va":hex(addr),"text":data[off:end].decode("ascii",errors="replace"),"file_offset":off})
@@ -106,7 +120,23 @@ def run(upstream,game,out):
     parsed_fields={hex(o) for o in (0x1b18,0x1b20,0x1b28)}
     write(out/"parsed-itemdata-consumers.jsonl",[r for r in rows if parsed_fields.intersection(r["offset_lines"])])
     write(out/"itemdata-owner-global-candidates.jsonl",[r for r in rows if r["owner_global_lines"]])
-    report={"game":game,"elf_sha256":HASHES[game],"c_functions":len(entries),"receiver_candidates":len(rows),"focus_functions":len(focus),"direct_branches":len(edges),"raw_field_immediates":len(fields),"item_strings":len(strings),"string_xrefs":len(refs),"dummy_path_candidates":len(tree),"loader_strings":anchors,"selector_confirmed":False,"promoted":0}
+    write(out/"exact-field-string-candidates.jsonl",exact)
+    lookup=0x018dc090
+    lookup_edges=[r for r in edges if r["callee"]==f"{lookup:08x}"]
+    # Nearest entry is not a certified caller boundary; record corroboration.
+    write(out/"item-id-lookup-callers.jsonl",lookup_edges)
+    upstream_callers=sorted(callers[lookup])
+    uses=[]
+    for fn in upstream_callers:
+        raw=(croot/f"{fn:08x}.c").read_bytes()
+        src=raw.decode("utf-8",errors="replace")
+        ls=src.splitlines()
+        hits=[i for i,l in enumerate(ls,1) if re.search(r'FUN_018dc090|IconName|ItemGroup|WorkPp|bsearch|local_.*=\s*"(?:Id|Price|BP)"',l,re.I)]
+        uses.append({"function":f"{fn:08x}","c_sha256":hashlib.sha256(raw).hexdigest(),"lines":[{"line":i,"text":ls[i-1].strip()[:200]} for i in hits[:60]],"status":"LOOKUP_CONSUMER_CANDIDATE"})
+    write(out/"item-id-lookup-consumers.jsonl",uses)
+    exact_addresses={r["va"]:r["text"] for r in exact}
+    write(out/"exact-field-string-xrefs.jsonl",[dict(r,field=exact_addresses[r["target"]]) for r in refs if r["target"] in exact_addresses])
+    report={"game":game,"elf_sha256":HASHES[game],"c_functions":len(entries),"receiver_candidates":len(rows),"focus_functions":len(focus),"direct_branches":len(edges),"raw_field_immediates":len(fields),"item_strings":len(strings),"string_xrefs":len(refs),"dummy_path_candidates":len(tree),"loader_strings":anchors,"id_lookup_branch_count":len(lookup_edges),"id_lookup_c_consumers":len(uses),"exact_field_strings":len(exact),"selector_confirmed":False,"promoted":0}
     (out/"summary.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(report,indent=2),flush=True)
 
