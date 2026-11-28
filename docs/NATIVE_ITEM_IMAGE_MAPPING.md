@@ -31,3 +31,23 @@ native_item_name table and native_item_image_localized view in the separate
 native-items.sqlite. Four priority languages required; additional available
 languages included. No changes to the existing unified catalog or image-assets.
 SV padding candidates remain non-publishable until native selector evidence.
+
+## V1.2: SV localization correction and candidate review
+
+V1.1 runs 46111139692 and 46111145798 failed with required language missing SV ja.
+Read per-language decoded messages and label CSV pairs from pinned SV upstream
+instead of the aggregate names CSV; verify ordinal, label and hash64 equality.
+Required zh-Hans, zh-Hant, ja and en remain mandatory. New tests cover mismatches.
+
+SV candidate review outputs sv-item-review.csv, sv-item-review.jsonl and
+sv-item-review-manifest.json. It enumerates numerical icon-token alternatives
+(not Item ID equality), verifies candidate PNG hashes, and lists exact static
+Item IDs sharing each native path. No candidate is promoted by this audit.
+Upstream sv-native-image-selector-audit.md identifies 02112F54 and the
++0x1B30/+0x1B70 receivers as the ItemData research entry points; 014A6CFC and
+014A6DF4 are box pane formatters and not item selector evidence.
+
+NineSourceCatalog is present on main but absent from this feature branch.
+Do not merge or publish until V1.2 acceptance; integration must use the current
+nine-source catalog baseline, keep PKHeX ID namespaces separate, and validate
+source/version/path/hash joins. Retain existing catalog files and query contracts.
