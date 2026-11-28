@@ -1,0 +1,38 @@
+name: SV native icon namespace audit
+on:
+  pull_request:
+    paths:
+      - 'resourcehub/mapping/sv_item_icon_namespace_audit.py'
+      - 'resourcehub/mapping/native_items.py'
+      - '.github/workflows/sv-item-icon-namespace.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/icon_item/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/item/itemdata/itemdata_array.bin
+          persist-credentials: false
+      - run: python -m resourcehub.mapping.sv_item_icon_namespace_audit --upstream upstream --out "$RUNNER_TEMP/sv-icon-namespace"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-native-icon-namespace
+          path: ${{ runner.temp }}/sv-icon-namespace/
+          if-no-files-found: error
