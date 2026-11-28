@@ -85,3 +85,5 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 
 - HUB-082/085: ZA native classification and SV UI structural audit jobs added, real results pending; no SV PNG export claimed.
 - HUB-083/084: SWSH raw UV crops and LGPE targeted UI texture decoding/publication jobs added; real CI pending, semantic mapping and full source coverage not claimed.
+
+- LA/BDSP targeted export verified; actual public publication and eight-source DB pending. ZA path classification and SV UI structure audit passed; SV PNG export remains separate. PR #6 explicit real publication acceptance workflow added.

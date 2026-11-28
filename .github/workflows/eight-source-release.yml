@@ -9,6 +9,11 @@ on:
     workflows: ['Export and publish authorized LA and BDSP images', 'Export additional authorized game images']
     types: [completed]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      require_packages:
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -38,12 +43,15 @@ jobs:
           sparse-checkout: image-assets
           persist-credentials: false
       - id: ready
+        env:
+          REQUIRE_PACKAGES: ${{ inputs.require_packages || false }}
         run: |
           if test -f snapshot/image-assets/LA/1.1.1/business-images/manifest.json && test -f snapshot/image-assets/BDSP/1.3.0/auxiliary/manifest.json; then
             echo ready=true >> "$GITHUB_OUTPUT"
           else
             echo ready=false >> "$GITHUB_OUTPUT"
             echo 'Eight-source build NOT RUN: LA or BDSP publication is not yet present.'
+            if [ "$REQUIRE_PACKAGES" = 'true' ]; then exit 1; fi
           fi
       - name: Download durable accepted HOME database release
         if: steps.ready.outputs.ready == 'true'
@@ -62,6 +70,10 @@ jobs:
           python -m resourcehub.database.eight_sources --base home/pokemon_resources_v2_home_complete.sqlite --checkout snapshot --commit "$SHA" --out build/pokemon_resources_v2_eight_sources.sqlite | tee build/manifest.json
           echo "$SHA" > build/asset-commit.txt
           (cd build && zip -q pokemon_resources_v2_eight_sources.zip pokemon_resources_v2_eight_sources.sqlite manifest.json asset-commit.txt && sha256sum pokemon_resources_v2_eight_sources.zip > SHA256SUMS.txt)
+      - name: Smoke test actual eight-source SQLite browser and candidate resolver
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          python -m resourcehub.database.verify_eight_sources --db build/pokemon_resources_v2_eight_sources.sqlite --assets snapshot/image-assets --manifest build/manifest.json
       - uses: actions/upload-artifact@v4
         if: steps.ready.outputs.ready == 'true'
         with:
