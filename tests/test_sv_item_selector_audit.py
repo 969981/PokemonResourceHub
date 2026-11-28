@@ -17,3 +17,20 @@ class SelectorAuditTests(unittest.TestCase):
         self.assertIsNone(arm_field(0xd65f03c0))
     def test_unrelated(self):
         self.assertIsNone(analyze_c("return 0;",0x100000)[0])
+
+
+class ReflectionStringTests(unittest.TestCase):
+    def test_reflection_string_candidate(self):
+        from resourcehub.mapping.sv_item_reflection_audit import classify
+        tags=classify("bsearch(x,y,z,4,PTR_LAB_047d5600); if (*p == '\\r') {}")
+        self.assertTrue(tags["reflection"])
+        self.assertTrue(tags["string_type13"])
+        self.assertFalse(tags["icon_anchor"])
+    def test_type13_not_sufficient(self):
+        from resourcehub.mapping.sv_item_reflection_audit import classify
+        tags=classify("if (x == 0xd) return 0;")
+        self.assertFalse(tags["reflection"])
+        self.assertTrue(tags["string_type13"])
+    def test_lookup_consumer(self):
+        from resourcehub.mapping.sv_item_reflection_audit import classify
+        self.assertTrue(classify("FUN_018dc090(out, owner, id);")["lookup_call"])
