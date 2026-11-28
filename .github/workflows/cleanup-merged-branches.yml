@@ -1,0 +1,38 @@
+name: Clean merged development branches
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/cleanup-merged-branches.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete only explicitly approved merged heads
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          while read -r branch expected; do
+            actual=$(git ls-remote --heads origin "refs/heads/$branch" | cut -f1)
+            if [ -z "$actual" ]; then echo "Already absent: $branch"; continue; fi
+            if [ "$actual" != "$expected" ]; then echo "Preserve moved branch: $branch"; continue; fi
+            if ! git merge-base --is-ancestor "$actual" origin/main; then echo "Preserve unmerged branch: $branch"; continue; fi
+            open=$(gh pr list --state open --json headRefName,baseRefName --limit 100 --jq "[.[] | select(.headRefName == \"$branch\" or .baseRefName == \"$branch\")] | length")
+            if [ "$open" != 0 ]; then echo "Preserve branch used by open PR: $branch"; continue; fi
+            git push --force-with-lease="refs/heads/$branch:$expected" origin ":refs/heads/$branch"
+          done <<'BRANCHES'
+          feat/pkhex-resource-baseline a91a69a885dd8f74171897f000dd4d2638667a25
+          feat/pkhex-v03-home-import 9a12328bbe29e74d6231a0e63b849a29a5b4e766
+          feat/unified-resource-db-v2 592ae91d075f047ce72162532b16a71b80a0b062
+          feat/pkhex-drawing-adapter-crosswalk 49f10d1fab3e609e7858c3445bb29c2dbf470000
+          feat/modern-unified-catalog 71c9f88a39e1b8de4092c3eb4d5934de327c1c65
+          BRANCHES
