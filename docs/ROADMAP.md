@@ -97,3 +97,6 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - PIC-009/010: LA small/large icon key diff and native selector planned.
 
 - PIC-001/002/003/005/007/009: pinned candidate evidence audit implemented, real CI pending; expected universe and native semantic selectors remain open. PIC-018: character image candidate package from existing exports, CI pending. See [coverage and character images](POKEMON_IMAGE_COVERAGE.md).
+
+## SV targeted UI and character candidate index
+Accepted run 46107841965: 4,626 Pokemon candidate records (LGPE 221, SWSH 884, SV 2,038, LA 1,483); artifact 15248461739. Character artifact 15248496845 has 392 logical candidates (ZA 85, SWSH 307, BDSP/LGPE/LA zero name hits). Not verified NPC identities. Bootstrap Python 3.10 failed on hashlib.file_digest; replaced with streaming SHA256 in affected new modules. New SV workflow replays pinned 953 archives / 24,054 structural texture records; classifies by texture name, separates archive-context review, decodes only selected member groups through upstream decoder, checks native hashes and PNG structure, writes candidate SQLite with NULL business IDs. Real targeted result and semantic identity, localization, native selector, atlas cropping and publication remain pending. No claim of complete NPC export.

@@ -13,8 +13,11 @@ REVISIONS={"LA":"ae620d84d6ea45efe1e7e26bdc74bf307170bdc7","BDSP":"850812f0fca32
 VERSIONS={"LA":"1.1.1","BDSP":"1.3.0"}
 
 def sha(p):
+    h=hashlib.sha256()
     with p.open("rb") as f:
-        return hashlib.file_digest(f,"sha256").hexdigest()
+        for chunk in iter(lambda:f.read(1024*1024),b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 def sarc_members(data):
     """Read SARC SFAT/SFNT with strict bounds; unnamed entries keep hash IDs."""

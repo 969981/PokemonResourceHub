@@ -13,7 +13,11 @@ PACKAGES=("ZA/2.0.2/core","SWSH/1.3.2/core","LGPE/1.0.2/auxiliary",
           "BDSP/1.3.0/auxiliary","LA/1.1.1/business-images")
 
 def sha(path):
-    with path.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda:f.read(1024*1024),b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 def classify(row):
     parts=PurePosixPath(row["path"]).parts

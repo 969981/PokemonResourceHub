@@ -17,8 +17,11 @@ def lines(p):
                 yield json.loads(line)
 
 def digest(p):
+    h=hashlib.sha256()
     with p.open("rb") as f:
-        return hashlib.file_digest(f,"sha256").hexdigest()
+        for chunk in iter(lambda:f.read(1024*1024),b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 def evidence(package, name):
     manifest=load(package/"manifest.json")
