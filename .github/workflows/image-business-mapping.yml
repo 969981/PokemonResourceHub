@@ -1,0 +1,57 @@
+name: Image business mapping and readable names
+on:
+  pull_request:
+    paths:
+      - 'resourcehub/mapping/image_business.py'
+      - 'tests/test_image_business.py'
+      - '.github/workflows/image-business-mapping.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mapping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            resourcehub
+            schemas
+            tests
+            catalog
+            docs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -p test_image_business.py -v
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: snapshot
+          sparse-checkout: image-assets
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: kwsch/PKHeX
+          ref: a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          path: pkhex
+          sparse-checkout: PKHeX.Core/Resources/text/items
+          persist-credentials: false
+      - name: Build from verified current main image snapshot
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p home build
+          gh release download home-4.1.0-images-1ca22bf29704 --pattern pokemon_resources_v2_home_complete.zip --pattern SHA256SUMS.txt --dir home
+          (cd home && grep '  pokemon_resources_v2_home_complete.zip$' SHA256SUMS.txt | sha256sum -c -)
+          unzip -q home/pokemon_resources_v2_home_complete.zip -d home
+          SHA=$(git -C snapshot rev-parse HEAD)
+          python -m resourcehub.database.eight_sources --base home/pokemon_resources_v2_home_complete.sqlite --checkout snapshot --commit "$SHA" --out build/catalog.sqlite
+          python -m resourcehub.mapping.image_business --db build/catalog.sqlite --item-names pkhex/PKHeX.Core/Resources/text/items --out build/image-mappings
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ImageBusinessMapping-V1
+          path: build/image-mappings/
+          if-no-files-found: error
