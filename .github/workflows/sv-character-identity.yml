@@ -1,0 +1,65 @@
+name: SV native trainer identity and multilingual evidence
+on:
+  push:
+    branches: [feat/home-delta-eight-source, main]
+    paths:
+      - 'resourcehub/importers/sv_character_identity.py'
+      - 'tests/test_sv_character_identity.py'
+      - '.github/workflows/sv-character-identity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_sv_character_identity.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: SVNativeCharacterImages-candidates
+          run-id: 46108746261
+          github-token: ${{ github.token }}
+          path: prior
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/resource_pipeline/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/_index/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/trainer/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/ui/ymap/yamp_npc_navigation_data/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/message/dat/*/common/trname.*
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/message/dat/*/common/trtype.*
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/message/dat/*/common/ymap_mission_character.*
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/message/dat/*/common/ymap_mission_character_title.*
+      - name: Install pinned FlatBuffers compiler
+        run: |
+          mkdir -p "$RUNNER_TEMP/sv-flatc"
+          curl -fL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/flatc.zip" 'https://github.com/google/flatbuffers/releases/download/v25.12.19-2026-02-06-03fffb2/Linux.flatc.binary.g%2B%2B-13.zip'
+          printf '%s  %s\n' 'c5e0adf44ffc20556620427eb6f183022d1e94d64f751a6b67e2ebd9cec76c9a' "$RUNNER_TEMP/flatc.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/flatc.zip" -d "$RUNNER_TEMP/sv-flatc"
+          executable="$(find "$RUNNER_TEMP/sv-flatc" -type f -name flatc -print -quit)"
+          test -n "$executable"
+          chmod +x "$executable"
+          "$executable" --version
+          echo "SV_FLATC_EXE=$executable" >> "$GITHUB_ENV"
+      - name: Decode native tables and compare explicit references
+        env:
+          PYTHONPATH: upstream
+        run: python -m resourcehub.importers.sv_character_identity --root upstream/Unpack/4.0.0/romfs/arc/data.trpfs --package prior --flatc "$SV_FLATC_EXE" --out SVCharacterIdentity
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SVCharacterIdentity-evidence
+          path: SVCharacterIdentity/
+          if-no-files-found: warn
