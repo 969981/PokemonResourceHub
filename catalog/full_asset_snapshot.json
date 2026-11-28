@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "ready",
+  "commit": "c0addc5840a3cf21c9199ecb6ee1c9ea718189c0",
+  "repository": "969981/PokemonResourceHub",
+  "branch": "assets/modern-games-import",
+  "materialization_run_id": 46103779382,
+  "base_commit": "3f170f7a121491084796a845cbc62a21c9d32724",
+  "required_packages": [
+    "BDSP/core",
+    "LGPE/core",
+    "SV/items",
+    "SV/pokemon",
+    "SV/ribbons",
+    "SWSH/core",
+    "ZA/core"
+  ],
+  "verified_partial": {
+    "database_run_id": 46104560369,
+    "artifact_id": 15247410197,
+    "files": 28704,
+    "unique_content": 25084,
+    "lookup_rows": 68025,
+    "verified_new_pkhex_crosswalk": 324
+  },
+  "blockers": [],
+  "materialized_packages": {
+    "count": 7,
+    "files": 49023,
+    "za_files": 35208,
+    "manifest_blob_sha": "77708ba7362397015c09a1103dc197677fecee33"
+  }
+}
