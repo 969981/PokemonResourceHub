@@ -1,0 +1,16 @@
+{
+  "group": "pokemon",
+  "expected_sources": 2038,
+  "actual_sources": 2038,
+  "native_count": 408641,
+  "counts": {
+    "parsed_sources": 2038,
+    "members": 2038,
+    "discovered_textures": 2038,
+    "PNG_STRUCTURE_VERIFIED": 2038,
+    "source_DECODED": 2038
+  },
+  "complete": true,
+  "pixel_equivalence_proven": false,
+  "semantic_mapping_complete": false
+}

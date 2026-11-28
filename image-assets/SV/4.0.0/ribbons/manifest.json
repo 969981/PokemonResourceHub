@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "game": "SV",
+  "version": "4.0.0",
+  "source_revision": "071b960b93558e4207271a645f619da98e0b5953",
+  "repository": "969981/SV_Resources",
+  "group": "ribbons",
+  "files": 113,
+  "unique_hashes": 113,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-summary.json": "a8f37d10c2793125c77ce56336f9ef8153ebe377e1c7288e614b927ab06f518f",
+    "1-textures.jsonl": "56ff7a3872a831790538fe5c562dd5bd74a9b8da094b1ef1d1d51525491f1ea1",
+    "2-sources.jsonl": "3462d2efe055fea0ac5afc182fef9244ec485981d92f83b0d02afe1a68e51bfd"
+  }
+}

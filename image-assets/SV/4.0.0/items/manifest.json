@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "game": "SV",
+  "version": "4.0.0",
+  "source_revision": "071b960b93558e4207271a645f619da98e0b5953",
+  "repository": "969981/SV_Resources",
+  "group": "items",
+  "files": 2558,
+  "unique_hashes": 523,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-summary.json": "5c41180cefc5c854c67bfac9c5b1e33eb0d1b3386e829424b4b8ea5f83f5c5ed",
+    "1-textures.jsonl": "f425d523f39c038b841e7b6adf670afe20e8a32e0c170eea76a07cadb4656d7e",
+    "2-sources.jsonl": "45c87ce01aff49c87628067ebfd20eb9a781e6f5d26ad86d0fe70ebacd11b212"
+  }
+}

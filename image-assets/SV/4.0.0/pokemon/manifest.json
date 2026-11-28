@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "game": "SV",
+  "version": "4.0.0",
+  "source_revision": "071b960b93558e4207271a645f619da98e0b5953",
+  "repository": "969981/SV_Resources",
+  "group": "pokemon",
+  "files": 2038,
+  "unique_hashes": 1843,
+  "mapping_status": "inventory_only_until_native_mapping_reviewed",
+  "evidence_hashes": {
+    "0-summary.json": "c7a02da0c7c241df66bfdc6c494a645b65508274278aaa306babe6a47594467a",
+    "1-textures.jsonl": "611c7ed92d2d713f3d252b9c864fee8aa1db56b6aaeb24487f942fb5e765eb31",
+    "2-sources.jsonl": "20289ab69852da38b8192ad758ff58aad3ecc784942a6b9b8385a2c830fa9286"
+  }
+}

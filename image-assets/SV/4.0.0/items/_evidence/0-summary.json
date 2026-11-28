@@ -1,0 +1,16 @@
+{
+  "group": "items",
+  "expected_sources": 2558,
+  "actual_sources": 2558,
+  "native_count": 408641,
+  "counts": {
+    "parsed_sources": 2558,
+    "members": 2558,
+    "discovered_textures": 2558,
+    "PNG_STRUCTURE_VERIFIED": 2558,
+    "source_DECODED": 2558
+  },
+  "complete": true,
+  "pixel_equivalence_proven": false,
+  "semantic_mapping_complete": false
+}

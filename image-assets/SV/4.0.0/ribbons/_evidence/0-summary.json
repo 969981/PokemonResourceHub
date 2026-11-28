@@ -1,0 +1,16 @@
+{
+  "group": "ribbons",
+  "expected_sources": 113,
+  "actual_sources": 113,
+  "native_count": 408641,
+  "counts": {
+    "parsed_sources": 113,
+    "members": 113,
+    "discovered_textures": 113,
+    "PNG_STRUCTURE_VERIFIED": 113,
+    "source_DECODED": 113
+  },
+  "complete": true,
+  "pixel_equivalence_proven": false,
+  "semantic_mapping_complete": false
+}
