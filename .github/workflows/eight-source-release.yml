@@ -52,31 +52,7 @@ jobs:
         run: |
           mkdir -p home
           gh release download home-4.1.0-images-1ca22bf29704 --pattern pokemon_resources_v2_home_complete.zip --pattern SHA256SUMS.txt --dir home
-          (cd home && grep '  pokemon_resources_v2_home_complete.zip      - name: Verify all images and build catalog
-        if: steps.ready.outputs.ready == 'true'
-        run: |
-          mkdir -p build
-          unzip -q home/pokemon_resources_v2_home_complete.zip -d home
-          SHA=$(git -C snapshot rev-parse HEAD)
-          python -m resourcehub.database.eight_sources --base home/pokemon_resources_v2_home_complete.sqlite --checkout snapshot --commit "$SHA" --out build/pokemon_resources_v2_eight_sources.sqlite | tee build/manifest.json
-          echo "$SHA" > build/asset-commit.txt
-          (cd build && zip -q pokemon_resources_v2_eight_sources.zip pokemon_resources_v2_eight_sources.sqlite manifest.json asset-commit.txt && sha256sum pokemon_resources_v2_eight_sources.zip > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
-        if: steps.ready.outputs.ready == 'true'
-        with:
-          name: eight-source-catalog
-          path: build/
-          if-no-files-found: error
-      - name: Release verified catalog
-        if: steps.ready.outputs.ready == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          SHA=$(cat build/asset-commit.txt)
-          TAG="eight-source-catalog-${SHA:0:12}"
-          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$TAG" build/pokemon_resources_v2_eight_sources.zip build/manifest.json build/SHA256SUMS.txt --target "$SHA" --title 'Eight-source resource catalog V2' --notes 'All eight sources indexed; targeted LA and BDSP exports may still have unresolved native selectors and incomplete coverage.' --latest=false
- SHA256SUMS.txt | sha256sum -c -)
+          (cd home && grep '  pokemon_resources_v2_home_complete.zip$' SHA256SUMS.txt | sha256sum -c -)
       - name: Verify all images and build catalog
         if: steps.ready.outputs.ready == 'true'
         run: |
