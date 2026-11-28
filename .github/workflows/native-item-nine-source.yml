@@ -8,6 +8,10 @@ on:
       - 'sdk/dotnet/PokemonResourceHub/ResourceCatalog.cs'
       - 'tools/NativeItemCatalogProbe/**'
       - '.github/workflows/native-item-nine-source.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-item-nine-source.yml'
   workflow_dispatch:
     inputs:
       publish:
@@ -118,7 +122,8 @@ jobs:
           path: build/native-catalog/
           if-no-files-found: error
   publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+    # A deliberate release commit is an alternative to manual dispatch; ordinary pushes cannot publish.
+    if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.publish == true) || (github.event_name == 'push' && github.event.head_commit.message == 'Release Native Item Catalog V1 with Pokopia V5'))
     needs: integration
     runs-on: ubuntu-latest
     permissions:
