@@ -12,8 +12,7 @@ Pinned source 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7.
 The delta importer compares full paths and hashes, rejects baseline drift,
 preserves logical aliases, and stages only new unique bytes when explicitly
 requested locally. Archive path evidence is not a verified business ID.
-CI publishes only mapping metadata, not new game images. Local payload
-must be kept outside both Git checkouts and distributed only with rights review.
+Owner confirmed redistribution permission on 2026-11-28. A trusted push workflow publishes all original HOME PNG paths, metadata and a V2 SQLite overlay to the public asset branch and versioned release. Existing baseline stays immutable.
 
 Expected Git-tree audit: 10,641 source paths, 7,484 baseline, 3,157 missing,
 1,116 aliases to existing bytes, 2,028 new unique blobs, 13 aliases within
@@ -40,4 +39,4 @@ snapshot only after HOME delta and LA/BDSP packages have real validation.
 Retain exact provenance and physical/alias counts separately. Verify SQLite
 integrity and foreign keys, resolver lookups, .NET parity, candidate gating,
 and resource browser filtering by source, usage and mapping evidence.
-No unreviewed game assets in public artifacts or releases.
+Publish validated images within the owner-confirmed scope only; keep ROM and credentials excluded.

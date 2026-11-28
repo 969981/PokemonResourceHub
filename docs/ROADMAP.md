@@ -75,3 +75,5 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - HUB-077: delta audit and local unique-payload staging implemented; real CI pending.
 - HUB-078–080: upstream exporter contracts identified, actual exports pending.
 - HUB-082–087: semantic coverage, atlas slicing, remaining resources, eight-source database and browser planned. See [expansion contract](EIGHT_SOURCE_EXPANSION.md).
+
+- HUB-077: pinned delta CI 46106161962 passed; owner-authorized public full-path materialization and SQLite overlay implemented, publication CI pending.
