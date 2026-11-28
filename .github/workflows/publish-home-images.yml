@@ -1,0 +1,95 @@
+name: Publish authorized HOME images
+on:
+  push:
+    branches: ['main', 'feat/home-delta-eight-source']
+    paths:
+      - '.github/workflows/publish-home-images.yml'
+      - 'resourcehub/importers/home_publish.py'
+      - 'catalog/redistribution.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: full-game-image-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify explicit owner authorization and tests
+        run: |
+          python -m unittest discover -s tests -v
+          python -m resourcehub validate-catalog
+          python - <<'PY'
+          import json
+          p=json.load(open('catalog/redistribution.json'))
+          assert p['status']=='owner_confirmed' and 'HOME' in p['sources']
+          PY
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/PokeHome_Resources
+          ref: 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7
+          path: upstream-home
+          sparse-checkout: HomeImageResources
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: c0addc5840a3cf21c9199ecb6ee1c9ea718189c0
+          path: baseline
+          sparse-checkout: image-assets/HOME
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: assets/full-game-images
+          path: publication
+          sparse-checkout: image-assets/HOME
+      - uses: actions/download-artifact@v4
+        with:
+          name: pokemon-resources-v2-seven-sources
+          run-id: 46105838400
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: accepted-db
+      - name: Materialize all original HOME paths and build database overlay
+        run: |
+          DB=$(find accepted-db -name pokemon_resources_v2.sqlite -type f)
+          test -n "$DB"
+          python -m resourcehub.importers.home_publish --upstream upstream-home --baseline baseline --destination publication --database "$DB" --out public-output
+          (cd public-output && sha256sum -c SHA256SUMS.txt)
+      - name: Commit verified image paths to public asset branch
+        working-directory: publication
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add image-assets/HOME/4.1.0
+          if ! git diff --cached --quiet; then
+            git commit -m 'assets: publish authorized HOME 4.1.0 complete image paths'
+            git push origin HEAD:refs/heads/assets/full-game-images
+          fi
+          git rev-parse HEAD > ../public-output/asset-commit.txt
+      - name: Publish immutable versioned GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(cat public-output/asset-commit.txt)
+          TAG="home-4.1.0-images-${SHA:0:12}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists: $TAG"; exit 0
+          fi
+          gh release create "$TAG" public-output/* --target "$SHA" --title "HOME 4.1.0 complete images" --notes "Owner-confirmed authorized redistribution. 10,641 original HOME PNG paths; V2 seven-source overlay with 67,069 paths. Archive-only mappings are candidates. Source revision 624659f; see manifest and SHA256SUMS." --latest=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-publication
+          path: public-output/
+          if-no-files-found: error

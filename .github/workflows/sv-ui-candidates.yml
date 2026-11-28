@@ -1,0 +1,54 @@
+name: SV targeted UI Pokemon and character export
+on:
+  push:
+    branches: [feat/home-delta-eight-source, main]
+    paths:
+      - 'resourcehub/importers/sv_ui_candidates.py'
+      - 'tests/test_sv_ui_candidates.py'
+      - '.github/workflows/sv-ui-candidates.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_sv_ui_candidates.py -v
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/resource_pipeline/
+            /tools/SV.BntxExport/
+            /tools/gftool/NxMiddleware/BnTxx/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/_index/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/data/**/*.arc
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/data/**/*.sarc
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - working-directory: upstream
+        run: dotnet build tools/SV.BntxExport/SV.BntxExport.csproj -c Release
+      - working-directory: upstream
+        run: python -m scripts.resource_pipeline.SVImageBatchExport --root Unpack/4.0.0/romfs/arc/data.trpfs --out ui-audit --group ui
+      - shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD "upstream")
+          python -m resourcehub.importers.sv_ui_candidates --root upstream/Unpack/4.0.0/romfs/arc/data.trpfs --evidence upstream/ui-audit/evidence --decoder upstream/tools/SV.BntxExport/bin/Release/net10.0-windows/SV.BntxExport.exe --out SVTargetedUI
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SVTargetedUI-candidates
+          path: SVTargetedUI/
+          if-no-files-found: warn

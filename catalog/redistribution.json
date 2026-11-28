@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "status": "owner_confirmed",
+  "confirmed_date": "2026-11-28",
+  "scope": "Derived game images and associated resource metadata; public Git branches, Actions artifacts and Releases",
+  "sources": [
+    "HOME",
+    "LA",
+    "BDSP",
+    "LGPE",
+    "SWSH",
+    "SV",
+    "ZA",
+    "PKHEX"
+  ],
+  "evidence": "Repository owner explicitly stated redistribution permission was obtained; underlying license document not independently inspected.",
+  "exclude": [
+    "ROM",
+    "ExeFS",
+    "keys",
+    "credentials",
+    "unapproved third-party code or binaries"
+  ],
+  "policy": "Preserve original source paths, pinned revisions, hashes, and applicable notices; publish only validated image outputs."
+}

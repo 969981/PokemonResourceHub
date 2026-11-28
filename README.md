@@ -33,3 +33,6 @@ See [PKHeX baseline](docs/PKHEX_BASELINE.md) for pinned import and current limit
 
 ## Unified runtime catalog V2
 See [Unified catalog V2 / Resolver V1](docs/UNIFIED_CATALOG_V2.md). Build from pinned actual image snapshot; do not mix generated V1 and V2 databases.
+
+## Local image explorer
+Run `python -m resourcehub.browser --db path/to/pokemon_resources.sqlite --assets path/to/image-assets` and open http://127.0.0.1:8765. V2 catalogs only, read-only, source/category/path/hash/business-key search, pagination and provenance details. The eight-source catalog is generated only after both LA and BDSP auxiliary packages publish; targeted native mappings remain candidates.

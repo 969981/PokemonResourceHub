@@ -1,0 +1,191 @@
+name: Export additional authorized game images
+on:
+  push:
+    branches: [main, feat/home-delta-eight-source]
+    paths:
+      - '.github/workflows/supplemental-images.yml'
+      - 'resourcehub/importers/supplemental_images.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  swsh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SWSH_Resources
+          ref: becac49d005d40d0f97e6652a34cc313e739cf2b
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /tests/
+            /Unpack/v1.3.2/catalog/image_source_inventory.csv
+            /Unpack/v1.3.2/catalog/item_properties.csv
+            /v1.3.2/1/bin/appli/**/*.bntx
+            /v1.3.2/1/bin/appli/**/*.arc
+            /v1.3.2/1/bin/graphics/**/*.bntx
+            /system_resource/texture/*.bntx
+            /v1.3.2/1/system_resource/texture/*.bntx
+            /v1.3.2/1/bin/appli/icon_pokemon/pokecaplist.bin
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: upstream
+        run: |
+          python -m pip install numpy==2.2.6 Pillow==12.3.0 texture2ddecoder==1.0.6
+          python -m unittest discover -s tests -p test_swsh_texture_parity.py -v
+          python scripts/swsh_texture_parity_audit.py --png --verify-png
+          python scripts/swsh_image_package.py --pixels artifacts/swsh-texture-parity/pixels.jsonl --png-dir artifacts/swsh-texture-parity/png --crop-candidates
+      - run: python -m resourcehub.importers.supplemental_images stage --game SWSH --source upstream/artifacts/SWSHImageResources --out package
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('package/manifest.json') != '' }}
+        with:
+          name: supplemental-SWSH
+          path: package/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('package/zero-delta-audit.json') != '' }}
+        with:
+          name: SWSH-zero-delta-audit
+          path: package/
+          if-no-files-found: error
+  lgpe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/LGPE_Resources
+          ref: e193643b3261dd6b11075956627f61a1ed8cd13f
+          path: upstream
+          sparse-checkout: |
+            LGPE-Research/src
+            LGPE-Research/scripts
+            LGPE-Research/tests
+            1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/app
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - working-directory: upstream/LGPE-Research
+        env:
+          PYTHONPATH: src:.
+        run: |
+          python -m pip install texture2ddecoder==1.0.6 Pillow==11.3.0
+          python -m unittest discover -s tests -p test_image_resources.py -v
+          python scripts/audit_image_resources.py --prefix bin/app/ --png
+      - run: python -m resourcehub.importers.supplemental_images stage --game LGPE --source upstream/LGPE-Research/work/image-resources --out package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supplemental-LGPE
+          path: package/
+          if-no-files-found: error
+  za-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/ZA_Resources
+          ref: ac4bfad0a5eb1c8c2549743b0b526f88351ff2bc
+          sparse-checkout: scripts
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python scripts/Build-ZACompleteResourceCatalog.py --self-test
+          python scripts/Build-ZACompleteResourceCatalog.py --out .za-work/ZACompleteResources
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZA-native-category-audit
+          path: .za-work/ZACompleteResources/
+          if-no-files-found: error
+  sv-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          filter: blob:none
+          sparse-checkout: |
+            scripts/resource_pipeline
+            Unpack/4.0.0/romfs/arc/data.trpfs/_index
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/data
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m scripts.resource_pipeline.SVImageBatchExport --root Unpack/4.0.0/romfs/arc/data.trpfs --out work/ui-audit --group ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SV-ui-structure-audit
+          path: work/ui-audit/evidence/
+          if-no-files-found: warn
+  publish:
+    needs: [swsh,lgpe]
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source') && (needs.swsh.result == 'success' || needs.lgpe.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: full-game-image-publication
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m unittest discover -s tests -v
+          python - <<'PY'
+          import json
+          a=json.load(open('catalog/redistribution.json'))
+          assert a['status']=='owner_confirmed' and {'SWSH','LGPE'}<=set(a['sources'])
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: assets/full-game-images
+          path: publication
+          sparse-checkout: |
+            image-assets/SWSH
+            image-assets/LGPE
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: supplemental-*
+          path: packages
+      - run: |
+          for p in packages/supplemental-*; do
+            python -m resourcehub.importers.supplemental_images publish --folder "$p" --destination publication --release public-output
+          done
+      - working-directory: publication
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add image-assets/SWSH image-assets/LGPE
+          if ! git diff --cached --quiet; then
+            git commit -m 'assets: publish verified SWSH UV crops and LGPE UI texture candidates'
+            git push origin HEAD:refs/heads/assets/full-game-images
+          fi
+          git rev-parse HEAD > ../public-output/asset-commit.txt
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(cat public-output/asset-commit.txt)
+          TAG="supplemental-images-${SHA:0:12}"
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" public-output/* --target "$SHA" --title 'Supplemental verified image candidates' --notes 'Raw UV crops and decoded UI texture candidates; not native rendered panes or verified semantic IDs.' --latest=false

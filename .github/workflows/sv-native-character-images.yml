@@ -1,0 +1,78 @@
+name: SV native character and layout evidence
+on:
+  push:
+    branches: [feat/home-delta-eight-source, main]
+    paths:
+      - 'resourcehub/importers/sv_native_character_images.py'
+      - 'resourcehub/validation/sv_candidate_review.py'
+      - 'tests/test_sv_native_character_images.py'
+      - '.github/workflows/sv-native-character-images.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==12.3.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: SVTargetedUI-candidates
+          run-id: 46108297836
+          github-token: ${{ github.token }}
+          path: prior
+      - run: python -m resourcehub.validation.sv_candidate_review --root prior --out review
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SV-candidate-contact-sheets-and-aliases
+          path: review/
+          if-no-files-found: error
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - run: git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_sv_native_character_images.py -v
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout: |
+            scripts/resource_pipeline
+            tools/SV.BntxExport
+            tools/gftool/NxMiddleware/BnTxx
+            Unpack/4.0.0/romfs/arc/data.trpfs/_index
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/data
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/chara_m
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/chara_s
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/btl_dan_icon_chara
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/pokedex_capture_thum
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/pokedex_capture_thum_dlc1
+            Unpack/4.0.0/romfs/arc/data.trpfs/virtual/appli/tex/pokedex_capture_thum_dlc2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - working-directory: upstream
+        run: dotnet build tools/SV.BntxExport/SV.BntxExport.csproj -c Release
+      - shell: pwsh
+        run: |
+          $env:PYTHONPATH = (Join-Path $PWD "upstream")
+          python -m resourcehub.importers.sv_native_character_images --root upstream/Unpack/4.0.0/romfs/arc/data.trpfs --decoder upstream/tools/SV.BntxExport/bin/Release/net10.0-windows/SV.BntxExport.exe --out SVNativeCharacterImages
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SVNativeCharacterImages-candidates
+          path: SVNativeCharacterImages/
+          if-no-files-found: warn

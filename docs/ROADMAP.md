@@ -69,3 +69,40 @@ HUB-057/058: 14,889 actual files committed and materialization CI passed at 3f17
 - HUB-065/067/068: six-source database and HOME/LGPE type style regression accepted at 7f35ad1 (28,704 files, 68,025 lookup rows, 324 additional crosswalks).
 - HUB-071/072: full snapshot lock pending ZA/core and final Git commit; full workflow configured, no seven-source artifact yet.
 - Release blocker: resolve NU1903 SQLite native dependency warning, then rerun SDK tests.
+
+## Eight-source expansion
+- HUB-081: seven-source snapshot CI 46105838400 passed; 63,912 paths, 32,478 hashes, 138,441 lookups.
+- HUB-077: delta audit and local unique-payload staging implemented; real CI pending.
+- HUB-078–080: upstream exporter contracts identified, actual exports pending.
+- HUB-082–087: semantic coverage, atlas slicing, remaining resources, eight-source database and browser planned. See [expansion contract](EIGHT_SOURCE_EXPANSION.md).
+
+- HUB-077: pinned delta CI 46106161962 passed; owner-authorized public full-path materialization and SQLite overlay implemented, publication CI pending.
+
+- HUB-077: HOME publication CI 46106349411 passed, asset commit 1ca22bf; 10,641 HOME paths and 67,069 total indexed paths.
+- HUB-079/086: eight-source overlay builder and publication gate implemented; real LA and BDSP packages required, CI pending.
+- HUB-087: local read-only browser implemented with pagination, path/hash/key search and provenance detail; real database smoke pending.
+- HUB-088/089: publication workflows support main and feature branches; versioned release and checksum support, other games' additional export coverage pending.
+
+- HUB-082/085: ZA native classification and SV UI structural audit jobs added, real results pending; no SV PNG export claimed.
+- HUB-083/084: SWSH raw UV crops and LGPE targeted UI texture decoding/publication jobs added; real CI pending, semantic mapping and full source coverage not claimed.
+
+- LA/BDSP targeted export verified; actual public publication and eight-source DB pending. ZA path classification and SV UI structure audit passed; SV PNG export remains separate. PR #6 explicit real publication acceptance workflow added.
+
+## Pokemon image coverage (PIC-001–010)
+- PIC-005/006 prerequisite: SWSH zero-delta supplemental staging repaired; CI pending. Native selectors, UV coverage, and one pixel discrepancy remain open.
+- PIC-001/002: normalized logical keys and independently evidenced expected-resource universe planned.
+- PIC-003/004: LGPE Personal/form/gender/shiny selector research planned; 221 image records, 153 non-placeholder species candidates, no verified selector.
+- PIC-005/006: SWSH CapList semantics and layout selector proof planned; 884 filename matches are candidates only.
+- PIC-007/008: SV Pokemon semantic mapping and UI resource targeting planned; 2,038 source files structurally decoded.
+- PIC-009/010: LA small/large icon key diff and native selector planned.
+
+- PIC-001/002/003/005/007/009: pinned candidate evidence audit implemented, real CI pending; expected universe and native semantic selectors remain open. PIC-018: character image candidate package from existing exports, CI pending. See [coverage and character images](POKEMON_IMAGE_COVERAGE.md).
+
+## SV targeted UI and character candidate index
+Accepted run 46107841965: 4,626 Pokemon candidate records (LGPE 221, SWSH 884, SV 2,038, LA 1,483); artifact 15248461739. Character artifact 15248496845 has 392 logical candidates (ZA 85, SWSH 307, BDSP/LGPE/LA zero name hits). Not verified NPC identities. Bootstrap Python 3.10 failed on hashlib.file_digest; replaced with streaming SHA256 in affected new modules. New SV workflow replays pinned 953 archives / 24,054 structural texture records; classifies by texture name, separates archive-context review, decodes only selected member groups through upstream decoder, checks native hashes and PNG structure, writes candidate SQLite with NULL business IDs. Real targeted result and semantic identity, localization, native selector, atlas cropping and publication remain pending. No claim of complete NPC export.
+
+## Windows SQLite connection lifecycle (PIC-008/023)
+Run 46108110880 stopped at test_db_preserves_unknowns, WinError 32 on temporary CharacterResourceCandidates.sqlite. Bootstrap run 46108110429 passed Linux Python 3.10/3.13, failed Windows on the same test. sqlite3.Connection context manager commits/rolls back but does not close; wrap writer with contextlib.closing plus transactional context, wrap test reader with closing, add rename/unlink regression. No test skips or weakened constraints. Actual SV decoding had not started; new CI pending. Previous SWSH zero-delta run 46107638541 passed all five jobs, audit artifact 15247524859. Python 3.10 hash compatibility passed Linux.
+
+## PIC-025–031 SV native namespaces and layout evidence
+Accepted targeted CI 46108297836: 24,054 scanned, 865 selected/verified, 84 unique PNG, zero selected failures; artifact 15248865991. New review workflow consumes this exact run, checks hashes, generates numbered contact sheets, duplicate source groups and all 23,189 remaining records. Native inventory inspection found chara_m (52 subdirs), chara_s (90), btl_dan_icon_chara (18), and three pokedex thumbnail namespaces (400/200/243 subdirs). Counts are directories, not verified images. Exporter targets these six original namespaces and validates sources, texture identities and PNGs with upstream decoder. Layout pass inventories FLYT/FLAN headers/sections across 953 containers, records unsupported/invalid separately. Trainer trdata/trtype, UI pokeicon/ymap/pokedex, character sav_tr/sav_uq and localization candidates are inventory-only. Native table decoding, material-to-pane binding, true NPC ID/name linkage, second-pass semantic selection and UV cropping remain open; no synthetic image generation or verified identity claim. CI pending.

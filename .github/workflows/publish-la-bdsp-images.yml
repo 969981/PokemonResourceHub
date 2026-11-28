@@ -1,0 +1,145 @@
+name: Export and publish authorized LA and BDSP images
+on:
+  push:
+    branches: ['main', 'feat/home-delta-eight-source']
+    paths:
+      - '.github/workflows/publish-la-bdsp-images.yml'
+      - 'resourcehub/importers/authorized_images.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  la:
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source')
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/PLA_Resources
+          ref: ae620d84d6ea45efe1e7e26bdc74bf307170bdc7
+          path: PLA
+          sparse-checkout: |
+            scripts
+            tools/PLA.Bntx.Export
+            v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/appli
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 50307e4227e74d59d0f3f32e08f99125be80b34b
+          path: SV
+          sparse-checkout: tools/gftool/NxMiddleware/BnTxx
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build native decoder and export selected business images
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path (Get-Location) 'SV/tools/gftool/NxMiddleware/BnTxx'
+          dotnet build PLA/tools/PLA.Bntx.Export/PLA.Bntx.Export.csproj -c Release "-p:BnTxxRoot=$root"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m resourcehub.importers.authorized_images stage-la --source PLA/v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/appli --stage la-input --ledger la-stage.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python PLA/scripts/convert_pla_bntx.py --root la-input --dest la-converted --cli PLA/tools/PLA.Bntx.Export/bin/Release/net10.0-windows/PLA.Bntx.Export.dll --jobs 3 --require-found --ledger la-decode.jsonl
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m resourcehub.importers.authorized_images package-la --stage-ledger la-stage.json --converted la-converted --decode-ledger la-decode.jsonl --out package
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authorized-LA
+          path: package/
+          if-no-files-found: error
+  bdsp:
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/BDSP_Resources
+          ref: 850812f0fca325221db4deea554a0df9379bfda2
+          path: BDSP
+          sparse-checkout: |
+            1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/textures
+            1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/shareduiassets
+            1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs/ui
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install UnityPy==1.25.4 Pillow==13.0.0
+      - run: python -m resourcehub.importers.authorized_images package-bdsp --source BDSP/1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UIs --out package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authorized-BDSP
+          path: package/
+          if-no-files-found: error
+  publish:
+    needs: [la,bdsp]
+    if: always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/home-delta-eight-source') && (needs.la.result == 'success' || needs.bdsp.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency:
+      group: full-game-image-publication
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          python -m unittest discover -s tests -v
+          python - <<'PY'
+          import json
+          p=json.load(open('catalog/redistribution.json'))
+          assert p['status']=='owner_confirmed' and {'LA','BDSP'}<=set(p['sources'])
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: assets/full-game-images
+          path: publication
+          sparse-checkout: |
+            image-assets/LA
+            image-assets/BDSP
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: authorized-*
+          path: packages
+      - name: Verify and stage successful image packages
+        run: |
+          for folder in packages/authorized-*; do
+            python -m resourcehub.importers.authorized_images publish --folder "$folder" --destination publication --release public-output
+          done
+      - name: Commit successful packages
+        working-directory: publication
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for game in LA BDSP; do
+            if test -d "image-assets/$game"; then git add "image-assets/$game"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'assets: publish authorized LA and BDSP verified image packages'
+            git push origin HEAD:refs/heads/assets/full-game-images
+          fi
+          git rev-parse HEAD > ../public-output/asset-commit.txt
+      - name: Release successful image packages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(cat public-output/asset-commit.txt)
+          TAG="la-bdsp-images-${SHA:0:12}"
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" public-output/* --target "$SHA" --title "LA / BDSP verified image packages" --notes "Owner-confirmed redistribution. Targeted exports, not complete game coverage. See each package source-audit.json and manifest.json; business mappings remain candidates." --latest=false

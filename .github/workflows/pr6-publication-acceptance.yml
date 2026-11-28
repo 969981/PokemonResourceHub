@@ -1,0 +1,31 @@
+name: PR 6 actual publication and catalog acceptance
+on:
+  push:
+    branches: [feat/home-delta-eight-source]
+    paths:
+      - '.github/workflows/pr6-publication-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publications:
+    if: github.ref == 'refs/heads/feat/home-delta-eight-source'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Require actual LA and BDSP publication
+        run: gh run watch 46106423359 --exit-status --interval 20
+      - name: Require actual supplemental resource CI
+        run: gh run watch 46106793515 --exit-status --interval 20
+  database:
+    needs: publications
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/eight-source-release.yml
+    with:
+      require_packages: true

@@ -1,0 +1,91 @@
+name: Build and release eight-source catalog
+on:
+  push:
+    branches: [main, feat/home-delta-eight-source]
+    paths:
+      - 'resourcehub/database/eight_sources.py'
+      - '.github/workflows/eight-source-release.yml'
+  workflow_run:
+    workflows: ['Export and publish authorized LA and BDSP images', 'Export additional authorized game images']
+    types: [completed]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      require_packages:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: eight-source-catalog
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.head_branch == 'main' || github.event.workflow_run.head_branch == 'feat/home-delta-eight-source'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/checkout@v4
+        with:
+          ref: assets/full-game-images
+          path: snapshot
+          sparse-checkout: image-assets
+          persist-credentials: false
+      - id: ready
+        env:
+          REQUIRE_PACKAGES: ${{ inputs.require_packages || false }}
+        run: |
+          if test -f snapshot/image-assets/LA/1.1.1/business-images/manifest.json && test -f snapshot/image-assets/BDSP/1.3.0/auxiliary/manifest.json; then
+            echo ready=true >> "$GITHUB_OUTPUT"
+          else
+            echo ready=false >> "$GITHUB_OUTPUT"
+            echo 'Eight-source build NOT RUN: LA or BDSP publication is not yet present.'
+            if [ "$REQUIRE_PACKAGES" = 'true' ]; then exit 1; fi
+          fi
+      - name: Download durable accepted HOME database release
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p home
+          gh release download home-4.1.0-images-1ca22bf29704 --pattern pokemon_resources_v2_home_complete.zip --pattern SHA256SUMS.txt --dir home
+          (cd home && grep '  pokemon_resources_v2_home_complete.zip$' SHA256SUMS.txt | sha256sum -c -)
+      - name: Verify all images and build catalog
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          mkdir -p build
+          unzip -q home/pokemon_resources_v2_home_complete.zip -d home
+          SHA=$(git -C snapshot rev-parse HEAD)
+          python -m resourcehub.database.eight_sources --base home/pokemon_resources_v2_home_complete.sqlite --checkout snapshot --commit "$SHA" --out build/pokemon_resources_v2_eight_sources.sqlite | tee build/manifest.json
+          echo "$SHA" > build/asset-commit.txt
+          (cd build && zip -q pokemon_resources_v2_eight_sources.zip pokemon_resources_v2_eight_sources.sqlite manifest.json asset-commit.txt && sha256sum pokemon_resources_v2_eight_sources.zip > SHA256SUMS.txt)
+      - name: Smoke test actual eight-source SQLite browser and candidate resolver
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          python -m resourcehub.database.verify_eight_sources --db build/pokemon_resources_v2_eight_sources.sqlite --assets snapshot/image-assets --manifest build/manifest.json
+      - uses: actions/upload-artifact@v4
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          name: eight-source-catalog
+          path: build/
+          if-no-files-found: error
+      - name: Release verified catalog
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(cat build/asset-commit.txt)
+          TAG="eight-source-catalog-${SHA:0:12}"
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" build/pokemon_resources_v2_eight_sources.zip build/manifest.json build/SHA256SUMS.txt --target "$SHA" --title 'Eight-source resource catalog V2' --notes 'All eight sources indexed; targeted LA and BDSP exports may still have unresolved native selectors and incomplete coverage.' --latest=false
