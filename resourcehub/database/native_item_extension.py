@@ -71,6 +71,7 @@ def build(base,native,namespace,root,out):
             before_l=db.execute("SELECT count(*) FROM resource_lookup").fetchone()[0]
             if sum(before.values())!=81628:raise ValueError("base inventory")
             schema(db)
+            reused=inserted=0
             for r in rr:
                 g,i=r["game"],r["item_id"];v,rev,_,oid=SPECS[g]
                 if src[g]!=(v,rev) or (r["version"],r["source_revision"],r["table_git_blob"])!=(v,rev,oid) or r["runtime_verified"]:
@@ -99,8 +100,25 @@ def build(base,native,namespace,root,out):
                     if not f or f[1]!=digest or f[2]=="quarantined_dimension":raise ValueError("catalog asset mismatch "+path)
                     if grade not in STATUS:raise ValueError("unexpected mapped grade")
                     fid=f[0]
-                    db.execute("INSERT INTO resource_lookup(source_id,namespace,kind,business_key,variant,file_id,status,evidence,metadata) VALUES (?,?,?,?,?,?,?,?,?)",
-                        (g,g+".NativeItemID","item",str(i),"",fid,STATUS[grade],grade+"; native table and pinned image evidence; runtime unverified",j({"grade":grade,"runtime_verified":False})))
+                    existing=db.execute("SELECT id,file_id,status,evidence,metadata FROM resource_lookup WHERE source_id=? AND namespace=? AND kind='item' AND business_key=? AND variant=''",(g,g+".NativeItemID",str(i))).fetchall()
+                    evidence=grade+"; native table and pinned image evidence; runtime unverified"
+                    lookup_meta={"grade":grade,"runtime_verified":False}
+                    if existing:
+                        if g!="SWSH" or grade!="static_table_match" or len(existing)!=1:
+                            raise ValueError("unexpected existing native lookup: "+g+"/"+str(i))
+                        lid,old_fid,old_status,old_ev,old_meta=existing[0]
+                        original=json.loads(old_meta)
+                        if (old_fid!=fid or old_status!="candidate" or original.get("status")!="STATIC_TABLE_MATCH"
+                            or original.get("item_id")!=i or original.get("item_sprite")!=r["item_sprite"]):
+                            raise ValueError("existing native lookup evidence differs: "+str(i))
+                        lookup_meta["prior_lookup"]={"status":old_status,"evidence":old_ev,"metadata":original}
+                        db.execute("UPDATE resource_lookup SET status=?,evidence=?,metadata=? WHERE id=?",
+                                   (STATUS[grade],evidence,j(lookup_meta),lid))
+                        reused+=1
+                    else:
+                        db.execute("INSERT INTO resource_lookup(source_id,namespace,kind,business_key,variant,file_id,status,evidence,metadata) VALUES (?,?,?,?,?,?,?,?,?)",
+                            (g,g+".NativeItemID","item",str(i),"",fid,STATUS[grade],evidence,j(lookup_meta)))
+                        inserted+=1
                 db.execute("INSERT INTO native_item_image_evidence VALUES (?,?,?,?,?,?)",(g,i,grade,fid,native_path or "",j(ev)))
             for n in names:
                 g=n["game"]
@@ -110,11 +128,11 @@ def build(base,native,namespace,root,out):
             expected={"static_table_match":2326,"candidate_zero_pad":307,"static_equivalent_placeholder":14,"placeholder":644}
             if counts!=expected or len(names)!=26655:raise ValueError(("coverage",counts,len(names)))
             if dict(db.execute("SELECT source_id,count(*) FROM asset_file GROUP BY source_id"))!=before:raise ValueError("asset mutation")
-            if db.execute("SELECT count(*) FROM resource_lookup").fetchone()[0]!=before_l+2647:raise ValueError("lookup count")
+            if (reused,inserted)!=(964,1683) or db.execute("SELECT count(*) FROM resource_lookup").fetchone()[0]!=before_l+inserted:raise ValueError("lookup count")
             db.execute("INSERT INTO catalog_meta VALUES ('native_item_schema','1')")
             db.execute("INSERT INTO catalog_meta VALUES ('native_item_base_sha256',?)",(BASE_SHA,))
             if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok" or db.execute("PRAGMA foreign_key_check").fetchall():raise ValueError("database integrity")
-            result={"asset_files":sum(before.values()),"sources":before,"native_item_rows":3291,"native_names":len(names),"mapping_grades":counts,"new_image_lookups":2647,"runtime_verified":False,"base_sha256":BASE_SHA}
+            result={"asset_files":sum(before.values()),"sources":before,"native_item_rows":3291,"native_names":len(names),"mapping_grades":counts,"total_native_image_lookups":2647,"new_image_lookups":inserted,"reused_image_lookups":reused,"runtime_verified":False,"base_sha256":BASE_SHA}
         tmp.replace(out)
         return result
     finally:tmp.unlink(missing_ok=True)
