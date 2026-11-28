@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from resourcehub.mapping.native_items import SPECS,assets
 from resourcehub.database.unified import safe_path
-BASE_SHA="ec267a983dc4a05971aa44e66d23722856026dc607e3c46b13b6df4a7056af6a"
+BASE_SHA="595c319ae278cbccb9fe21a7226a1b4efe18d7353e0a07db48c98ee1d2a4c424"
 PINS={"native-items.jsonl":"e1e7c10fcb75307368d1a0513df8927a61d2d66e0f27c6f7fbd2e2eb87bd8d8b",
 "native-item-names.jsonl":"3db621fdee6de5668c2474066dce1bdee9bf73e0b355dcb29e82c0508ee6324a",
 "sv-item-business-fields.jsonl":"62692c10943de0aa547f49d2010a3293ac461012b548f0be6c276f8f175cd05e",
