@@ -9,6 +9,11 @@ on:
       - 'tools/NativeItemCatalogProbe/**'
       - '.github/workflows/native-item-nine-source.yml'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish accepted immutable V1 package (main only)
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -33,7 +38,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: 46121772637
+          run-id: 46123476778
           name: pokemon-resources-v2-nine-sources
           path: input/base
       - uses: actions/download-artifact@v4
@@ -50,7 +55,7 @@ jobs:
           path: input/namespace
       - uses: actions/checkout@v4
         with:
-          ref: 9eb7992bb575585badc69ce3c738e84fdcfa02cb
+          ref: c78a0d88d3897ea47a896a3c946dea8efb30a6f6
           path: snapshot
           filter: blob:none
           sparse-checkout: |
@@ -63,6 +68,23 @@ jobs:
           set -euo pipefail
           mkdir -p build/native-catalog
           python -m resourcehub.database.native_item_extension --base input/base/pokemon_resources_v2_nine_sources.sqlite --native input/native --namespace input/namespace --assets snapshot/image-assets --out build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite | tee build/native-catalog/manifest.json
+      - name: Check Pokopia V5 locale tables are preserved
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          base = Path("input/base/pokemon_resources_v2_nine_sources.sqlite").resolve()
+          output = Path("build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite").resolve()
+          with sqlite3.connect(output.as_uri()+"?mode=ro", uri=True) as db:
+              db.execute("ATTACH DATABASE ? AS baseline", (base.as_uri()+"?mode=ro",))
+              tables = [r[0] for r in db.execute("SELECT name FROM baseline.sqlite_master WHERE type='table' AND name LIKE 'pokopia_%'")]
+              assert tables
+              for t in tables:
+                  assert t.replace("_","").isalnum()
+                  for left,right in (("main","baseline"),("baseline","main")):
+                      assert db.execute(f'SELECT 1 FROM (SELECT * FROM {left}."{t}" EXCEPT SELECT * FROM {right}."{t}") LIMIT 1').fetchone() is None, t
+              print("Preserved all Pokopia tables:", len(tables))
+          PY
       - name: Validate SDK on actual database and assets
         run: dotnet run --project tools/NativeItemCatalogProbe/NativeItemCatalogProbe.csproj -c Release -- build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite snapshot/image-assets
       - name: Export evidence-separated native item PNGs
@@ -71,6 +93,20 @@ jobs:
         with:
           name: native-item-standard-images-v1
           path: build/native-item-images/
+          if-no-files-found: error
+      - name: Package reproducible release inputs
+        run: |
+          set -euo pipefail
+          mkdir -p build/rebuild/base build/rebuild/native build/rebuild/namespace
+          cp input/base/pokemon_resources_v2_nine_sources.sqlite build/rebuild/base/
+          cp input/native/{native-items.jsonl,native-item-names.jsonl,sv-item-business-fields.jsonl} build/rebuild/native/
+          cp input/namespace/{native-icon-name-joins.jsonl,dummy-equivalent-textures.jsonl} build/rebuild/namespace/
+          printf '%s\n' 'asset_snapshot=c78a0d88d3897ea47a896a3c946dea8efb30a6f6' 'base_run=46123476778' 'native_run=46123076227' 'namespace_run=46123076275' > build/rebuild/PROVENANCE.txt
+          (cd build/rebuild && find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-item-rebuild-inputs-v1
+          path: build/rebuild/
           if-no-files-found: error
       - name: Hash final artifacts
         run: |
@@ -81,3 +117,44 @@ jobs:
           name: nine-source-native-item-catalog-v1
           path: build/native-catalog/
           if-no-files-found: error
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+    needs: integration
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nine-source-native-item-catalog-v1
+          path: release-db
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-item-standard-images-v1
+          path: release-images
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-item-rebuild-inputs-v1
+          path: release-inputs
+      - name: Verify and publish immutable release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          (cd release-db && sha256sum -c SHA256SUMS.txt)
+          (cd release-images && sha256sum -c SHA256SUMS.txt)
+          (cd release-inputs && sha256sum -c SHA256SUMS.txt)
+          test "$(sha256sum release-db/pokemon_resources_v2_nine_sources_native_items.sqlite | cut -d' ' -f1)" = "$(jq -r .database_sha256 release-images/manifest.json)"
+          mkdir -p dist
+          (cd release-db && zip -qr ../dist/nine-source-native-item-catalog-v1.zip .)
+          (cd release-images && zip -qr ../dist/native-item-standard-images-v1.zip .)
+          (cd release-inputs && zip -qr ../dist/native-item-rebuild-inputs-v1.zip .)
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt)
+          tag="native-item-catalog-v1-pokopia-v5"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing overwrite."
+            exit 1
+          fi
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Native Item Catalog V1 (Nine Sources / Pokopia V5)" --notes "Native item records: 3291; localized names: 26655; static images: 2326; opt-in zero-pad candidates: 307; opt-in placeholders: 14. All runtime selectors remain unverified. Rebuild input bundle and SHA256 checksums included."
