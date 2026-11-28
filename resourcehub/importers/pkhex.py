@@ -30,6 +30,18 @@ FIELDS = {
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+def read_text_table(path):
+    data = path.read_bytes()
+    # BOM-specific decoding; never silently discard or replace characters.
+    try:
+        if data.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff")):
+            return data.decode("utf-32")
+        if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+            return data.decode("utf-16")
+        return data.decode("utf-8-sig")
+    except UnicodeError as exc:
+        raise ValueError(f"unsupported text encoding: {path}") from exc
+
 def read_enum(path, name):
     text = re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", "", path.read_text(encoding="utf-8-sig"))
     match = re.search(r"\benum\s+" + re.escape(name) + r"\s*(?::\s*\w+)?\s*\{([^}]+)\}", text)
@@ -99,10 +111,12 @@ def export(source, out, *, strict=False):
     rows = {name: [] for name in FIELDS}
     def add(table, *values):
         rows[table].append(dict(zip(FIELDS[table], values, strict=True)))
+    evidence_seen = set()
     def evidence(path):
         rel = path.relative_to(source).as_posix()
-        if not any(r["path"] == rel for r in rows["source_files"]):
+        if rel not in evidence_seen:
             add("source_files", rel, sha(path.read_bytes()))
+            evidence_seen.add(rel)
         return rel
     def issue(kind, locator, detail):
         add("issues", kind, locator, detail)
@@ -134,7 +148,7 @@ def export(source, out, *, strict=False):
             entity_kind = "mark" if kind == "ribbon" and label.startswith("Mark") else kind
             add("entities", entity_kind, number, label, name, evidence(path))
     item_path = source / "PKHeX.Core/Resources/text/items/text_Items_en.txt"
-    items = item_path.read_text(encoding="utf-8-sig").splitlines()
+    items = read_text_table(item_path).splitlines()
     for number, label in enumerate(items):
         add("entities", "item", number, label, "PKHeX.ModernItemIndex", evidence(item_path))
     strings = source / "PKHeX.Core/Game/GameStrings/GameStrings.cs"
@@ -153,7 +167,7 @@ def export(source, out, *, strict=False):
         if not m:
             continue
         rel = evidence(path)
-        for i, value in enumerate(path.read_text(encoding="utf-8-sig").splitlines()):
+        for i, value in enumerate(read_text_table(path).splitlines()):
             add("localization", m[1].lower(), m[2], i, value, rel)
     rule_paths = [
         "PKHeX.Drawing.PokeSprite/Util/SpriteName.cs",

@@ -44,3 +44,6 @@
 6. 发布：可重复构建，schema migration、包 checksum 与来源许可审计。
 
 近期 P0：先验收骨架，再完成 HUB-010～012 与 HUB-013～019。前代的合同设计已预留，无需重新设计目录。
+
+### Follow-up acceptance
+Bootstrap 4/4 passed (ea15ab4). Full audit failed on text encoding before manifest; strict BOM decoder and compiled upstream Personal/SpriteName probe added. Real output, parity, special aliases and canonical cross-game forms remain pending verification.

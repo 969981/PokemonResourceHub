@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UpstreamDir Condition="'$(UpstreamDir)' == ''">../../upstream/PKHeX</UpstreamDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(UpstreamDir)/PKHeX.Core/PKHeX.Core.csproj" />
+    <Compile Include="$(UpstreamDir)/PKHeX.Drawing.PokeSprite/Util/SpriteName.cs" Link="Upstream/SpriteName.cs" />
+  </ItemGroup>
+</Project>

@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from resourcehub.importers.pkhex import read_enum, sprite_candidate, png_size, classify
+from resourcehub.importers.pkhex import read_enum, sprite_candidate, png_size, classify, read_text_table
 from resourcehub.mapping.pkhex_sprite import sprite_key, candidate_keys
 
 class PKHeXTests(unittest.TestCase):
@@ -26,3 +26,13 @@ class PKHeXTests(unittest.TestCase):
         self.assertIsNone(sprite_candidate("b_99_gmaxs"))
         self.assertEqual(classify("PKHeX.Drawing.Misc/Resources/img/ribbons/ribbonmarkalpha.png"),"mark")
         self.assertEqual(png_size(b"bad"),(None,None))
+
+    def test_localization_bom(self):
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp)/"names.txt"
+            for encoding in ("utf-8", "utf-8-sig", "utf-16", "utf-32"):
+                p.write_bytes("蛋\n皮卡丘\n".encode(encoding))
+                self.assertEqual(read_text_table(p).splitlines(), ["蛋","皮卡丘"])
+            p.write_bytes(b"\x80")
+            with self.assertRaisesRegex(ValueError, "names.txt"):
+                read_text_table(p)

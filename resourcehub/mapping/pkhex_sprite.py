@@ -3,14 +3,14 @@ DEFAULT_FORMS = {414,664,665,744,778,854,855,892,982,1012,1013}
 GENDERED = {449,450,521,592,593,668}
 
 def sprite_key(species, form=0, gender=0, form_argument=0, *, context="Gen9a",
-               version=None, shiny=False, allow_shiny=True, style="b"):
+               version=None, shiny=False, allow_shiny=True, style="b", builder_normalization=True):
     if style not in ("a","b","c"):
         raise ValueError("invalid style")
     if not 0 <= species <= 65535 or not 0 <= form <= 255 or gender not in (0,1,2) or not 0 <= form_argument <= 4294967295:
         raise ValueError("invalid sprite inputs")
-    if context == "Gen3" and species == 386:
+    if builder_normalization and context == "Gen3" and species == 386:
         form = {"FR":1,"LG":2,"E":3}.get(version,0)
-    if context == "Gen4" and species == 493:
+    if builder_normalization and context == "Gen4" and species == 493:
         form = 255 if form == 9 else form-1 if form > 9 else form
     if species in DEFAULT_FORMS:
         form = 0
