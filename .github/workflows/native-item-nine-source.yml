@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'resourcehub/database/native_item_extension.py'
+      - 'resourcehub/database/native_item_export.py'
       - 'sdk/dotnet/PokemonResourceHub/NativeItemCatalog.cs'
       - 'sdk/dotnet/PokemonResourceHub/ResourceCatalog.cs'
       - 'tools/NativeItemCatalogProbe/**'
@@ -64,6 +65,13 @@ jobs:
           python -m resourcehub.database.native_item_extension --base input/base/pokemon_resources_v2_nine_sources.sqlite --native input/native --namespace input/namespace --assets snapshot/image-assets --out build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite | tee build/native-catalog/manifest.json
       - name: Validate SDK on actual database and assets
         run: dotnet run --project tools/NativeItemCatalogProbe/NativeItemCatalogProbe.csproj -c Release -- build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite snapshot/image-assets
+      - name: Export evidence-separated native item PNGs
+        run: python -m resourcehub.database.native_item_export --database build/native-catalog/pokemon_resources_v2_nine_sources_native_items.sqlite --assets snapshot/image-assets --out build/native-item-images
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-item-standard-images-v1
+          path: build/native-item-images/
+          if-no-files-found: error
       - name: Hash final artifacts
         run: |
           cd build/native-catalog
