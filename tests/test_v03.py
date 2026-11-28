@@ -10,6 +10,7 @@ class V03(unittest.TestCase):
         self.assertEqual(classify_special("b_892_1_gmaxs"),("gigantamax",892,1,1,"b"))
         self.assertEqual(classify_special("a_490_e")[0],"manaphy_egg")
         self.assertEqual(classify_special("b_249x")[0],"shadow_lugia")
+        self.assertEqual(classify_special("b_249xs"),("shadow_lugia",249,None,1,"b"))
         self.assertEqual(classify_special("b_0")[0],"empty_slot")
         self.assertIsNone(classify_special("b_25"))
     def test_fallback(self):
@@ -23,3 +24,9 @@ class V03(unittest.TestCase):
             root=Path(tmp).resolve()
             for rel in ("../outside.png","/a.png","C:/a.png","a.txt"):
                 with self.assertRaises(ValueError): safe_path(root,rel)
+
+    def test_home_native_domains(self):
+        from resourcehub.importers.home_extras import origin_generation, native_pairs, native_array
+        self.assertEqual([origin_generation(x) for x in (34,44,47,50,52,57,53)],[4,6,8,9,10,11,2])
+        self.assertEqual(native_pairs('const A:[(&str,&str);1]=[("a","x.png"),];',"A",1),[("a","x.png")])
+        self.assertEqual(native_array("const X:[u8;2]=[1,2];","X",2),[1,2])

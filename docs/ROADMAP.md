@@ -58,3 +58,6 @@ V0.2 merge 2b04f24: 7405/7405 ResX, 7122 distinct hashes, 15689 Personal rows, 1
 | HUB-049 | Full decoded pixel SHA256 | planned |
 | HUB-050 | Cross-game semantic forms | planned |
 | HUB-013–015 | HOME pinned core selector, portrait and icon import | implemented; real CI pending |
+
+## HOME auxiliary and cross-game integration
+See [GAME_IMPORT_PLAN.md](GAME_IMPORT_PLAN.md). HUB-016 auxiliary inventory/mapping implemented pending actual CI; HUB-051–056 unified catalog, semantic crosswalk, resolver, modern/legacy adapters and SDK planned. HOME portrait dimension mismatch is quarantined and audited, not resized or hidden.

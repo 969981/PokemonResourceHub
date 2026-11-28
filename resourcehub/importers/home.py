@@ -11,6 +11,7 @@ from pathlib import Path, PurePosixPath
 from resourcehub.catalog import ROOT
 from resourcehub.database import init_db
 from resourcehub.importers.pkhex import png_size
+from resourcehub.importers.home_extras import collect, counts as category_counts
 
 def safe_path(root, rel):
     if "\\" in rel or ":" in rel:
@@ -38,7 +39,7 @@ def export(source, out):
     core=json.loads(corepath.read_text(encoding="utf-8-sig"))
     if core["schema_version"]!=1 or core["home_version"]!="4.1.0" or core["elf_sha256"]!="bdb558f795710a89aee1af7ed3b5de359a4ca0b4fef6dcdca62e597b9d45df7a":
         raise ValueError("HOME core contract mismatch")
-    rows=[]; selectors=[]; keys=set(); stems=set(); paired=set()
+    rows=[]; selectors=[]; keys=set(); stems=set(); paired=set(); dimension_issues=[]
     for r in core["pokemon"]:
         key=tuple(r["key"])
         if len(key)!=7 or any(type(v)!=int or not 0<=v<=0xffffffff for v in key) or key in keys or r["stem"] in stems:
@@ -56,12 +57,31 @@ def export(source, out):
             rel=path.relative_to(root).as_posix()
             data=safe_path(root,rel).read_bytes()
             width,height=png_size(data)
+            if not width or not height:
+                raise ValueError(f"invalid HOME PNG header {rel}")
+            status="selector_bound" if rel in paired else "unpaired"
             if (width,height)!=size:
-                raise ValueError(f"unexpected HOME dimensions {rel}: {width}x{height}")
-            rows.append(dict(path=rel,usage=usage,sha256=hashlib.sha256(data).hexdigest(),byte_size=len(data),width=width,height=height,status="selector_bound" if rel in paired else "unpaired"))
+                dimension_issues.append(dict(path=rel,usage=usage,width=width,height=height,expected_width=size[0],expected_height=size[1],status="quarantined_dimension"))
+                status="quarantined_dimension"
+            rows.append(dict(path=rel,usage=usage,sha256=hashlib.sha256(data).hexdigest(),byte_size=len(data),width=width,height=height,status=status))
     counts={k:sum(r["usage"]==k for r in rows) for k in ("portrait","box_icon")}
     if counts!={"portrait":3538,"box_icon":3506} or len(keys)!=3506 or not paired <= {r["path"] for r in rows}:
         raise ValueError(f"HOME snapshot count mismatch: {counts}, {len(keys)}")
+    pokemon_rows=list(rows)
+    by_path={r["path"]:r for r in rows}
+    def register(rel,usage,status,expected_hash=None):
+        if rel not in by_path:
+            data=safe_path(root,rel).read_bytes()
+            width,height=png_size(data)
+            if not width or not height: raise ValueError("invalid auxiliary PNG "+rel)
+            r=dict(path=rel,usage=usage,sha256=hashlib.sha256(data).hexdigest(),byte_size=len(data),width=width,height=height,status=status)
+            by_path[rel]=r
+            rows.append(r)
+        r=by_path[rel]
+        if expected_hash and r["sha256"]!=expected_hash:
+            raise ValueError("auxiliary SHA256 mismatch: "+rel)
+        return r
+    auxiliary=collect(root,core,register)
     out.mkdir(parents=True,exist_ok=True)
     dbpath=out/"home_resources.sqlite"
     if dbpath.exists(): raise FileExistsError(dbpath)
@@ -74,18 +94,24 @@ def export(source, out):
         db.execute("INSERT INTO game_release VALUES ('HOME:4.1.0','HOME','HOME','Switch','unknown','4.1.0','')")
         db.execute("CREATE TABLE home_image (path TEXT PRIMARY KEY, usage TEXT, sha256 TEXT REFERENCES asset(sha256), status TEXT)")
         db.execute("CREATE TABLE home_selector (selector TEXT NOT NULL, stem TEXT, usage TEXT, path TEXT REFERENCES home_image(path), status TEXT, PRIMARY KEY(selector,usage))")
+        db.execute("CREATE TABLE home_auxiliary (category TEXT, namespace TEXT, native_key TEXT, variant TEXT, path TEXT REFERENCES home_image(path), raw_name TEXT, status TEXT, evidence TEXT, metadata TEXT, PRIMARY KEY(category,namespace,native_key,variant))")
+        db.execute("CREATE TABLE home_dimension_issue (path TEXT PRIMARY KEY REFERENCES home_image(path), usage TEXT, width INTEGER,height INTEGER,expected_width INTEGER,expected_height INTEGER,status TEXT)")
         for r in rows:
             db.execute("INSERT OR IGNORE INTO asset VALUES (?,?,?,?,?,?)",(r["sha256"],r["byte_size"],r["width"],r["height"],"image/png",r["path"]))
             db.execute("INSERT INTO asset_origin VALUES (?,?,?,?,?)",(r["path"],r["sha256"],src,"HomeImageResources/"+r["path"],"upstream-derived PNG"))
             db.execute("INSERT INTO home_image VALUES (?,?,?,?)",(r["path"],r["usage"],r["sha256"],r["status"]))
         for r in selectors:
             db.execute("INSERT INTO home_selector VALUES (?,?,?,?,?)",(json.dumps(r["selector"],separators=(",",":")),r["stem"],r["usage"],r["path"],r["status"]))
+        for r in auxiliary:
+            db.execute("INSERT INTO home_auxiliary VALUES (?,?,?,?,?,?,?,?,?)",tuple(r[k] for k in ("category","namespace","native_key","variant","path","raw_name","status","evidence","metadata")))
+        for r in dimension_issues:
+            db.execute("INSERT INTO home_dimension_issue VALUES (?,?,?,?,?,?,?)",tuple(r[k] for k in ("path","usage","width","height","expected_width","expected_height","status")))
         if db.execute("PRAGMA foreign_key_check").fetchone(): raise ValueError("foreign key failure")
-    for name,data in (("home_images",rows),("home_selectors",selectors)):
+    for name,data in (("home_images",rows),("home_selectors",selectors),("home_auxiliary",auxiliary),("home_dimension_issues",dimension_issues)):
         (out/(name+".json")).write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
         with (out/(name+".csv")).open("w",encoding="utf-8",newline="") as h:
-            w=csv.DictWriter(h,fieldnames=list(data[0]));w.writeheader()
+            w=csv.DictWriter(h,fieldnames=list(data[0]) if data else ["path","usage","width","height","expected_width","expected_height","status"]);w.writeheader()
             w.writerows({**r,**({"selector":json.dumps(r["selector"],separators=(",",":"))} if "selector" in r else {})} for r in data)
-    report=dict(source_commit=actual,version=core["home_version"],counts=counts,selector_keys=len(keys),selector_rows=len(selectors),unpaired=sum(r["status"]=="unpaired" for r in rows),unique_hashes=len({r["sha256"] for r in rows}),core_sha256=hashlib.sha256(corepath.read_bytes()).hexdigest())
+    report=dict(source_commit=actual,version=core["home_version"],counts=counts,selector_keys=len(keys),selector_rows=len(selectors),unpaired=sum(r["path"] not in paired for r in pokemon_rows),dimension_issues=len(dimension_issues),dimension_examples=dimension_issues[:20],auxiliary_files=len(rows)-len(pokemon_rows),auxiliary_mappings=len(auxiliary),auxiliary_categories=category_counts(auxiliary),unique_hashes=len({r["sha256"] for r in rows}),core_sha256=hashlib.sha256(corepath.read_bytes()).hexdigest())
     (out/"manifest.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
     return report

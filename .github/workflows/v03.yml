@@ -47,7 +47,7 @@ jobs:
           git init upstream/HOME
           git -C upstream/HOME remote add origin https://github.com/969981/PokeHome_Resources.git
           git -C upstream/HOME sparse-checkout init --cone
-          git -C upstream/HOME sparse-checkout set HomeImageResources/core HomeImageResources/pokemon HomeImageResources/pokemon_icons
+          git -C upstream/HOME sparse-checkout set HomeImageResources/core HomeImageResources/pokemon HomeImageResources/pokemon_icons HomeImageResources/languages HomeImageResources/origins HomeImageResources/research/origin_swizzle HomeImageResources/rust/home-image-resource-core/src HomeImageResources/supplemental HomeImageResources/items HomeImageResources/balls HomeImageResources/ribbons HomeImageResources/marks HomeImageResources/wallpapers
           git -C upstream/HOME fetch --depth=1 --filter=blob:none origin 624659f07ac7b9bd0c35e1bfb99badb2a07ff7b7
           git -C upstream/HOME checkout --detach FETCH_HEAD
       - run: python -m resourcehub import-home --source upstream/HOME --out build/home
