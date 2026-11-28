@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'resourcehub/mapping/native_items.py'
+      - 'resourcehub/mapping/native_item_names.py'
       - 'tests/test_native_items.py'
       - '.github/workflows/native-item-images.yml'
   workflow_dispatch:
@@ -42,6 +43,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/exl/item_data/item_data/item_data.bin
+            /Unpack/v2.0.2/romfs/arc/data.trpfs/virtual_converted/ik_message/dat/*/common/itemname.dat.json
+            /Unpack/v2.0.2/romfs/arc/data.trpfs/virtual_converted/ik_message/dat/*/common/itemname.tbl.json
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -51,6 +54,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/item/itemdata/itemdata_array.bin
+            /Unpack/4.0.0/romfs/arc/data.trpfs/semantic_exports/verified_names_itemname.csv
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -60,10 +64,13 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /v1.3.2/1/bin/pml/item/item.dat
+            /Unpack/v1.3.2/parsed/bin/message/*/common/itemname.dat.json
+            /Unpack/v1.3.2/parsed/bin/message/*/common/itemname.tbl.json
           persist-credentials: false
       - run: python -m resourcehub.mapping.native_items --assets snapshot/image-assets --upstream upstream --out NativeItemImageResources
+      - run: python -m resourcehub.mapping.native_item_names --upstream upstream --out NativeItemImageResources
       - uses: actions/upload-artifact@v4
         with:
-          name: NativeItemImageResources-V1
+          name: NativeItemImageResources-V1.1
           path: NativeItemImageResources/
           if-no-files-found: error
