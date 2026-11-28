@@ -1,0 +1,48 @@
+name: SV runtime item hash selector V2
+on:
+  pull_request:
+    paths:
+      - 'resourcehub/mapping/sv_item_hash_selector_audit.py'
+      - 'tests/test_sv_item_hash_selector_audit.py'
+      - '.github/workflows/sv-runtime-item-hash-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [scarlet_main, violet_main]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            resourcehub
+            tests
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -p test_sv_item_hash_selector_audit.py -v
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/resource_pipeline/
+            /Unpack/4.0.0/exefs/${{ matrix.game }}/${{ matrix.game }}.elf
+            /Unpack/4.0.0/exefs/${{ matrix.game }}/ghidra12.2/c/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/item/itemdata/itemdata_array.bin
+          persist-credentials: false
+      - run: python -m resourcehub.mapping.sv_item_hash_selector_audit --upstream upstream --game ${{ matrix.game }} --out "$RUNNER_TEMP/sv-item-hash-v2"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-item-hash-v2-${{ matrix.game }}
+          path: ${{ runner.temp }}/sv-item-hash-v2/
+          if-no-files-found: error
