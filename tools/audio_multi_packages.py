@@ -9,6 +9,7 @@ if __package__:
     from .audio_payload_selection import process
     from .audio_nested_banks import inventory
     from .audio_package_music_graph import build
+    from .audio_music_composition import build as build_composition
     from .audio_package_database import write_audit
     from .audio_bgm_package import pinned, declared_sources
     from .audio_split_archive import recover
@@ -19,6 +20,7 @@ else:
     from audio_payload_selection import process
     from audio_nested_banks import inventory
     from audio_package_music_graph import build
+    from audio_music_composition import build as build_composition
     from audio_package_database import write_audit
     from audio_bgm_package import pinned, declared_sources
     from audio_split_archive import recover
@@ -84,7 +86,8 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z",resume
         conversion=process(rows,index["bank_version"],bank_data,paths,out,convert,fmt,resume)
         name_audit=json.loads((ROOT/"catalog/audio_name_media_audit.json").read_text(encoding="utf-8"))["la"]
         graph=build(index,nested,rows,source,name_audit)
-        result=dict(schema_version=5,music_event_graph=graph,payload_identity_summary=evidence,conversion_summary=conversion,
+        composition=build_composition(index,nested,graph,rows)
+        result=dict(schema_version=6,music_composition=composition,music_event_graph=graph,payload_identity_summary=evidence,conversion_summary=conversion,
                     nested_bank_inventory=nested,
                     bank_version=index["bank_version"],game=source["game"],version=source["version"],
                     repository=source["repository"],revision=source["revision"],
