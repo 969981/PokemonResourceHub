@@ -6,16 +6,23 @@ else:
     from audio_render_plan import integer, MAX_RATE, MAX_CHANNELS, MAX_SECONDS, MAX_CLIPS
 
 
-def concatenate(segments, *, cue_only=False, loop_segments=None):
+def concatenate(segments, *, cue_only=False, loop_segments=None, crossfade_frames=None):
     """Join selected segment windows in supplied order, preserving clip-local envelopes.
 
-    No transition overlap, automatic repeats, gain inheritance or native playlist traversal.
+    Optional explicit linear amplitude overlaps; no native transition inference.
     loop_segments optionally selects an explicit half-open range of segment indices.
     """
     if not segments or len(segments)>MAX_CLIPS:
         raise ValueError("invalid segment count")
     rate=integer(segments[0]["rate"],"rate",1,MAX_RATE)
     channels=integer(segments[0]["channels"],"channels",1,MAX_CHANNELS)
+    overlaps=[0]*(len(segments)-1) if crossfade_frames is None else crossfade_frames
+    if len(overlaps)!=len(segments)-1:
+        raise ValueError("crossfade count mismatch")
+    for n in overlaps:
+        integer(n,"crossfade frames",0,rate*MAX_SECONDS)
+    if any(overlaps) and loop_segments is not None:
+        raise ValueError("explicit crossfade loop boundaries unsupported")
     sources={}; hashes={}; clips=[]; boundaries=[]; cursor=0
     for i,s in enumerate(segments):
         if (s["rate"],s["channels"])!=(rate,channels):
@@ -25,6 +32,11 @@ def concatenate(segments, *, cue_only=False, loop_segments=None):
         lo,hi=(evidence["entry_frame"],evidence["exit_frame"]) if cue_only else (0,frames)
         integer(lo,"segment start",0,frames-1)
         integer(hi,"segment end",lo+1,frames)
+        fade_in=overlaps[i-1] if i else 0
+        fade_out=overlaps[i] if i<len(overlaps) else 0
+        if fade_in+fade_out>=hi-lo:
+            raise ValueError("crossfade consumes segment")
+        cursor-=fade_in
         pins=s.get("source_wav_sha256")
         if pins is None or set(pins)!=set(s["sources"]):
             raise ValueError("segment source hash pins required")
@@ -53,6 +65,21 @@ def concatenate(segments, *, cue_only=False, loop_segments=None):
             if "envelopes" in row:
                 origin=integer(c.get("envelope_origin",at),"envelope origin",-rate*MAX_SECONDS,at)
                 row["envelope_origin"]=cursor+origin-lo
+            if fade_in or fade_out:
+                # Put segment and clip curves on a common origin, preserving their timing.
+                old=row.get("envelope_origin",row["at"])
+                origin=min(cursor,old)
+                curves=[[dict(p,frame=p["frame"]+old-origin) for p in e] for e in row.get("envelopes",[])]
+                def fade(start,length,first,last):
+                    return [dict(frame=start-origin,amplitude=first,interpolation_raw=4),
+                            dict(frame=start-origin+length,amplitude=last,interpolation_raw=9)]
+                if fade_in:
+                    curves.append(fade(cursor,fade_in,0.,1.))
+                if fade_out:
+                    curves.append(fade(cursor+hi-lo-fade_out,fade_out,1.,0.))
+                if len(curves)>5:
+                    raise ValueError("crossfade envelope limit")
+                row.update(envelopes=curves,envelope_origin=origin)
             clips.append(row)
             if len(clips)>MAX_CLIPS:
                 raise ValueError("playlist clip limit")
@@ -69,7 +96,7 @@ def concatenate(segments, *, cue_only=False, loop_segments=None):
                 source_wav_sha256=hashes,clips=clips,loop_frames=loop,
                 reference_evidence=dict(segment_boundaries=boundaries,cue_only=bool(cue_only),
                   loop_is_user_selected=loop is not None,policy="explicit_segment_order",
-                  native_transitions_applied=False,original_playback_verified=False))
+                  crossfade_frames=overlaps,native_transitions_applied=False,original_playback_verified=False))
 
 
 def main():
@@ -78,10 +105,11 @@ def main():
     p.add_argument("plans",type=Path,nargs="+")
     p.add_argument("--cue-only",action="store_true")
     p.add_argument("--loop-segments",nargs=2,type=int)
+    p.add_argument("--crossfade-frames",nargs="+",type=int)
     a=p.parse_args()
     try:
         result=concatenate([json.loads(f.read_text(encoding="utf-8")) for f in a.plans],
-                           cue_only=a.cue_only,loop_segments=a.loop_segments)
+                           cue_only=a.cue_only,loop_segments=a.loop_segments,crossfade_frames=a.crossfade_frames)
     except (OSError,ValueError,KeyError,TypeError) as exc:
         p.error(str(exc))
     print(json.dumps(result,indent=2,allow_nan=False))
