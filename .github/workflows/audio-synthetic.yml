@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'tools/*audio*.py'
+      - 'tools/wwise_audio_index.py'
+      - 'tools/music_graph_core.py'
+      - 'tools/convert_bgm_allowlist.py'
+      - 'catalog/audio*.json'
       - 'tests/test_*audio*.py'
       - '.github/workflows/audio-synthetic.yml'
   workflow_dispatch:

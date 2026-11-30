@@ -58,3 +58,46 @@ class DecodeTests(unittest.TestCase):
                 decode(wem, row, root, decoder, self.ffmpeg, fmt, self.ffprobe)
                 self.assertEqual(row["status"], "decoded", row.get("error"))
                 self.assertEqual(row["pcm_validation"]["output_pcm"]["samples"], 48000)
+
+    def test_actual_opusnx(self):
+        decoder = shutil.which("vgmstream-cli")
+        if not decoder:
+            if os.environ.get("REQUIRE_AUDIO_TOOLS"):
+                self.fail("missing vgmstream")
+            self.skipTest("missing vgmstream")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            wav, ogg, wem = root/"tone.wav", root/"tone.ogg", root/"tone.wem"
+            fixture(wav)
+            subprocess.run([self.ffmpeg, "-v", "error", "-y", "-i", str(wav),
+                            "-c:a", "libopus", "-frame_duration", "20", str(ogg)], check=True)
+            # Reframe only our own generated Opus packets, not any game audio.
+            data = ogg.read_bytes()
+            pos, pending, packets = 0, bytearray(), []
+            while pos < len(data):
+                self.assertEqual(data[pos:pos+4], b"OggS")
+                n = data[pos+26]
+                lengths = data[pos+27:pos+27+n]
+                p = pos+27+n
+                for length in lengths:
+                    pending.extend(data[p:p+length])
+                    p += length
+                    if length < 255:
+                        packets.append(bytes(pending))
+                        pending.clear()
+                pos = p
+            self.assertFalse(pending)
+            self.assertTrue(packets[0].startswith(b"OpusHead"))
+            self.assertTrue(packets[1].startswith(b"OpusTags"))
+            payload = b"".join(struct.pack(">II", len(p), 0)+p for p in packets[2:])
+            fmt = bytearray(40)
+            struct.pack_into("<HHIIHHH", fmt, 0, 0x3039, 2, 48000, 192000, 4, 16, 22)
+            struct.pack_into("<I", fmt, 24, 48000)
+            struct.pack_into("<I", fmt, 32, len(payload))
+            body = b"WAVEfmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(payload)) + payload
+            wem.write_bytes(b"RIFF" + struct.pack("<I",len(body)) + body)
+            for output_format in ("flac", "opus"):
+                row = dict(media_sha256=hashlib.sha256(wem.read_bytes()).hexdigest())
+                decode(wem, row, root, decoder, self.ffmpeg, output_format, self.ffprobe)
+                self.assertEqual(row["status"], "decoded", row.get("error"))
+                self.assertEqual(row["pcm_validation"]["output_pcm"]["samples"],48000)
