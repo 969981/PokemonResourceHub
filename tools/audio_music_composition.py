@@ -20,7 +20,7 @@ def build(primary, nested, graph, rows):
             raise ValueError("composition bank scope mismatch")
         banks[b["bank_key"]]=matches[0]["hirc"]
     tables={k:[] for k in ("tracks","sources","clips","segments","children","markers",
-                            "stingers","containers","nodes","rules")}
+                            "stingers","containers","nodes","rules","automation","automation_points")}
     diagnostics=Counter()
     primary_media={int(r["media_id"]):r for r in rows}
     def object_key(bank,oid,types):
@@ -36,7 +36,7 @@ def build(primary, nested, graph, rows):
             key=object_key(bid,t["track_id"],{11})
             if key is None:
                 continue
-            add("tracks",key,{k:v for k,v in t.items() if k not in ("sources","clips")})
+            add("tracks",key,{k:v for k,v in t.items() if k not in ("sources","clips","automation")})
             sources=defaultdict(list)
             for i,s in enumerate(t.get("sources",[])):
                 add("sources",key,s,source_index=i)
@@ -57,6 +57,11 @@ def build(primary, nested, graph, rows):
                         payload_sha256=r.get("media_sha256")
                 add("clips",key,c,clip_index=i,source_index=source_index,event_object_key=event_key,
                     association_status=status,payload_status=payload_status,payload_sha256=payload_sha256)
+            for a in t.get("automation",[]):
+                add("automation",key,{k:v for k,v in a.items() if k!="points"})
+                for i,p in enumerate(a["points"]):
+                    add("automation_points",key,p,automation_index=a["automation_index"],
+                        clip_index=a["clip_index"],point_index=i)
         for s in h.get("music_segments",[]):
             key=object_key(bid,s["segment_id"],{10})
             if key is None:
@@ -92,7 +97,7 @@ def build(primary, nested, graph, rows):
 def write_composition(db, composition):
     """Link every row to its bank-scoped event object; preserve raw parser evidence."""
     for name in ("tracks","sources","clips","segments","children","markers","stingers",
-                 "containers","nodes","rules"):
+                 "containers","nodes","rules","automation","automation_points"):
         table="composition_"+name
         db.execute(f"""CREATE TABLE {table}(ordinal INTEGER PRIMARY KEY,
                    object_key INTEGER NOT NULL REFERENCES event_object,
