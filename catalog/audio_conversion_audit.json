@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "fixture": "generated stereo sine waves, 440 and 660 Hz, 1 second, PCM16, 48000 Hz",
+  "source_samples": 48000,
+  "source_channels": 2,
+  "source_pcm_sha256": "736819db7462d4bbd1f09bbc751e0dd2c2e70ec11e1180fb30e4627a2deb570a",
+  "local_ffmpeg": [
+    {
+      "format": "flac",
+      "size": 43645,
+      "samples": 48000,
+      "channels": 2,
+      "sample_rate": 48000,
+      "pcm_equal": true,
+      "pcm_sha256": "736819db7462d4bbd1f09bbc751e0dd2c2e70ec11e1180fb30e4627a2deb570a"
+    },
+    {
+      "format": "opus",
+      "size": 17952,
+      "samples": 48000,
+      "channels": 2,
+      "sample_rate": 48000,
+      "pcm_equal": false,
+      "pcm_sha256": "39c8dcf56d61b51b14fe4166600312a205f180cb9061dfc586c6b3fae271ecf0"
+    }
+  ],
+  "vgmstream": {
+    "tag": "r2168",
+    "linux_zip_sha256": "2dfdfddda68e0e36e62f20dc050a4e45f4bc3318c7efeadf8a063df646d57c84",
+    "local_download": "unavailable",
+    "actual_original_wem_decode": "not_run",
+    "synthetic_vgmstream_ci": "pending"
+  }
+}

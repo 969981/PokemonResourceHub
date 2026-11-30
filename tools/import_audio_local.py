@@ -15,11 +15,13 @@ if __package__:
     from .audio_split_archive import split_groups, recover
     from .music_graph_core import build_graph, write_graph
     from .audio_name_evidence import wem_header
+    from .audio_pcm_validation import verify_transcode
 else:
     from wwise_audio_index import pck_index, hirc_index
     from audio_split_archive import split_groups, recover
     from music_graph_core import build_graph, write_graph
     from audio_name_evidence import wem_header
+    from audio_pcm_validation import verify_transcode
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,7 +79,7 @@ def metadata(text):
         result[key] = int(m.group(1)) if m else None
     return result
 
-def decode(path, row, out, decoder, ffmpeg, fmt):
+def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
     try:
         raw = command([decoder, "-m", path])
         row.update(metadata(raw))
@@ -90,7 +92,7 @@ def decode(path, row, out, decoder, ffmpeg, fmt):
             if not wav.is_file() or wav.stat().st_size <= 44:
                 raise ValueError("empty decoded WAV")
             if fmt == "wav":
-                wav.replace(target)
+                candidate = wav
             else:
                 tmp = Path(td) / ("decoded." + fmt)
                 codec = "flac" if fmt == "flac" else "libopus"
@@ -98,14 +100,21 @@ def decode(path, row, out, decoder, ffmpeg, fmt):
                          "-c:a", codec, tmp])
                 if not tmp.is_file() or tmp.stat().st_size == 0:
                     raise ValueError("empty transcode")
-                tmp.replace(target)
+                candidate = tmp
+            validation = verify_transcode(wav, candidate, fmt, ffmpeg, ffprobe)
+            pcm = validation["decoder_pcm"]
+            for key in ("channels", "sample_rate", "samples"):
+                if row.get(key) is not None and row[key] != pcm[key]:
+                    raise ValueError("decoder metadata mismatch: " + key)
+            row["pcm_validation"] = validation
+            candidate.replace(target)
         row.update(status="decoded", output=target.relative_to(out).as_posix(),
                    output_sha256=sha256(target), output_format=fmt)
     except (OSError, ValueError, RuntimeError) as e:
         row.update(status="decode_failed", error=str(e))
 
 def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
-         ffmpeg="ffmpeg", fmt="flac", unpack=False, sevenzip="7z"):
+         ffmpeg="ffmpeg", fmt="flac", unpack=False, sevenzip="7z", ffprobe="ffprobe"):
     source_root, out = source_root.resolve(), out.resolve()
     if not source_root.is_dir():
         raise ValueError("input directory does not exist")
@@ -123,7 +132,7 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
             except (ValueError, OSError) as e:
                 row["wem_header"] = dict(status="unresolved", error=str(e))
             if convert:
-                decode(path, row, out, decoder, ffmpeg, fmt)
+                decode(path, row, out, decoder, ffmpeg, fmt, ffprobe)
             rows.append(row)
         elif ext == ".bnk":
             try:
@@ -141,7 +150,7 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
                         with tempfile.TemporaryDirectory(dir=out) as td:
                             wem = Path(td) / (str(media_id) + ".wem")
                             wem.write_bytes(data)
-                            decode(wem, row, out, decoder, ffmpeg, fmt)
+                            decode(wem, row, out, decoder, ffmpeg, fmt, ffprobe)
                     rows.append(row)
             except (OSError, ValueError) as e:
                 rows.append(dict(base, kind="bank", status="bank_failed", error=str(e)))
@@ -173,7 +182,7 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
                             if entry["section"] == "bank":
                                 row["hirc"] = hirc_index(media.read_bytes())
                             elif convert:
-                                decode(media, row, out, decoder, ffmpeg, fmt)
+                                decode(media, row, out, decoder, ffmpeg, fmt, ffprobe)
                         rows.append(row)
             except (OSError, ValueError) as e:
                 rows.append(dict(base, kind="package", status="package_failed", error=str(e)))
@@ -253,6 +262,7 @@ def main():
     parser.add_argument("--sevenzip", default="7z")
     parser.add_argument("--decoder", default="vgmstream-cli")
     parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--ffprobe", default="ffprobe")
     parser.add_argument("--format", choices=("wav", "flac", "opus"), default="flac")
     args = parser.parse_args()
     sources = json.loads((ROOT / "catalog/audio_sources.json").read_text(
@@ -261,7 +271,7 @@ def main():
     if not source or source["game"] == "POKOPIA":
         parser.error("unsupported or unidentified source")
     rows = scan(source, args.input, args.out, args.convert, args.decoder,
-                args.ffmpeg, args.format, args.unpack, args.sevenzip)
+                args.ffmpeg, args.format, args.unpack, args.sevenzip, args.ffprobe)
     counts = {}
     for row in rows:
         status = row["status"]
