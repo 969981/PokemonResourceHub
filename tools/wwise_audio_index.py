@@ -4,8 +4,10 @@ import math
 from collections import Counter
 if __package__:
     from .audio_track_parameters import parse_track_node
+    from .audio_gain_parameters import state_index, bus_index
 else:
     from audio_track_parameters import parse_track_node
+    from audio_gain_parameters import state_index, bus_index
 
 def chunks(data):
     pos = 0
@@ -420,7 +422,7 @@ def hirc_index(data):
         raise ValueError("missing BKHD")
     version, bank_id = struct.unpack_from("<II", head)
     result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[],
-                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[], music_playlists=[], music_switches=[], music_transitions=[])
+                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[], music_playlists=[], music_switches=[], music_transitions=[], states=[], buses=[])
     hirc = c.get(b"HIRC")
     if hirc is None:
         return result
@@ -439,6 +441,13 @@ def hirc_index(data):
             raise ValueError("invalid HIRC length")
         result["objects"].append(dict(id=oid, type=kind, offset=pos, size=size))
         body = hirc[pos + 9:end]
+        if kind == 1 and version in (128, 135, 145):
+            try:
+                result["states"].append(dict(state_instance_id=oid, **state_index(body, version)))
+            except (ValueError, struct.error) as exc:
+                result["states"].append(dict(state_instance_id=oid,status="unresolved",error=str(exc)))
+        if kind in (8, 18) and version in (128, 135, 145):
+            result["buses"].append(dict(bus_id=oid, **bus_index(body,version)))
         if kind in (12, 13) and version in (128, 135, 145):
             container_bodies.append((oid, kind, body))
         if kind == 10 and version in (128, 135, 145):
