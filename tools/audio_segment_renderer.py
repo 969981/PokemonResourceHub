@@ -12,12 +12,12 @@ if __package__:
     from .audio_render_plan import ms_to_frame, plan
     from .audio_pcm_render import digest
     from .audio_clip_envelope import native_envelope, repeat_parts
-    from .audio_track_selection import select
+    from .audio_track_selection import select, variants
 else:
     from audio_render_plan import ms_to_frame, plan
     from audio_pcm_render import digest
     from audio_clip_envelope import native_envelope, repeat_parts
-    from audio_track_selection import select
+    from audio_track_selection import select, variants
 
 
 def clip_timing(clip,rate,source_frames):
@@ -162,6 +162,24 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
                 inherited_gain_calculated=False))
 
 
+def variant_plans(report,segment_key,source_map,gains_db,rate,channels,*,accept_reference=False,
+                  extended_clips=False,loop_cues=False,limit=256):
+    if not accept_reference:
+        raise ValueError("reference reconstruction requires explicit opt-in")
+    c=report["music_composition"]
+    keys=[r["target_object_key"] for r in c["children"] if r["object_key"]==segment_key]
+    tracks=[r for r in c["tracks"] if r["object_key"] in keys]
+    if not keys or None in keys or len(set(keys))!=len(keys) or len(tracks)!=len(keys):
+        raise ValueError("unresolved variant tracks")
+    result=[]
+    for i,context in enumerate(variants(tracks,limit)):
+        spec=segment_plan(report,segment_key,source_map,gains_db,rate,channels,
+                          accept_reference=True,extended_clips=extended_clips,
+                          loop_cues=loop_cues,selection=context)
+        result.append(dict(variant_index=i,selection=context,plan=spec))
+    return dict(variants=result,count=len(result),original_playback_verified=False)
+
+
 def main():
     import argparse
     import json
@@ -172,15 +190,21 @@ def main():
     p.add_argument("--accept-reference",action="store_true")
     p.add_argument("--loop-cues",action="store_true")
     p.add_argument("--extended-clips",action="store_true")
+    p.add_argument("--variants",action="store_true")
+    p.add_argument("--variant-limit",type=int,default=256)
     a=p.parse_args()
     try:
         report=json.loads(a.audit.read_text(encoding="utf-8"))
         mapping=json.loads(a.mapping.read_text(encoding="utf-8"))
-        spec=segment_plan(report,a.segment_key,mapping["sources"],
-                          {int(k):v for k,v in mapping["gains_db"].items()},
-                          mapping["rate"],mapping["channels"],
-                          accept_reference=a.accept_reference,loop_cues=a.loop_cues,extended_clips=a.extended_clips,
-                          selection={int(k):v for k,v in mapping.get("selection",{}).items()})
+        args=(report,a.segment_key,mapping["sources"],{int(k):v for k,v in mapping["gains_db"].items()},
+              mapping["rate"],mapping["channels"])
+        kw=dict(accept_reference=a.accept_reference,loop_cues=a.loop_cues,extended_clips=a.extended_clips)
+        if a.variants:
+            if mapping.get("selection"):
+                raise ValueError("variant matrix excludes explicit selection")
+            spec=variant_plans(*args,**kw,limit=a.variant_limit)
+        else:
+            spec=segment_plan(*args,**kw,selection={int(k):v for k,v in mapping.get("selection",{}).items()})
     except (ValueError,KeyError,OSError,wave.Error) as exc:
         p.error(str(exc))
     print(json.dumps(spec,indent=2,allow_nan=False))
