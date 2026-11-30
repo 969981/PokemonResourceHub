@@ -5,11 +5,13 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 if __package__:
+    from .audio_media_evidence import audit_evidence
     from .audio_bgm_package import pinned, declared_sources, inspect_package
     from .audio_split_archive import recover
     from .wwise_audio_index import hirc_index, pck_index
     from .import_audio_local import sha256
 else:
+    from audio_media_evidence import audit_evidence
     from audio_bgm_package import pinned, declared_sources, inspect_package
     from audio_split_archive import recover
     from wwise_audio_index import hirc_index, pck_index
@@ -40,7 +42,8 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z"):
     if not specs or len({p["name"] for p in specs})!=len(specs):
         raise ValueError("missing or duplicate packages")
     inputs=[(p,[pinned(root,e) for e in p["files"]]) for p in specs]
-    sources=declared_sources(hirc_index(bank.read_bytes()))
+    bank_data=bank.read_bytes()
+    sources=declared_sources(hirc_index(bank_data))
     if not sources:
         raise ValueError("no declared BGM media")
     out.mkdir(parents=True,exist_ok=True)
@@ -67,6 +70,7 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z"):
             lineage.append(dict(package=name,package_sha256=sha256(path),entries=len(entries),
                                 archive_recovery=recovery,source_files=spec["files"]))
         rows=plan(sources,inventories)
+        evidence=audit_evidence(bank_data,rows,paths)
         by_package=defaultdict(dict)
         for row in rows:
             if row["status"]=="unique_stream_candidate":
@@ -80,7 +84,7 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z"):
             if row["media_id"] in validated:
                 update=validated[row["media_id"]]
                 row.update({k:v for k,v in update.items() if k!="candidates"})
-        result=dict(schema_version=1,game=source["game"],version=source["version"],
+        result=dict(schema_version=2,payload_identity_summary=evidence,game=source["game"],version=source["version"],
                     repository=source["repository"],revision=source["revision"],
                     bank_blob=source["bank"]["git_blob"],packages=lineage,
                     declared_media=len(sources),status_counts=dict(Counter(r["status"] for r in rows)),
