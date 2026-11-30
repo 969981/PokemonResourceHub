@@ -30,6 +30,46 @@
       "game": "LGPE",
       "repository": "969981/LGPE_Resources",
       "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/scripts/ghidra/InspectSpawnRngContext.java",
+      "destination": "encounters/upstream/LGPE/scripts/ghidra/InspectSpawnRngContext.java",
+      "source_git_blob": "30be5e9f66c6eea8f8c3debc82335c7cf9abe5b4"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/scripts/ghidra/Run-InspectSpawnRngContext.ps1",
+      "destination": "encounters/upstream/LGPE/scripts/ghidra/Run-InspectSpawnRngContext.ps1",
+      "source_git_blob": "97309cdb661c63073e0cca6e55497de9ca46b4fa"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/scripts/ghidra/Run-TraceSpawnEntityValue.ps1",
+      "destination": "encounters/upstream/LGPE/scripts/ghidra/Run-TraceSpawnEntityValue.ps1",
+      "source_git_blob": "9a17fb50a9bf2743c551f7fc598040c21912e725"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/scripts/ghidra/TraceSpawnEntityValue.java",
+      "destination": "encounters/upstream/LGPE/scripts/ghidra/TraceSpawnEntityValue.java",
+      "source_git_blob": "d3f4bfe2606e8ad6d549f73ef84d5e6eb2fefcbd"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/scripts/research/check_encounter_lookup_fields.py",
+      "destination": "encounters/upstream/LGPE/scripts/research/check_encounter_lookup_fields.py",
+      "source_git_blob": "409962335e61d0b99d5bd5ba7d1100e0f2a64ab7"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
       "path": "LGPE-Research/src/lgpe_research/encounter_weights.py",
       "destination": "encounters/upstream/LGPE/src/lgpe_research/encounter_weights.py",
       "source_git_blob": "34d57539e7561b37e7a588566735c8aa6e842a30"
@@ -41,6 +81,14 @@
       "path": "LGPE-Research/src/lgpe_research/gamedata_decode.py",
       "destination": "encounters/upstream/LGPE/src/lgpe_research/gamedata_decode.py",
       "source_git_blob": "21aed7afd385af50524dada8c7e8d788c74e40ef"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/src/lgpe_research/spawn_rng_crossref.py",
+      "destination": "encounters/upstream/LGPE/src/lgpe_research/spawn_rng_crossref.py",
+      "source_git_blob": "d20faf0024301e5c76cef6982e4603a092ad768d"
     },
     {
       "game": "LGPE",
