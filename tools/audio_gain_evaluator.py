@@ -122,3 +122,50 @@ def evaluate_property(base,parameter_id,curves,inputs):
                           scaled_value=value,result=current))
     return dict(value=current,steps=steps,evidence="explicit_reference_math",
                 runtime_equivalent=False,inherited_gain_calculated=False)
+
+
+def evaluate_audit(report,object_key,parameter_id,base,inputs):
+    """Select one exact-end track or bus in a local composition audit."""
+    composition=report["music_composition"]
+    matches=[(r,r.get("parameter_node",{})) for r in composition["tracks"]
+             if r["object_key"]==object_key]
+    matches.extend((r,r) for r in composition["bus_parameters"] if r["object_key"]==object_key)
+    if len(matches)!=1:
+        raise ValueError("missing or ambiguous composition object")
+    record,node=matches[0]
+    if not (node.get("status")=="standard_subset_exact_end" or
+            node.get("full_status")=="standard_subset_exact_end"):
+        raise ValueError("parameter node not fully parsed for supported subset")
+    result=evaluate_property(base,parameter_id,node["rtpc_curves"],inputs)
+    return dict(result,object_key=object_key,parameter_id=parameter_id,base_value=base,
+                state_context_applied=False,original_playback_verified=False)
+
+
+def main():
+    import argparse
+    import json
+    from pathlib import Path
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audit",type=Path)
+    p.add_argument("--object-key",type=int,required=True)
+    p.add_argument("--parameter-id",type=int,required=True)
+    p.add_argument("--base",type=float,required=True)
+    p.add_argument("--input",action="append",default=[],metavar="RTPC_ID=VALUE")
+    args=p.parse_args()
+    try:
+        inputs={}
+        for item in args.input:
+            key,value=item.split("=",1)
+            rid=int(key)
+            if not 0<=rid<=0xffffffff or rid in inputs:
+                raise ValueError("invalid or duplicate RTPC input ID")
+            inputs[rid]=finite(float(value))
+        report=json.loads(args.audit.read_text(encoding="utf-8"))
+        result=evaluate_audit(report,args.object_key,args.parameter_id,args.base,inputs)
+    except (ValueError,KeyError,OSError) as exc:
+        p.error(str(exc))
+    print(json.dumps(result,indent=2,allow_nan=False))
+
+
+if __name__=="__main__":
+    main()
