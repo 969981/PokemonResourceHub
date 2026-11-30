@@ -1,5 +1,6 @@
 """Local audio inventory and conversion. No network or publishing."""
 import argparse
+from contextlib import closing
 import hashlib
 import json
 import re
@@ -182,7 +183,7 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
     (out / "audio_manifest.json").write_text(
         json.dumps({"schema_version": 1, "source": source, "entries": rows},
                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    with sqlite3.connect(out / "audio_resources.sqlite") as db:
+    with closing(sqlite3.connect(out / "audio_resources.sqlite")) as db, db:
         db.execute("DROP TABLE IF EXISTS audio_entry")
         db.execute("""CREATE TABLE audio_entry (
             game TEXT NOT NULL, native_path TEXT NOT NULL, media_id TEXT,

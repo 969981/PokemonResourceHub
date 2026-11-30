@@ -1,4 +1,5 @@
 import json
+from contextlib import closing
 import sqlite3
 import struct
 import tempfile
@@ -40,7 +41,7 @@ class AudioTests(unittest.TestCase):
             self.assertEqual(len(rows), 3)
             self.assertEqual({r["status"] for r in rows}, {"inventoried", "external_unpack_required", "bank_indexed"})
             self.assertTrue(all(r["category"] == "unknown" for r in rows))
-            with sqlite3.connect(out / "audio_resources.sqlite") as db:
+            with closing(sqlite3.connect(out / "audio_resources.sqlite")) as db:
                 self.assertEqual(db.execute("SELECT count(*) FROM audio_entry").fetchone()[0], 3)
             self.assertEqual(json.loads((out / "audio_manifest.json").read_text())["entries"], rows)
             with self.assertRaises(ValueError):
