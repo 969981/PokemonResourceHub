@@ -6,12 +6,14 @@ from collections import Counter, defaultdict
 from pathlib import Path
 if __package__:
     from .audio_media_evidence import audit_evidence
-    from .audio_bgm_package import pinned, declared_sources, inspect_package
+    from .audio_payload_selection import process
+    from .audio_bgm_package import pinned, declared_sources
     from .audio_split_archive import recover
     from .wwise_audio_index import hirc_index, pck_index
     from .import_audio_local import sha256
 else:
     from audio_media_evidence import audit_evidence
+    from audio_payload_selection import process
     from audio_bgm_package import pinned, declared_sources, inspect_package
     from audio_split_archive import recover
     from wwise_audio_index import hirc_index, pck_index
@@ -33,7 +35,7 @@ def plan(sources, package_entries):
                            else "ambiguous_stream" if matches else "missing_stream_or_embedded"))
     return result
 
-def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z"):
+def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z",resume=False):
     root,out=root.resolve(),out.resolve()
     if not root.is_dir() or root==out or root in out.parents or out in root.parents:
         raise ValueError("input and output must be separate directory trees")
@@ -43,7 +45,8 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z"):
         raise ValueError("missing or duplicate packages")
     inputs=[(p,[pinned(root,e) for e in p["files"]]) for p in specs]
     bank_data=bank.read_bytes()
-    sources=declared_sources(hirc_index(bank_data))
+    index=hirc_index(bank_data)
+    sources=declared_sources(index)
     if not sources:
         raise ValueError("no declared BGM media")
     out.mkdir(parents=True,exist_ok=True)
@@ -71,20 +74,9 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z"):
                                 archive_recovery=recovery,source_files=spec["files"]))
         rows=plan(sources,inventories)
         evidence=audit_evidence(bank_data,rows,paths)
-        by_package=defaultdict(dict)
-        for row in rows:
-            if row["status"]=="unique_stream_candidate":
-                by_package[row["candidates"][0]["package"]][int(row["media_id"])]=set(row["stream_types"])
-        validated={}
-        for name,selected in by_package.items():
-            report=inspect_package(paths[name],selected,out,convert,fmt)
-            for row in report["entries"]:
-                validated[row["media_id"]]=row
-        for row in rows:
-            if row["media_id"] in validated:
-                update=validated[row["media_id"]]
-                row.update({k:v for k,v in update.items() if k!="candidates"})
-        result=dict(schema_version=2,payload_identity_summary=evidence,game=source["game"],version=source["version"],
+        conversion=process(rows,index["bank_version"],bank_data,paths,out,convert,fmt,resume)
+        result=dict(schema_version=3,payload_identity_summary=evidence,conversion_summary=conversion,
+                    bank_version=index["bank_version"],game=source["game"],version=source["version"],
                     repository=source["repository"],revision=source["revision"],
                     bank_blob=source["bank"]["git_blob"],packages=lineage,
                     declared_media=len(sources),status_counts=dict(Counter(r["status"] for r in rows)),
@@ -100,12 +92,13 @@ def main():
     p.add_argument("--input",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--convert",action="store_true")
+    p.add_argument("--resume",action="store_true",help="reuse verified local conversions")
     p.add_argument("--format",choices=("wav","flac","opus"),default="flac")
     p.add_argument("--sevenzip",default="7z")
     args=p.parse_args()
     registry=json.loads((ROOT/"catalog/audio_multi_packages.json").read_text(encoding="utf-8"))
     source=next(s for s in registry["sources"] if s["game"]==args.game)
-    r=audit_packages(source,args.input,args.out,args.convert,args.format,args.sevenzip)
+    r=audit_packages(source,args.input,args.out,args.convert,args.format,args.sevenzip,args.resume)
     print(json.dumps(dict(game=r["game"],declared_media=r["declared_media"],
                           packages=len(r["packages"]),status_counts=r["status_counts"]),sort_keys=True))
     return int(r["status_counts"].get("decoded" if args.convert else "container_verified",0)!=r["declared_media"])
