@@ -7,6 +7,8 @@ from pathlib import Path
 if __package__:
     from .audio_media_evidence import audit_evidence
     from .audio_payload_selection import process
+    from .audio_nested_banks import inventory
+    from .audio_package_database import write_audit
     from .audio_bgm_package import pinned, declared_sources
     from .audio_split_archive import recover
     from .wwise_audio_index import hirc_index, pck_index
@@ -14,7 +16,9 @@ if __package__:
 else:
     from audio_media_evidence import audit_evidence
     from audio_payload_selection import process
-    from audio_bgm_package import pinned, declared_sources, inspect_package
+    from audio_nested_banks import inventory
+    from audio_package_database import write_audit
+    from audio_bgm_package import pinned, declared_sources
     from audio_split_archive import recover
     from wwise_audio_index import hirc_index, pck_index
     from import_audio_local import sha256
@@ -74,13 +78,16 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z",resume
                                 archive_recovery=recovery,source_files=spec["files"]))
         rows=plan(sources,inventories)
         evidence=audit_evidence(bank_data,rows,paths)
+        nested=inventory(paths,inventories,sources)
         conversion=process(rows,index["bank_version"],bank_data,paths,out,convert,fmt,resume)
-        result=dict(schema_version=3,payload_identity_summary=evidence,conversion_summary=conversion,
+        result=dict(schema_version=4,payload_identity_summary=evidence,conversion_summary=conversion,
+                    nested_bank_inventory=nested,
                     bank_version=index["bank_version"],game=source["game"],version=source["version"],
                     repository=source["repository"],revision=source["revision"],
                     bank_blob=source["bank"]["git_blob"],packages=lineage,
                     declared_media=len(sources),status_counts=dict(Counter(r["status"] for r in rows)),
                     entries=rows,playback_simulated=False)
+    write_audit(result,out)
     tmp=out/"multi_package_bgm_audit.tmp"
     tmp.write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     tmp.replace(out/"multi_package_bgm_audit.json")
