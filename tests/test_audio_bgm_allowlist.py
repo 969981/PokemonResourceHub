@@ -4,7 +4,7 @@ import unittest
 import wave
 from pathlib import Path
 from unittest.mock import patch
-from tools.convert_bgm_allowlist import git_blob_sha1, convert_allowlist
+from tools.convert_bgm_allowlist import git_blob_sha1, convert_allowlist, summarize
 from tools.import_audio_local import loop_evidence
 
 class AllowlistTests(unittest.TestCase):
@@ -47,3 +47,13 @@ class AllowlistTests(unittest.TestCase):
             loop_evidence(dict(loop_start=100,loop_end=48001),pcm)
         with self.assertRaises(ValueError):
             loop_evidence(dict(loop_start=100),pcm)
+
+    def test_summary_distinguishes_hashes_and_loops(self):
+        row = dict(status="decoded", output_sha256="same",
+                   loop_evidence=dict(status="bounds_valid",preservation="manifest_and_verified_flac_tags"),
+                   pcm_validation=dict(status="pcm_exact",output_pcm=dict(samples=48000,sample_rate=48000)))
+        result=summarize([row,row,dict(status="decode_failed")])
+        self.assertEqual(result["decoded"],2)
+        self.assertEqual(result["unique_output_hashes"],1)
+        self.assertEqual(result["loop_tags_verified"],2)
+        self.assertEqual(result["total_decoded_seconds"],2)

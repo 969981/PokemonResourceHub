@@ -89,6 +89,16 @@ def loop_evidence(row, pcm):
                 sample_rate=pcm["sample_rate"], end_exclusive=True,
                 preservation="manifest_only")
 
+def verify_loop_tags(path, evidence, ffprobe):
+    raw = command([ffprobe, "-v", "error", "-show_entries", "format_tags",
+                   "-of", "json", path])
+    tags = {k.upper(): str(v) for k, v in json.loads(raw).get("format", {}).get("tags", {}).items()}
+    expected = {"LOOPSTART": str(evidence["start"]), "LOOPEND": str(evidence["end"]),
+                "LOOPLENGTH": str(evidence["end"] - evidence["start"])}
+    if any(tags.get(k) != v for k, v in expected.items()):
+        raise ValueError("FLAC loop tag roundtrip mismatch")
+    return expected
+
 def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
     try:
         raw = command([decoder, "-m", path])
@@ -106,8 +116,12 @@ def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
             else:
                 tmp = Path(td) / ("decoded." + fmt)
                 codec = "flac" if fmt == "flac" else "libopus"
-                command([ffmpeg, "-nostdin", "-v", "error", "-y", "-i", wav,
-                         "-c:a", codec, tmp])
+                args = [ffmpeg, "-nostdin", "-v", "error", "-y", "-i", wav, "-c:a", codec]
+                if fmt == "flac" and row.get("loop_start") is not None and row.get("loop_end") is not None:
+                    start, end = row["loop_start"], row["loop_end"]
+                    args += ["-metadata", f"LOOPSTART={start}", "-metadata", f"LOOPEND={end}",
+                             "-metadata", f"LOOPLENGTH={end-start}"]
+                command(args + [tmp])
                 if not tmp.is_file() or tmp.stat().st_size == 0:
                     raise ValueError("empty transcode")
                 candidate = tmp
@@ -116,7 +130,11 @@ def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
             for key in ("channels", "sample_rate", "samples"):
                 if row.get(key) is not None and row[key] != pcm[key]:
                     raise ValueError("decoder metadata mismatch: " + key)
-            row["loop_evidence"] = loop_evidence(row, pcm)
+            evidence = loop_evidence(row, pcm)
+            if fmt == "flac" and evidence["status"] == "bounds_valid":
+                evidence["tags"] = verify_loop_tags(candidate, evidence, ffprobe)
+                evidence["preservation"] = "manifest_and_verified_flac_tags"
+            row["loop_evidence"] = evidence
             row["pcm_validation"] = validation
             candidate.replace(target)
         row.update(status="decoded", output=target.relative_to(out).as_posix(),

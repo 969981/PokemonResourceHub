@@ -101,3 +101,28 @@ class DecodeTests(unittest.TestCase):
                 decode(wem, row, root, decoder, self.ffmpeg, output_format, self.ffprobe)
                 self.assertEqual(row["status"], "decoded", row.get("error"))
                 self.assertEqual(row["pcm_validation"]["output_pcm"]["samples"],48000)
+
+    def test_actual_loop_flac_tags(self):
+        decoder = shutil.which("vgmstream-cli")
+        if not decoder:
+            if os.environ.get("REQUIRE_AUDIO_TOOLS"):
+                self.fail("missing vgmstream")
+            self.skipTest("missing vgmstream")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            wem = root/"loop.wem"
+            fixture(wem)
+            original = wem.read_bytes()
+            # RIFF smpl loop end is inclusive. Native decoder reports exclusive end.
+            smpl = struct.pack("<9I", 0,0,20833,60,0,0,0,1,0)
+            smpl += struct.pack("<6I", 0,0,1200,23999,0,0)
+            body = original[8:] + b"smpl" + struct.pack("<I",len(smpl)) + smpl
+            wem.write_bytes(b"RIFF"+struct.pack("<I",len(body))+body)
+            row = dict(media_sha256=hashlib.sha256(wem.read_bytes()).hexdigest())
+            decode(wem,row,root,decoder,self.ffmpeg,"flac",self.ffprobe)
+            self.assertEqual(row["status"],"decoded",row.get("error"))
+            self.assertEqual(row["loop_evidence"]["start"],1200)
+            self.assertEqual(row["loop_evidence"]["end"],24000)
+            self.assertEqual(row["loop_evidence"]["tags"],
+                             {"LOOPSTART":"1200","LOOPEND":"24000","LOOPLENGTH":"22800"})
+            self.assertEqual(row["pcm_validation"]["status"],"pcm_exact")

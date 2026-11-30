@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path, PurePosixPath
 
 if __package__:
@@ -37,10 +38,23 @@ def check_entry(root, entry):
         header = wem_header(f)
     return path, header
 
+def summarize(rows):
+    decoded = [r for r in rows if r["status"] == "decoded"]
+    hashes = {r["output_sha256"] for r in decoded if r.get("output_sha256")}
+    return dict(expected=len(rows), status_counts=dict(Counter(r["status"] for r in rows)),
+                decoded=len(decoded), unique_output_hashes=len(hashes),
+                loop_bounds_valid=sum(r.get("loop_evidence", {}).get("status") == "bounds_valid" for r in decoded),
+                loop_tags_verified=sum(r.get("loop_evidence", {}).get("preservation") ==
+                                       "manifest_and_verified_flac_tags" for r in decoded),
+                pcm_exact=sum(r.get("pcm_validation", {}).get("status") == "pcm_exact" for r in decoded),
+                total_decoded_seconds=sum(r["pcm_validation"]["output_pcm"]["samples"] /
+                                          r["pcm_validation"]["output_pcm"]["sample_rate"]
+                                          for r in decoded if "pcm_validation" in r))
+
 def write_report(out, registry, rows, status):
     report = dict(schema_version=1, game=registry["game"], version=registry["version"],
                   repository=registry["repository"], revision=registry["revision"],
-                  status=status, entries=rows)
+                  status=status, summary=summarize(rows), entries=rows)
     tmp = out / "bgm_conversion.tmp"
     tmp.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(out / "bgm_conversion.json")
