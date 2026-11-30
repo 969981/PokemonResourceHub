@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "source": {
+    "game": "HOME",
+    "version": "4.1.0",
+    "repository": "969981/PokeHome_Resources",
+    "revision": "4db2f960050f19500eca5ac303b3a9c7a2adb4ea",
+    "path": "57b83ea8c0af21ef26e2519b9580b373_NCA/1/bin/sound/NX64/wwise/bank/BGM.bnk",
+    "blob": "c3a20c2541ad48ff359a10285b8be75182779add",
+    "bank_version": 145,
+    "bank_id": 412724365
+  },
+  "status": "byte_parsed_direct_references_media_presence_unverified",
+  "event_count": 18,
+  "event_action_edges": 35,
+  "action_types": {
+    "0x0102": 4,
+    "0x0103": 22,
+    "0x0403": 9
+  },
+  "local_target_actions": 21,
+  "external_target_ids": [
+    412724365,
+    4141759354
+  ],
+  "unique_stream_media": 8,
+  "play_edges": [
+    {
+      "event_id": 998662229,
+      "action_id": 757756035,
+      "sound_id": 402997825,
+      "media_id": 76069125,
+      "stream_type": 2
+    },
+    {
+      "event_id": 998662229,
+      "action_id": 881844601,
+      "sound_id": 317450210,
+      "media_id": 22171862,
+      "stream_type": 2
+    },
+    {
+      "event_id": 998662230,
+      "action_id": 229388694,
+      "sound_id": 624913516,
+      "media_id": 658089657,
+      "stream_type": 2
+    },
+    {
+      "event_id": 998662231,
+      "action_id": 584245109,
+      "sound_id": 317450210,
+      "media_id": 22171862,
+      "stream_type": 2
+    },
+    {
+      "event_id": 1117859722,
+      "action_id": 207372145,
+      "sound_id": 848302692,
+      "media_id": 419337498,
+      "stream_type": 2
+    },
+    {
+      "event_id": 1158231234,
+      "action_id": 1054425827,
+      "sound_id": 865983667,
+      "media_id": 803336525,
+      "stream_type": 2
+    },
+    {
+      "event_id": 2835963463,
+      "action_id": 89345438,
+      "sound_id": 745708873,
+      "media_id": 954584852,
+      "stream_type": 2
+    },
+    {
+      "event_id": 3078573180,
+      "action_id": 206737896,
+      "sound_id": 164884996,
+      "media_id": 457802735,
+      "stream_type": 2
+    },
+    {
+      "event_id": 3428541903,
+      "action_id": 811034338,
+      "sound_id": 665834294,
+      "media_id": 505119216,
+      "stream_type": 2
+    }
+  ],
+  "limitations": [
+    "No original cue names resolved",
+    "Stream.pck bytes not retrieved",
+    "Actor-Mixer and cross-bank control targets not expanded",
+    "No audio payload or runtime behavior verified"
+  ]
+}

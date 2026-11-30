@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "game": "HOME",
+      "version": "4.1.0",
+      "repository": "969981/PokeHome_Resources",
+      "revision": "4db2f960050f19500eca5ac303b3a9c7a2adb4ea",
+      "tree_sha": "a88ffaae9ae72bb0076404431d3777cb168952b6",
+      "source_root": "57b83ea8c0af21ef26e2519b9580b373_NCA/1/bin/sound",
+      "bank": {
+        "path": "NX64/wwise/bank/BGM.bnk",
+        "size": 1933,
+        "git_blob": "c3a20c2541ad48ff359a10285b8be75182779add"
+      },
+      "package_files": [
+        {
+          "path": "NX64/wwise/bank/Stream.pck",
+          "size": 65475933,
+          "git_blob": "f5e9d268f8eb321a0ab9cda0aab55227ef579939"
+        }
+      ],
+      "archive": false,
+      "package_name": "Stream.pck"
+    },
+    {
+      "game": "SWSH",
+      "version": "1.3.2",
+      "repository": "969981/SWSH_Resources",
+      "revision": "2b2e39f2ae9e627d5d7d71ba2f1950a877dfd1cd",
+      "tree_sha": "0bd3472929b6f404e2ff6e06cb1b8d1e59bf446a",
+      "source_root": "v1.3.2/1/bin/sound",
+      "bank": {
+        "path": "NX64/wwise/bank/BGM.bnk",
+        "size": 706646,
+        "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70"
+      },
+      "package_files": [
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.001",
+          "size": 94371840,
+          "git_blob": "6044c1749f09a5973228a6c61fe96104886979c8"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.002",
+          "size": 94371840,
+          "git_blob": "0a7aa68a0abcf85aacd649211d0a63d0253b97fa"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.003",
+          "size": 94371840,
+          "git_blob": "81a1cdf64173295fc4f0d5b3db057bd831c81c95"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.004",
+          "size": 94371840,
+          "git_blob": "3c94a5087069d9157ce9fe89d228c9a7c1698b87"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.005",
+          "size": 94371840,
+          "git_blob": "8719af7916c5eabd4578c869060916447c120bc6"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.006",
+          "size": 94371840,
+          "git_blob": "e4289f53703716ef4ef4cb413204e92076552956"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.007",
+          "size": 94371840,
+          "git_blob": "e00ac6858085c81452203a79d960a44b021c6608"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.008",
+          "size": 94371840,
+          "git_blob": "d2bfdfad00b5523b6f6f1e9be1f2e59b3594e0f7"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.009",
+          "size": 94371840,
+          "git_blob": "9f14356b90cf756fe1a5bc52425529470129091b"
+        },
+        {
+          "path": "NX64/wwise/bank/Stream.pck.7z.010",
+          "size": 90822567,
+          "git_blob": "b29002875491f0df59549e47764f467326f288b6"
+        }
+      ],
+      "archive": true,
+      "package_name": "Stream.pck"
+    }
+  ]
+}

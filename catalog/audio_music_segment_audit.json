@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "method": "Independent raw-byte suffix candidate search; local child IDs, plausible meter, stinger length, bounded marker records, known entry/exit IDs and exact object end. Prefix not decoded.",
+  "banks": [
+    {
+      "game": "LGPE/common",
+      "git_blob": "ae2d259670db136ef5f44644bbcef2bcfd4ff22f",
+      "version": 128,
+      "segments": 187,
+      "unique_suffix_candidates": 187,
+      "unresolved": 0,
+      "child_refs": 187,
+      "zero_child_segments": 0,
+      "markers": 374,
+      "nonzero_entry_raw": 0,
+      "stingers": 0
+    },
+    {
+      "game": "LGPE/event",
+      "git_blob": "a67bb56e54ea1078645ac6b49c42a9869b56448b",
+      "version": 128,
+      "segments": 68,
+      "unique_suffix_candidates": 68,
+      "unresolved": 0,
+      "child_refs": 68,
+      "zero_child_segments": 0,
+      "markers": 136,
+      "nonzero_entry_raw": 0,
+      "stingers": 0
+    },
+    {
+      "game": "SWSH",
+      "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70",
+      "version": 128,
+      "segments": 328,
+      "unique_suffix_candidates": 328,
+      "unresolved": 0,
+      "child_refs": 341,
+      "zero_child_segments": 10,
+      "markers": 924,
+      "nonzero_entry_raw": 6,
+      "stingers": 0
+    },
+    {
+      "game": "LA",
+      "git_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085",
+      "version": 135,
+      "segments": 353,
+      "unique_suffix_candidates": 353,
+      "unresolved": 0,
+      "child_refs": 345,
+      "zero_child_segments": 96,
+      "markers": 892,
+      "nonzero_entry_raw": 24,
+      "stingers": 0
+    },
+    {
+      "game": "ZA",
+      "git_blob": "83d01ffb97ac5fefe12e2e50ac3d1648d6baf54f",
+      "version": 145,
+      "segments": 880,
+      "unique_suffix_candidates": 880,
+      "unresolved": 0,
+      "child_refs": 662,
+      "zero_child_segments": 245,
+      "markers": 2043,
+      "nonzero_entry_raw": 55,
+      "stingers": 0
+    }
+  ],
+  "swsh_meter_override_ff": {
+    "count": 6,
+    "segment_ids": [
+      597905509,
+      836810094,
+      701117117,
+      349701272,
+      66705365,
+      691348592
+    ]
+  },
+  "entry_marker_id": 43573010,
+  "exit_marker_id": 1539036744,
+  "limitations": [
+    "Candidate suffix not full structural proof of prefix",
+    "Child refs are local only; zero-child segments not assumed silence",
+    "Nonzero entry includes floating point noise",
+    "No audio payload or decoded loop validation"
+  ]
+}

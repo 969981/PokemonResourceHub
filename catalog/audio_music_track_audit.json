@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "scope": "Raw original BNK source/playlist prefix audit via independent byte reader; not full HIRC or runtime playback; Python implementation CI pending",
+  "banks": [
+    {
+      "game": "LGPE/common",
+      "git_blob": "ae2d259670db136ef5f44644bbcef2bcfd4ff22f",
+      "version": 128,
+      "tracks": 187,
+      "parsed_tracks": 187,
+      "source_rows": 187,
+      "unique_media_ids": 131,
+      "clips": 187,
+      "local_source_clips": 187,
+      "event_reference_clips": 0,
+      "unresolved_clips": 0,
+      "stream_types": {
+        "1": 4,
+        "2": 183
+      },
+      "plugin_ids": [
+        1114113
+      ]
+    },
+    {
+      "game": "LGPE/event",
+      "git_blob": "a67bb56e54ea1078645ac6b49c42a9869b56448b",
+      "version": 128,
+      "tracks": 68,
+      "parsed_tracks": 68,
+      "source_rows": 68,
+      "unique_media_ids": 66,
+      "clips": 68,
+      "local_source_clips": 68,
+      "event_reference_clips": 0,
+      "unresolved_clips": 0,
+      "stream_types": {
+        "1": 2,
+        "2": 66
+      },
+      "plugin_ids": [
+        1114113
+      ]
+    },
+    {
+      "game": "SWSH",
+      "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70",
+      "version": 128,
+      "tracks": 341,
+      "parsed_tracks": 341,
+      "source_rows": 341,
+      "unique_media_ids": 288,
+      "clips": 341,
+      "local_source_clips": 341,
+      "event_reference_clips": 0,
+      "unresolved_clips": 0,
+      "stream_types": {
+        "0": 3,
+        "2": 338
+      },
+      "plugin_ids": [
+        262145,
+        65537
+      ]
+    },
+    {
+      "game": "LA",
+      "git_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085",
+      "version": 135,
+      "tracks": 345,
+      "parsed_tracks": 345,
+      "source_rows": 345,
+      "unique_media_ids": 245,
+      "clips": 402,
+      "local_source_clips": 345,
+      "event_reference_clips": 57,
+      "unresolved_clips": 0,
+      "stream_types": {
+        "1": 1,
+        "2": 344
+      },
+      "plugin_ids": [
+        1114113,
+        65537
+      ]
+    },
+    {
+      "game": "ZA",
+      "git_blob": "83d01ffb97ac5fefe12e2e50ac3d1648d6baf54f",
+      "version": 145,
+      "tracks": 662,
+      "parsed_tracks": 662,
+      "source_rows": 662,
+      "unique_media_ids": 317,
+      "clips": 1954,
+      "local_source_clips": 662,
+      "event_reference_clips": 1292,
+      "unresolved_clips": 0,
+      "stream_types": {
+        "1": 40,
+        "2": 622
+      },
+      "plugin_ids": [
+        131073
+      ]
+    }
+  ],
+  "limitations": [
+    "Event reference is not resolved to target event or confirmed local bank",
+    "Per-bank ID counts are not cross-game unique counts",
+    "Automation, segment markers, state transitions, audio payloads and decoded durations not yet validated"
+  ]
+}

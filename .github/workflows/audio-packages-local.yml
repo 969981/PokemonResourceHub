@@ -1,0 +1,79 @@
+name: Local multi-package BGM conversion
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        type: choice
+        options: [HOME, SWSH, LA, SV, ZA]
+        required: true
+      format:
+        type: choice
+        options: [flac, opus, wav]
+        default: flac
+      convert:
+        type: boolean
+        default: false
+      resume:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: original-audio-local
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event.repository.private == true
+    runs-on: [self-hosted, linux, audio-local]
+    environment: original-audio-local
+    timeout-minutes: 180
+    env:
+      GAME: ${{ inputs.game }}
+      FORMAT: ${{ inputs.format }}
+      CONVERT: ${{ inputs.convert }}
+      RESUME: ${{ inputs.resume }}
+      HOME_ROOT: ${{ vars.HOME_AUDIO_ROOT }}
+      SWSH_ROOT: ${{ vars.SWSH_AUDIO_ROOT }}
+      LA_ROOT: ${{ vars.LA_AUDIO_ROOT }}
+      SV_ROOT: ${{ vars.SV_AUDIO_ROOT }}
+      ZA_ROOT: ${{ vars.ZA_AUDIO_ROOT }}
+      OUTPUT_ROOT: ${{ vars.PACKAGE_AUDIO_OUTPUT_ROOT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit local pinned packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GAME" in HOME) src="$HOME_ROOT";; SWSH) src="$SWSH_ROOT";; LA) src="$LA_ROOT";; SV) src="$SV_ROOT";; ZA) src="$ZA_ROOT";; *) exit 2;; esac
+          test -n "$src" && test -d "$src"
+          test -n "$OUTPUT_ROOT" && test -d "$OUTPUT_ROOT"
+          out="$OUTPUT_ROOT/$GAME-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ "$RESUME" == true ]]; then
+            [[ "$CONVERT" == true ]] || exit 2
+            out="$OUTPUT_ROOT/resume-$GAME-$FORMAT"
+            # Do not summarize an old report when a new run fails before writing one.
+            rm -f -- "$out/multi_package_bgm_audit.json"
+          fi
+          args=(--game "$GAME" --input "$src" --out "$out" --format "$FORMAT")
+          if [[ "$RESUME" == true ]]; then args+=(--resume); fi
+          if [[ "$CONVERT" == true ]]; then args+=(--convert); fi
+          rc=0
+          python3 tools/audio_multi_packages.py "${args[@]}" || rc=$?
+          if [[ -f "$out/multi_package_bgm_audit.json" ]]; then
+            python3 - "$out/multi_package_bgm_audit.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json,sys
+          with open(sys.argv[1],encoding="utf-8") as f:
+              r=json.load(f)
+          print("## Package BGM audit",r["game"])
+          print("Packages:",len(r["packages"]))
+          print("Declared media:",r["declared_media"])
+          for key,count in sorted(r.get("conversion_summary",{}).items()):
+              print(f"- {key}: {count}")
+          for status,count in sorted(r["status_counts"].items()):
+              print(f"- {status}: {count}")
+          PY
+          fi
+          exit "$rc"
+      # Outputs stay on the controlled runner. No audio artifacts or releases.

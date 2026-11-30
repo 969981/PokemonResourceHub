@@ -1,0 +1,82 @@
+name: Local original BGM conversion
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: Output audio format
+        type: choice
+        options:
+          - flac
+          - opus
+          - wav
+        default: flac
+      resume:
+        description: Reuse locally verified results in a stable per-format directory
+        type: boolean
+        default: false
+      convert:
+        description: Convert after source preflight (otherwise preflight only)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: original-audio-local
+  cancel-in-progress: false
+jobs:
+  local:
+    # Dedicated isolated runner only. Never attach it to a public repository
+    # that can execute untrusted PR workflows. Use a controlled private mirror.
+    if: github.event.repository.private == true
+    runs-on: [self-hosted, linux, audio-local]
+    environment: original-audio-local
+    timeout-minutes: 120
+    env:
+      SOURCE_ROOT: ${{ vars.LGPE_AUDIO_ROOT }}
+      OUTPUT_ROOT: ${{ vars.LGPE_AUDIO_OUTPUT_ROOT }}
+      OUTPUT_FORMAT: ${{ inputs.format }}
+      CONVERT: ${{ inputs.convert }}
+      RESUME: ${{ inputs.resume }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check local configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_ROOT"
+          test -n "$OUTPUT_ROOT"
+          test -d "$SOURCE_ROOT"
+          test -d "$OUTPUT_ROOT"
+          case "$OUTPUT_FORMAT" in flac|opus|wav) ;; *) exit 2;; esac
+          command -v python3
+          command -v vgmstream-cli
+          command -v ffmpeg
+          command -v ffprobe
+      - name: Preflight or convert original BGM locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$OUTPUT_ROOT/lgpe-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$OUTPUT_FORMAT"
+          if [[ "$RESUME" == true ]]; then out="$OUTPUT_ROOT/lgpe-resume-$OUTPUT_FORMAT"; fi
+          args=(--input "$SOURCE_ROOT" --out "$out" --format "$OUTPUT_FORMAT")
+          if [[ "$RESUME" == true ]]; then args+=(--resume); fi
+          if [[ "$CONVERT" == true ]]; then args+=(--convert); fi
+          rc=0
+          python3 tools/convert_bgm_allowlist.py "${args[@]}" || rc=$?
+          if [[ -f "$out/bgm_conversion.json" ]]; then
+            python3 - "$out/bgm_conversion.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          from collections import Counter
+          r = json.load(open(sys.argv[1], encoding="utf-8"))
+          print("## LGPE original BGM conversion")
+          print("Status:", r["status"])
+          print("Verified cache hits:", r.get("summary", {}).get("cache_hits", 0))
+          print()
+          for status, count in sorted(Counter(e["status"] for e in r["entries"]).items()):
+              print(f"- {status}: {count}")
+          PY
+          fi
+          exit "$rc"
+      # Intentionally no artifact upload, release, git push or network source fetch.

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "game": "BDSP",
+  "version": "1.3.0",
+  "repository": "969981/BDSP_Resources",
+  "revision": "321b2216f8d017f09e6b0decdf6bd6e2ce66e0c9",
+  "init_blob": "eec45f1070944e9548a17784c5b2c1cbe424bf89",
+  "bank_version": 135,
+  "stmg_chunk_bytes": 1703,
+  "state_group_prefix_bytes": 372,
+  "total_groups": 26,
+  "total_custom_transitions": 4,
+  "music_groups": [
+    {
+      "group_id": 2944413750,
+      "name": "BGM_BATTLE",
+      "default_transition_ms": 0,
+      "transitions": []
+    },
+    {
+      "group_id": 3369806648,
+      "name": "BGM_CONTEST",
+      "default_transition_ms": 0,
+      "transitions": []
+    },
+    {
+      "group_id": 1799075776,
+      "name": "BGM_EVENT",
+      "default_transition_ms": 0,
+      "transitions": []
+    },
+    {
+      "group_id": 3346466364,
+      "name": "BGM_FIELD",
+      "default_transition_ms": 0,
+      "transitions": [
+        {
+          "from_id": 1123910662,
+          "to_id": 3818183798,
+          "time_ms": 1000,
+          "from_name": "D05_OUTSIDE",
+          "to_name": "D05"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only STMG state-group prefix parsed, not all global settings",
+    "State names do not prove audio mapping",
+    "Main bank still unavailable through connector"
+  ],
+  "music_mode_groups": [
+    {
+      "name": "DSPLAYER",
+      "group_id": 240095653,
+      "default_transition_ms": 1000,
+      "transitions": []
+    }
+  ]
+}

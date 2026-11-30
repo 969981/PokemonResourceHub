@@ -1,0 +1,43 @@
+name: Local BDSP music state audit
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: original-audio-local
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.event.repository.private == true
+    runs-on: [self-hosted, linux, audio-local]
+    environment: original-audio-local
+    timeout-minutes: 120
+    env:
+      SOURCE_ROOT: ${{ vars.BDSP_AUDIO_ROOT }}
+      OUTPUT_ROOT: ${{ vars.BDSP_AUDIO_OUTPUT_ROOT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit pinned local banks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SOURCE_ROOT"
+          test -n "$OUTPUT_ROOT"
+          test -d "$SOURCE_ROOT"
+          test -d "$OUTPUT_ROOT"
+          out="$OUTPUT_ROOT/bdsp-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          python3 tools/audio_bdsp_state_paths.py --input "$SOURCE_ROOT" --out "$out"
+          python3 - "$out/bdsp_music_state_candidates.json" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          with open(sys.argv[1],encoding="utf-8") as f:
+              r=json.load(f)
+          print("## BDSP state-path candidates")
+          print("Explicit paths:",len(r["paths"]))
+          print("Matched state names:",r["state_names_matched"])
+          print("Candidate media IDs:",len(r["media_ids"]))
+          for status,count in sorted(r["media_inventory_counts"].items()):
+              print(f"- {status}: {count}")
+          PY
+      # No source fetch, audio upload, artifact upload or release.
