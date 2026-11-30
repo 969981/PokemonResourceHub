@@ -1145,5 +1145,35 @@
     "Native state names do not imply distinct songs",
     "Main BNK unavailable through file content interface",
     "No actual WEM associations or decode verified"
+  ],
+  "music_mode_groups": [
+    {
+      "name": "DSPLAYER",
+      "group_id": 240095653,
+      "states": [
+        {
+          "name": "DS_OFF",
+          "id": 1459857016
+        },
+        {
+          "name": "DS_ON",
+          "id": 396200994
+        },
+        {
+          "name": "NONE",
+          "id": 748895195
+        }
+      ]
+    }
+  ],
+  "music_mode_events": [
+    {
+      "name": "DSPLAYER_OFF",
+      "id": 346924807
+    },
+    {
+      "name": "DSPLAYER_ON",
+      "id": 3115719603
+    }
   ]
 }

@@ -48,5 +48,13 @@
     "Only STMG state-group prefix parsed, not all global settings",
     "State names do not prove audio mapping",
     "Main bank still unavailable through connector"
+  ],
+  "music_mode_groups": [
+    {
+      "name": "DSPLAYER",
+      "group_id": 240095653,
+      "default_transition_ms": 1000,
+      "transitions": []
+    }
   ]
 }

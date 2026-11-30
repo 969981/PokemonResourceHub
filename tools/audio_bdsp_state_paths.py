@@ -78,6 +78,8 @@ def state_candidates(index,names):
     """Only unique bank-local objects. Nested switch choices remain unconstrained."""
     known={(g["group_id"],s["id"]):(g["name"],s["name"])
            for g in names["music_state_groups"] for s in g["states"]}
+    modes={(g["group_id"],s["id"]):(g["name"],s["name"])
+           for g in names.get("music_mode_groups",[]) for s in g["states"]}
     kinds=defaultdict(list)
     for o in index["objects"]:
         kinds[o["id"]].append(o["type"])
@@ -120,7 +122,9 @@ def state_candidates(index,names):
             conditions=leaf["conditions"]
             matched=[known[c["group_id"],c["value_id"]] for c in conditions
                      if c["group_type"]==1 and (c["group_id"],c["value_id"]) in known]
-            if not matched:
+            mode_matches=[modes[c["group_id"],c["value_id"]] for c in conditions
+                          if c["group_type"]==1 and (c["group_id"],c["value_id"]) in modes]
+            if not matched and not mode_matches:
                 continue
             if leaf["target_status"]!="local_music_object" or len(kinds[leaf["target_id"]])!=1:
                 seen,media,missing=set(),set(),{(cid,leaf["target_id"],"switch_target")}
@@ -128,14 +132,36 @@ def state_candidates(index,names):
                 seen,media,missing=walk([leaf["target_id"]],allowed)
             result.append(dict(container_id=cid,**leaf,
                                named_states=[dict(group=g,state=s) for g,s in matched],
+                               named_modes=[dict(group=g,state=s) for g,s in mode_matches],
                                possible_media_ids=sorted(media),
                                unresolved_edges=[list(x) for x in sorted(missing)],
                                nested_switch_unconstrained=any(kinds[x]==[12] for x in seen),
                                evidence="explicit_state_path_candidate"))
+    matched_states={(s["group"],s["state"]) for r in result for s in r["named_states"]}
+    coverage=[dict(group=g["name"],expected=len(g["states"]),
+                   matched=sum((g["name"],s["name"]) in matched_states for s in g["states"]),
+                   unmatched=[s["name"] for s in g["states"] if (g["name"],s["name"]) not in matched_states])
+              for g in names["music_state_groups"]]
+    mode_paths=[r for r in result if r["named_modes"]]
     return dict(named_play_events=sorted(root_events),paths=result,
+                state_coverage=coverage,mode_path_count=len(mode_paths),
+                mode_conditions_matched=sorted({s["state"] for r in mode_paths for s in r["named_modes"]}),
                 state_names_matched=len({(s["group"],s["state"]) for r in result for s in r["named_states"]}),
                 media_ids=sorted({m for r in result for m in r["possible_media_ids"]}),
                 playback_simulated=False)
+
+def media_inventory_matches(media_ids, inventory):
+    """Directory metadata match only; never equate a candidate with verified playable media."""
+    by_id=defaultdict(list)
+    for row in inventory["entries"]:
+        by_id[int(row["media_id"])].append(row)
+    matches=[]
+    for mid in sorted(set(media_ids)):
+        rows=by_id[mid]
+        matches.append(dict(media_id=mid,status="loose_inventory_match" if len(rows)==1 else
+                            "ambiguous" if rows else "missing_loose_or_embedded",
+                            candidates=rows))
+    return matches
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -154,6 +180,11 @@ def main():
     groups=state_groups(init.read_bytes())
     index=hirc_index(main.read_bytes())
     result=state_candidates(index,names)
+    inventory=json.loads((ROOT/"catalog/audio_bdsp_loose_inventory.json").read_text(encoding="utf-8"))
+    if inventory["revision"]!=names["revision"] or inventory["repository"]!=names["repository"]:
+        p.error("inventory source scope mismatch")
+    result["media_inventory_matches"]=media_inventory_matches(result["media_ids"],inventory)
+    result["media_inventory_counts"]=dict(Counter(r["status"] for r in result["media_inventory_matches"]))
     out.mkdir(parents=True,exist_ok=True)
     (out/"bdsp_music_state_candidates.json").write_text(json.dumps(dict(schema_version=1,
         revision=names["revision"],main_blob=names["main_bank"]["git_blob"],global_states=groups,
