@@ -1,0 +1,66 @@
+name: SV trainer joins and native map icon binding
+on:
+  push:
+    branches: [research/sv-character-map-icon-binding, main]
+    paths:
+      - 'resourcehub/importers/sv_character_map_binding.py'
+      - 'tests/test_sv_character_map_binding.py'
+      - '.github/workflows/sv-character-map-binding.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  binding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_sv_character_map_binding.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: SVCharacterIdentity-evidence
+          run-id: 46109509811
+          github-token: ${{ github.token }}
+          path: identity
+      - uses: actions/download-artifact@v4
+        with:
+          name: SVNativeCharacterImages-candidates
+          run-id: 46108746261
+          github-token: ${{ github.token }}
+          path: images
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/resource_pipeline/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/_index/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/ui/map_icon_data/
+            /Unpack/4.0.0/romfs/arc/data.trpfs/virtual/world/data/ui/ymap/
+      - name: Install pinned FlatBuffers compiler
+        run: |
+          mkdir -p "$RUNNER_TEMP/sv-flatc"
+          curl -fL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/flatc.zip" 'https://github.com/google/flatbuffers/releases/download/v25.12.19-2026-02-06-03fffb2/Linux.flatc.binary.g%2B%2B-13.zip'
+          printf '%s  %s\n' 'c5e0adf44ffc20556620427eb6f183022d1e94d64f751a6b67e2ebd9cec76c9a' "$RUNNER_TEMP/flatc.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/flatc.zip" -d "$RUNNER_TEMP/sv-flatc"
+          executable="$(find "$RUNNER_TEMP/sv-flatc" -type f -name flatc -print -quit)"
+          test -n "$executable"
+          chmod +x "$executable"
+          echo "SV_FLATC_EXE=$executable" >> "$GITHUB_ENV"
+      - name: Join native trainer keys and inspect map icon tables
+        env:
+          PYTHONPATH: upstream
+        run: python -m resourcehub.importers.sv_character_map_binding --root upstream/Unpack/4.0.0/romfs/arc/data.trpfs --identity identity --images images --flatc "$SV_FLATC_EXE" --out SVCharacterMapBinding
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SVCharacterMapBinding-evidence
+          path: SVCharacterMapBinding/
+          if-no-files-found: warn
