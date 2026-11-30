@@ -38,6 +38,22 @@
       "game": "PLA",
       "repository": "969981/PLA_Resources",
       "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "scripts/audit_pla_encounter_sources.py",
+      "destination": "encounters/upstream/PLA/scripts/audit_pla_encounter_sources.py",
+      "source_git_blob": "c64f3099479556729164cb64c31f59a5af4595fa"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "scripts/compare_pla_encounters.py",
+      "destination": "encounters/upstream/PLA/scripts/compare_pla_encounters.py",
+      "source_git_blob": "2fd5a8063da68a7f2de79616a4c7cb81d2ba9b21"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
       "path": "scripts/edit_pla_encounter_pkl.py",
       "destination": "encounters/upstream/PLA/scripts/edit_pla_encounter_pkl.py",
       "source_git_blob": "ef7c3365aec2e235f780ea94dc7078d19757bc74"
@@ -62,9 +78,57 @@
       "game": "SV",
       "repository": "969981/SV_Resources",
       "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "scripts/Audit-SV-PKHeX-Encounters.py",
+      "destination": "encounters/upstream/SV/scripts/Audit-SV-PKHeX-Encounters.py",
+      "source_git_blob": "50d365cfa94fc3a4c2a1b60ad0919b7a73d5e7da"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "scripts/Export-SV-Native-To-PKHeX-Database.py",
+      "destination": "encounters/upstream/SV/scripts/Export-SV-Native-To-PKHeX-Database.py",
+      "source_git_blob": "b75095ec5705e74aab5a5ccca7f6b518873d2162"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "scripts/Extract-SV-PKHeX-Native-Packs.py",
+      "destination": "encounters/upstream/SV/scripts/Extract-SV-PKHeX-Native-Packs.py",
+      "source_git_blob": "fcf77488020174df9a7eccc266dc5b1b72642acd"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "scripts/Extract-SV-PKHeX-TRCOL-Packs.py",
+      "destination": "encounters/upstream/SV/scripts/Extract-SV-PKHeX-TRCOL-Packs.py",
+      "source_git_blob": "809f1f397795d9e29101eb83f87d03a0538864bf"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "scripts/Locate-SV-PKHeX-Native-Packs.py",
+      "destination": "encounters/upstream/SV/scripts/Locate-SV-PKHeX-Native-Packs.py",
+      "source_git_blob": "88328d4648e708152560198ad1fc64b0b98dceeb"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
       "path": "scripts/Rebuild-SV-PKHeX-Encounter-Binary.py",
       "destination": "encounters/upstream/SV/scripts/Rebuild-SV-PKHeX-Encounter-Binary.py",
       "source_git_blob": "40f6549a83636ee74d630b043fdc58313fa9bde6"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "scripts/Resolve-SV-PKHeX-Havok-References.py",
+      "destination": "encounters/upstream/SV/scripts/Resolve-SV-PKHeX-Havok-References.py",
+      "source_git_blob": "2e8d51efb2742d19480264309f404d05ccce9031"
     },
     {
       "game": "SV",
@@ -86,9 +150,33 @@
       "game": "SWSH",
       "repository": "969981/SWSH_Resources",
       "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "scripts/enrich_swsh_wild_encounters.py",
+      "destination": "encounters/upstream/SWSH/scripts/enrich_swsh_wild_encounters.py",
+      "source_git_blob": "c1db6b62a1ba8d46be79266620029204c1e13277"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "scripts/export_swsh_special_encounters.py",
+      "destination": "encounters/upstream/SWSH/scripts/export_swsh_special_encounters.py",
+      "source_git_blob": "87305c1640059a9cc403af4d2cf52d01388a56e3"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
       "path": "scripts/swsh_pkl_tool.py",
       "destination": "encounters/upstream/SWSH/scripts/swsh_pkl_tool.py",
       "source_git_blob": "5b5ac26e2f94b9df41f37f41243c7a9d7ba7c482"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "scripts/verify_swsh_wild_pkl.py",
+      "destination": "encounters/upstream/SWSH/scripts/verify_swsh_wild_pkl.py",
+      "source_git_blob": "110c50c39291a79908e621958079b6ec40703e71"
     },
     {
       "game": "ZA",
@@ -97,6 +185,22 @@
       "path": "docs/workflows/za-encounter-pkl.md",
       "destination": "encounters/upstream/ZA/docs/workflows/za-encounter-pkl.md",
       "source_git_blob": "66a05c769c290bce129ebd8fa9ecbf4625a885d3"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/workflows/za-pkl-extract-read-edit.md",
+      "destination": "encounters/upstream/ZA/docs/workflows/za-pkl-extract-read-edit.md",
+      "source_git_blob": "2baf26eb82f72c8d612f5748d00432fae44ac20d"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "scripts/encounters/za_encounter_crosswalk.py",
+      "destination": "encounters/upstream/ZA/scripts/encounters/za_encounter_crosswalk.py",
+      "source_git_blob": "74ecc7838e2a8b9c7dd8d445aa3d900f340f75c1"
     },
     {
       "game": "ZA",
@@ -113,7 +217,116 @@
       "path": "scripts/encounters/za_pkl_tool.py",
       "destination": "encounters/upstream/ZA/scripts/encounters/za_pkl_tool.py",
       "source_git_blob": "6cfc228106d1c168c26aa89c245273af7adaf605"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "scripts/encounters/za_resource_inspect.py",
+      "destination": "encounters/upstream/ZA/scripts/encounters/za_resource_inspect.py",
+      "source_git_blob": "0dd69e2dbf7be7e8de40b3650792d7855e119bed"
     }
   ],
-  "unavailable": []
+  "unavailable": [],
+  "payload_index": [
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/pkl/encounter_sh_hidden.pkl",
+      "git_blob": "f6f9ab82fc18bcc2d1f953f594c5224cf3506547",
+      "bytes": 4696,
+      "kind": "pkhex_reference"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/pkl/encounter_sh_symbol.pkl",
+      "git_blob": "2b0a19055a2c08b195b6febf0dd4ec02ec97323d",
+      "bytes": 6508,
+      "kind": "pkhex_reference"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/pkl/encounter_sw_hidden.pkl",
+      "git_blob": "e62bfd1785a6774346e950f262f5df409172147c",
+      "bytes": 4720,
+      "kind": "pkhex_reference"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/pkl/encounter_sw_symbol.pkl",
+      "git_blob": "66d2c4cfcd5a96c66d63f7a2db6952233417a215",
+      "bytes": 6476,
+      "kind": "pkhex_reference"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/wild_encounters.csv",
+      "git_blob": "05852151ef0e34731e857f3a496260f96b0c348b",
+      "bytes": 3184805,
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/wild_encounters_enriched.csv",
+      "git_blob": "24e1f1c07758fe8ede91bccbe5f3b8a7410e0237",
+      "bytes": 9172158,
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/wild_weather_candidates.csv",
+      "git_blob": "3689b7e747e252e97a120871a3dc2cae936a63f5",
+      "bytes": 12092233,
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/static_encounters.csv",
+      "git_blob": "de96c4c6f73a27f923ac1289798b6d47c24aed71",
+      "bytes": 92595,
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/gift_encounters.csv",
+      "git_blob": "bf2e10eb86aff9d70d00984a8a3ede341ac1a1de",
+      "bytes": 3775,
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/trade_encounters.csv",
+      "git_blob": "d1d8cdc4be2abed26a1eb4585d65549f4a3fb3a1",
+      "bytes": 3940,
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "Unpack/v1.3.2/catalog/wild_pkl_version_audit.json",
+      "git_blob": "c543ddad83452725566f4d0ee89f174ddbee2902",
+      "bytes": 2833,
+      "kind": "derived_or_audit"
+    }
+  ]
 }
