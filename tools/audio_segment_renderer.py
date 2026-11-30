@@ -111,7 +111,8 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
     loop=[entry,exit] if loop_cues else None
     plan(rate,channels,duration,metadata,clips,loop)
     return dict(rate=rate,channels=channels,frames=duration,sources=paths,clips=clips,
-                loop_frames=loop,reference_evidence=dict(segment_object_key=segment_key,
+                loop_frames=loop,source_wav_sha256={sha:source_map[sha]["wav_sha256"] for sha in paths},
+                reference_evidence=dict(segment_object_key=segment_key,
                 entry_frame=entry,exit_frame=exit,clip_timing=evidence,
                 loop_is_user_selected=bool(loop_cues),original_playback_verified=False,
                 inherited_gain_calculated=False))
