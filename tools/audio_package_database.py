@@ -4,6 +4,10 @@ import sqlite3
 import tempfile
 from pathlib import Path
 from contextlib import closing
+if __package__:
+    from .audio_music_composition import write_composition
+else:
+    from audio_music_composition import write_composition
 
 
 def write_audit(report, out):
@@ -101,6 +105,8 @@ def write_audit(report, out):
                 for r in graph["event_names"]:
                     db.execute("INSERT INTO event_name VALUES (?,?,?,?,?)",
                                (r["event_object_key"],r["name"],r["source_blob"],r["byte_offset"],dump(r)))
+            if report.get("music_composition") is not None:
+                write_composition(db,report["music_composition"])
             if db.execute("PRAGMA foreign_key_check").fetchall():
                 raise ValueError("foreign key failure")
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
