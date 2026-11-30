@@ -23,5 +23,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python encounters/audit_manifest.py
-      - run: python -m unittest discover -s encounters -p 'test_lgpe_pkl.py' -v
-      - run: python -m py_compile encounters/lgpe_native.py encounters/bdsp_object_inventory.py
+      - run: python -m unittest discover -s encounters -p 'test_*.py' -v
+      - run: python -m py_compile encounters/lgpe_native.py encounters/bdsp_object_inventory.py encounters/lgpe_zone_crosswalk.py encounters/bdsp_pkl.py
+      - run: python encounters/verify_reference_pkl.py

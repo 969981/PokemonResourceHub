@@ -975,6 +975,15 @@
       "bytes": 12629,
       "git_blob": "e4e9210422aad2dd5c5ace444aad0abe06f3cc95",
       "kind": "native_container_candidate"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/field/param/placement/table/ZoneNameHashTable.tbl",
+      "bytes": 5131,
+      "git_blob": "f2037c5f223d90860da876b3c316faf5c612eeff",
+      "kind": "native_zone_index"
     }
   ],
   "snapshot_audit": {
