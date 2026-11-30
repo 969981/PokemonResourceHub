@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "method": "Independent byte reader, exact object-end candidate framing. Playlist preorder 30-byte nodes; state tree 12-byte nodes, visited exactly once. Prefix and transitions not parsed.",
+  "banks": [
+    {
+      "game": "LGPE/common",
+      "git_blob": "ae2d259670db136ef5f44644bbcef2bcfd4ff22f",
+      "version": 128,
+      "playlists": 90,
+      "normal_playlists": 90,
+      "empty_root_candidates": 0,
+      "normal_playlist_nodes": 263,
+      "segment_leaves": 173,
+      "switches": 2,
+      "normal_switches": 2,
+      "zero_depth_candidates": 0,
+      "normal_tree_nodes": 50,
+      "local_music_leaves": 48,
+      "external_or_unresolved_leaves": 0
+    },
+    {
+      "game": "LGPE/event",
+      "git_blob": "a67bb56e54ea1078645ac6b49c42a9869b56448b",
+      "version": 128,
+      "playlists": 34,
+      "normal_playlists": 34,
+      "empty_root_candidates": 0,
+      "normal_playlist_nodes": 102,
+      "segment_leaves": 68,
+      "switches": 1,
+      "normal_switches": 1,
+      "zero_depth_candidates": 0,
+      "normal_tree_nodes": 34,
+      "local_music_leaves": 33,
+      "external_or_unresolved_leaves": 0
+    },
+    {
+      "game": "SWSH",
+      "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70",
+      "version": 128,
+      "playlists": 172,
+      "normal_playlists": 171,
+      "empty_root_candidates": 1,
+      "normal_playlist_nodes": 483,
+      "segment_leaves": 312,
+      "switches": 16,
+      "normal_switches": 16,
+      "zero_depth_candidates": 0,
+      "normal_tree_nodes": 121,
+      "local_music_leaves": 104,
+      "external_or_unresolved_leaves": 1
+    },
+    {
+      "game": "LA",
+      "git_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085",
+      "version": 135,
+      "playlists": 157,
+      "normal_playlists": 157,
+      "empty_root_candidates": 0,
+      "normal_playlist_nodes": 453,
+      "segment_leaves": 281,
+      "switches": 61,
+      "normal_switches": 48,
+      "zero_depth_candidates": 13,
+      "normal_tree_nodes": 723,
+      "local_music_leaves": 374,
+      "external_or_unresolved_leaves": 6
+    },
+    {
+      "game": "ZA",
+      "git_blob": "83d01ffb97ac5fefe12e2e50ac3d1648d6baf54f",
+      "version": 145,
+      "playlists": 419,
+      "normal_playlists": 418,
+      "empty_root_candidates": 1,
+      "normal_playlist_nodes": 1339,
+      "segment_leaves": 873,
+      "switches": 65,
+      "normal_switches": 56,
+      "zero_depth_candidates": 9,
+      "normal_tree_nodes": 2251,
+      "local_music_leaves": 714,
+      "external_or_unresolved_leaves": 0
+    }
+  ],
+  "limitations": [
+    "Independent audit used separate special-root checks; Python candidate implementation pending CI",
+    "Special roots are not interpreted as playable",
+    "Nonlocal switch leaves are not resolved",
+    "No transition rules, audio or playback verified"
+  ]
+}

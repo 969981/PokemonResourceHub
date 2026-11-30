@@ -3,7 +3,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from tools.wwise_audio_index import pck_index, hirc_index, music_track_index, music_segment_candidate
+from tools.wwise_audio_index import pck_index, hirc_index, music_track_index, music_segment_candidate, playlist_candidate, switch_candidate
 from tools.import_audio_local import scan
 
 def chunk(tag, body):
@@ -135,3 +135,28 @@ class WwiseIndexTests(unittest.TestCase):
     def test_segment_rejects_unknown_version(self):
         with self.assertRaises(ValueError):
             music_segment_candidate(b"", 999, set())
+
+    def test_playlist_tree(self):
+        def node(seg, item, children, mode):
+            return struct.pack("<IIIIhhhIHBB", seg, item, children, mode, 1, 0, 0, 50000, 0, 0, 0)
+        body = b"prefix" + struct.pack("<I", 3) + node(0, 1, 2, 0) + node(10, 2, 0, 0xffffffff) + node(20, 3, 0, 0xffffffff)
+        idx = playlist_candidate(body, {10, 20})
+        self.assertEqual(idx["status"], "unique_suffix_candidate")
+        self.assertEqual([n["parent_index"] for n in idx["nodes"]], [-1, 0, 0])
+        self.assertEqual(playlist_candidate(body, {10})["status"], "unresolved")
+        self.assertEqual(playlist_candidate(body[:-1], {10, 20})["status"], "unresolved")
+        empty = b"prefix" + struct.pack("<I", 1) + node(0, 1, 0, 0)
+        self.assertEqual(playlist_candidate(empty, set())["status"], "empty_root_candidate")
+
+    def test_switch_tree(self):
+        body = b"prefix" + struct.pack("<BII B I B", 1, 1, 100, 1, 36, 0)
+        body += struct.pack("<IIHH", 0, (2 << 16) | 1, 50, 100)
+        body += struct.pack("<IIHH", 200, 300, 50, 100)
+        body += struct.pack("<IIHH", 201, 0, 50, 100)
+        idx = switch_candidate(body, {300})
+        self.assertEqual(idx["status"], "unique_suffix_candidate")
+        self.assertEqual([n["status"] for n in idx["nodes"]],
+                         ["internal", "local_music_object", "external_or_unresolved"])
+        self.assertEqual(switch_candidate(body[:-1], {300})["status"], "unresolved")
+        empty = b"prefix" + struct.pack("<BIIBIIHH", 1, 0, 12, 0, 0, 1, 50, 100)
+        self.assertEqual(switch_candidate(empty, set())["status"], "zero_depth_root_candidate")

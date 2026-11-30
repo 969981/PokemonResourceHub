@@ -147,6 +147,101 @@ def music_segment_candidate(body, version, local_tracks):
         return dict(status="unresolved", candidate_count=len(candidates))
     return candidates[0]
 
+def playlist_candidate(body, local_segments):
+    """Locate the modern 30-byte preorder playlist suffix; preserve raw modes."""
+    candidates = []
+    for count in range(1, (len(body) - 5) // 30 + 1):
+        start = len(body) - count * 30 - 4
+        if struct.unpack_from("<I", body, start)[0] != count:
+            continue
+        nodes, pending = [], [(-1, 1)]
+        for pos in range(start + 4, len(body), 30):
+            while pending and pending[-1][1] == 0:
+                pending.pop()
+            if not pending:
+                break
+            segment, item, children, mode, loop, low, high, weight, avoid, weighted, shuffle = struct.unpack_from("<IIIIhhhIHBB", body, pos)
+            empty_root = count == 1 and segment == 0 and children == 0
+            if (children > count or (children and segment != 0)
+                    or (not children and not empty_root and segment not in local_segments)
+                    or mode not in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0xffffffff)
+                    or weighted > 1 or shuffle > 1):
+                break
+            parent, remaining = pending[-1]
+            pending[-1] = (parent, remaining - 1)
+            nodes.append(dict(segment_id=segment, item_id=item, parent_index=parent,
+                              child_count=children, mode_raw=mode, loop=loop,
+                              loop_min=low, loop_max=high, weight=weight, avoid_repeat=avoid,
+                              weighted_raw=weighted, shuffle_raw=shuffle,
+                              empty_root_candidate=empty_root))
+            if children:
+                pending.append((len(nodes) - 1, children))
+        if len(nodes) == count and all(rem == 0 for _, rem in pending):
+            candidates.append(dict(status="empty_root_candidate" if nodes[0]["empty_root_candidate"]
+                                   else "unique_suffix_candidate",
+                                   prefix_unparsed_bytes=start, nodes=nodes))
+    return candidates[0] if len(candidates) == 1 else dict(status="unresolved", candidate_count=len(candidates))
+
+
+def switch_candidate(body, local_music_ids):
+    """Locate a modern decision tree suffix; do not assume runtime state selection."""
+    n = len(body)
+    candidates = []
+    for start in range(1, n - 21):
+        cont = body[start]
+        depth, = struct.unpack_from("<I", body, start + 1)
+        if cont not in (0, 1, 255) or depth > 32:
+            continue
+        pos = start + 5 + 5 * depth
+        if pos + 5 > n:
+            continue
+        size, mode = struct.unpack_from("<IB", body, pos)
+        if mode > 1 or size < 12 or size % 12 or pos + 5 + size != n:
+            continue
+        groups = [dict(group_id=struct.unpack_from("<I", body, start + 5 + i * 4)[0],
+                       group_type=body[start + 5 + 4 * depth + i]) for i in range(depth)]
+        if any(g["group_type"] > 1 for g in groups):
+            continue
+        count, base = size // 12, pos + 5
+        raw = [struct.unpack_from("<IIHH", body, base + 12 * i) for i in range(count)]
+        if depth == 0:
+            if count == 1 and raw[0][:2] == (0, 1):
+                candidates.append(dict(status="zero_depth_root_candidate", prefix_unparsed_bytes=start,
+                                       continue_raw=cont, depth=depth, mode_raw=mode, groups=groups,
+                                       nodes=[dict(index=0, key=0, raw_target=1,
+                                                   weight=raw[0][2], probability=raw[0][3],
+                                                   status="sentinel_semantics_unverified")]))
+            continue
+        visited, nodes, pending = set(), [], [(0, 0, -1)]
+        valid = True
+        while pending:
+            i, level, parent = pending.pop()
+            if i >= count or i in visited or level > depth:
+                valid = False
+                break
+            visited.add(i)
+            key, target, weight, probability = raw[i]
+            child_index, child_count = target & 0xffff, target >> 16
+            node = dict(index=i, level=level, parent_index=parent, key=key,
+                        raw_target=target, weight=weight, probability=probability)
+            if (level == depth or target in local_music_ids or
+                    child_index > count or child_count > count):
+                node.update(target_id=target, status="local_music_object" if target in local_music_ids
+                            else "external_or_unresolved")
+            elif not child_count or child_index + child_count > count:
+                valid = False
+                break
+            else:
+                node.update(child_index=child_index, child_count=child_count, status="internal")
+                pending.extend((k, level + 1, i) for k in range(child_index + child_count - 1,
+                                                               child_index - 1, -1))
+            nodes.append(node)
+        if valid and len(visited) == count:
+            candidates.append(dict(status="unique_suffix_candidate", prefix_unparsed_bytes=start,
+                                   continue_raw=cont, depth=depth, mode_raw=mode,
+                                   groups=groups, nodes=nodes))
+    return candidates[0] if len(candidates) == 1 else dict(status="unresolved", candidate_count=len(candidates))
+
 def hirc_index(data):
     c = chunks(data)
     head = c.get(b"BKHD")
@@ -154,7 +249,7 @@ def hirc_index(data):
         raise ValueError("missing BKHD")
     version, bank_id = struct.unpack_from("<II", head)
     result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[],
-                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[])
+                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[], music_playlists=[], music_switches=[])
     hirc = c.get(b"HIRC")
     if hirc is None:
         return result
@@ -163,6 +258,7 @@ def hirc_index(data):
     count, = struct.unpack_from("<I", hirc)
     pos = 4
     segment_bodies = []
+    container_bodies = []
     for _ in range(count):
         if pos + 9 > len(hirc):
             raise ValueError("truncated HIRC record")
@@ -172,6 +268,8 @@ def hirc_index(data):
             raise ValueError("invalid HIRC length")
         result["objects"].append(dict(id=oid, type=kind, offset=pos, size=size))
         body = hirc[pos + 9:end]
+        if kind in (12, 13) and version in (128, 135, 145):
+            container_bodies.append((oid, kind, body))
         if kind == 10 and version in (128, 135, 145):
             segment_bodies.append((oid, body))
         if kind == 11 and version in (128, 135, 145):
@@ -210,6 +308,13 @@ def hirc_index(data):
     for obj in result["objects"]:
         ids.setdefault(obj["id"], []).append(obj["type"])
     local_tracks = {oid for oid, kinds in ids.items() if kinds == [11]}
+    local_segments = {oid for oid, kinds in ids.items() if kinds == [10]}
+    local_music = {oid for oid, kinds in ids.items() if len(kinds) == 1 and kinds[0] in (10, 12, 13)}
+    for oid, kind, body in container_bodies:
+        if kind == 13:
+            result["music_playlists"].append(dict(container_id=oid, **playlist_candidate(body, local_segments)))
+        else:
+            result["music_switches"].append(dict(container_id=oid, **switch_candidate(body, local_music)))
     for oid, body in segment_bodies:
         result["music_segments"].append(dict(segment_id=oid, **music_segment_candidate(body, version, local_tracks)))
     for edge in result["event_edges"]:
