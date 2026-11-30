@@ -10,8 +10,10 @@ from contextlib import ExitStack
 from pathlib import Path
 if __package__:
     from .audio_render_plan import plan, integer
+    from .audio_clip_envelope import compile_envelope
 else:
     from audio_render_plan import plan, integer
+    from audio_clip_envelope import compile_envelope
 
 
 def digest(path):
@@ -50,6 +52,7 @@ def render(spec,output,block_frames=4096):
                 if set(expected)!=set(metadata) or any(expected[sid]!=m["sha256"] for sid,m in metadata.items()):
                     raise ValueError("planned source WAV identity mismatch")
             p=plan(spec["rate"],spec["channels"],spec["frames"],metadata,spec["clips"],spec.get("loop_frames"))
+            envelopes=[list(map(compile_envelope,c.get("envelopes",[]))) for c in p["clips"]]
             channels=p["channels"]
             if p["frames"]*channels*2>0xffffffff-64:
                 raise ValueError("output exceeds standard RIFF size")
@@ -64,7 +67,7 @@ def render(spec,output,block_frames=4096):
                 for start in range(0,p["frames"],block_frames):
                     end=min(p["frames"],start+block_frames)
                     accum=[0.] *((end-start)*channels)
-                    for clip in p["clips"]:
+                    for clip,curves in zip(p["clips"],envelopes):
                         lo=max(start,clip["at"])
                         hi=min(end,clip["at"]+clip["frames"])
                         if lo>=hi:
@@ -79,8 +82,17 @@ def render(spec,output,block_frames=4096):
                             raise ValueError("truncated PCM source")
                         base=(lo-start)*channels
                         gain=clip["gain"]
-                        for i,v in enumerate(samples):
-                            accum[base+i]+=v*gain
+                        if curves:
+                            for j in range(hi-lo):
+                                amp=gain
+                                for curve in curves:
+                                    amp*=curve(lo+j-clip["envelope_origin"])
+                                for ch in range(channels):
+                                    i=j*channels+ch
+                                    accum[base+i]+=samples[i]*amp
+                        else:
+                            for i,v in enumerate(samples):
+                                accum[base+i]+=v*gain
                     pcm=array.array("h")
                     for value in accum:
                         peak=max(peak,abs(value))
