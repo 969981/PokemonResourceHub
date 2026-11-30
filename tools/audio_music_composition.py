@@ -7,6 +7,9 @@ def build(primary, nested, graph, rows):
     local = defaultdict(list)
     for o in graph["objects"]:
         local[o["bank_key"],o["object_id"]].append(o)
+    by_id=defaultdict(list)
+    for o in graph["objects"]:
+        by_id[o["object_id"]].append(o)
     banks = {1:primary}
     for b in graph["banks"]:
         if b["origin"] != "package_bank":
@@ -20,7 +23,7 @@ def build(primary, nested, graph, rows):
             raise ValueError("composition bank scope mismatch")
         banks[b["bank_key"]]=matches[0]["hirc"]
     tables={k:[] for k in ("tracks","sources","clips","segments","children","markers",
-                            "stingers","containers","nodes","rules","automation","automation_points")}
+                            "stingers","containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs")}
     diagnostics=Counter()
     primary_media={int(r["media_id"]):r for r in rows}
     def object_key(bank,oid,types):
@@ -37,6 +40,28 @@ def build(primary, nested, graph, rows):
             if key is None:
                 continue
             add("tracks",key,{k:v for k,v in t.items() if k not in ("sources","clips","automation")})
+            node=t.get("parameter_node",{})
+            for name in ("state_properties","state_groups","rtpc_curves"):
+                for i,record in enumerate(node.get(name,[])):
+                    add(name,key,{k:v for k,v in record.items() if k not in ("states","points")},record_index=i)
+                    for j,state in enumerate(record.get("states",[])):
+                        add("state_entries",key,state,group_index=i,state_index=j)
+                    for j,point in enumerate(record.get("points",[])):
+                        add("rtpc_points",key,point,curve_index=i,point_index=j)
+            for field,types in (("direct_parent_id",{5,6,7,9,10,12,13}),("override_bus_id",{8,18})):
+                if field not in node:
+                    continue
+                native=node[field]
+                same=local[bid,native] if native else []
+                pool=same or (by_id[native] if native else [])
+                target=pool[0]["object_key"] if len(pool)==1 and pool[0]["object_type"] in types else None
+                status=("no_explicit_reference" if not native else
+                        "local_candidate" if same and target is not None else
+                        "cross_bank_candidate" if target is not None else
+                        "ambiguous_or_wrong_type" if pool else "external_or_missing")
+                add("parameter_refs",key,dict(relation=field,native_id=native,target_object_key=target,
+                    target_candidates=[o["object_key"] for o in pool],resolution=status,
+                    node_status=node.get("status"),effective_gain_calculated=False))
             sources=defaultdict(list)
             for i,s in enumerate(t.get("sources",[])):
                 add("sources",key,s,source_index=i)
@@ -97,7 +122,7 @@ def build(primary, nested, graph, rows):
 def write_composition(db, composition):
     """Link every row to its bank-scoped event object; preserve raw parser evidence."""
     for name in ("tracks","sources","clips","segments","children","markers","stingers",
-                 "containers","nodes","rules","automation","automation_points"):
+                 "containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs"):
         table="composition_"+name
         db.execute(f"""CREATE TABLE {table}(ordinal INTEGER PRIMARY KEY,
                    object_key INTEGER NOT NULL REFERENCES event_object,
