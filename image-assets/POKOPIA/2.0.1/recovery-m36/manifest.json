@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "research_revision": "d85e429a0faedb0f9f8be476db7d1a9932371dd5",
+  "m36_run": 46115451653,
+  "m37_run": 46115769798,
+  "files": 554,
+  "decoded_pngs": 492,
+  "candidate_only": true,
+  "evidence": {
+    "recovered-images.csv": "dfc1e41f522d13bc172b17fff3c8c40430609cdcf38b5dd239701c88a301ac74",
+    "typed-image-bindings.csv": "95a48216d3720406b83486607cc2b39fc2e5bed125f76a73906f1ffd344067b5",
+    "typed-owner-slot-graph.csv": "edaf73e3081d9bed4c02ebaa478a12ef501cb448ff79ee5765216b5a4fa2b57d",
+    "recovered-62-portrait-evidence.csv": "0d4fd6901dfb843779fce94aa9bdeb7b13eede04e4aa6b858b894f30bac119d4"
+  }
+}

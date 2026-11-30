@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "research_revision": "8bb7452c75dc8345bebef0246eeee256e6aa2a0b",
+  "m40_run": 46120117260,
+  "files": 96,
+  "distinct_contents": 96,
+  "sprite_records": 48,
+  "locale": "UNKNOWN",
+  "candidate_only": true,
+  "evidence": {
+    "native-variants.csv": "dfc7c2468cb977d2773bb8298aadc3cf16b0c71445033d2890bd242e6452efaf",
+    "summary.json": "78dce64935575105c217dfbf497ec3f1ffc3ea8443f5803a26d947df4d608495",
+    "variant-plan-audit.csv": "07cdf097f2c868493898051aeaf4c0c8550819a0713f6ffc0c139d9a333fe7c2",
+    "variant-db-groups.csv": "ba4383fac49bc8d1f5ea04a4d158302136553acd91773f2a7a897292ba3cccaa",
+    "variant-db-group-summary.json": "cc31342f7d11dd5449c3127c8f3c6288b5d91610e13c019be63b165dada1e5a3"
+  }
+}

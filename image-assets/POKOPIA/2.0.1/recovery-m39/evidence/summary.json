@@ -1,0 +1,19 @@
+{
+  "input_sprite_records": 50,
+  "candidate_pairs": 426,
+  "planned": 330,
+  "exact_typed_pairs_ready": 330,
+  "decoded_png_candidates": 330,
+  "distinct_png_contents": 327,
+  "sprite_records_with_any_variant": 50,
+  "variants_per_sprite": {
+    "3": 2,
+    "7": 40,
+    "4": 2,
+    "6": 6
+  },
+  "failed_validation_events": 0,
+  "decode_failure_rows": 0,
+  "native_locale_bindings_verified": 0,
+  "gameplay_identity_verified": false
+}

@@ -1,0 +1,104 @@
+name: Nine-source catalog and Pokopia SDK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'resourcehub/database/nine_sources.py'
+      - 'resourcehub/database/pokopia_identity.py'
+      - 'resourcehub/database/pokopia_standard.py'
+      - 'resourcehub/database/pokopia_recovery.py'
+      - 'resourcehub/database/pokopia_variants.py'
+      - 'resourcehub/database/pokopia_remaining_variants.py'
+      - 'resourcehub/database/pokopia_locales.py'
+      - 'tools/export_pokopia_standard.py'
+      - 'sdk/dotnet/PokemonResourceHub/PokopiaCatalog.cs'
+      - 'tools/PokopiaCatalogProbe/**'
+      - '.github/workflows/nine-source-catalog.yml'
+  workflow_run:
+    workflows: ['Import Pokopia 2.0.1 native images','Publish Pokopia M36 M37 recovery','Publish Pokopia M39 variants','Publish Pokopia M40 variants']
+    types: [completed]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nine-source-catalog
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout: |
+            resourcehub
+            schemas
+            catalog
+            sdk
+            tools
+            tests
+            image-assets
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/poko_resources
+          ref: b6e9bdb390a7e50657e425436b4c50f5fe301db7
+          path: upstream-pokopia
+          filter: blob:none
+          sparse-checkout: |
+            UnPack/2.0.1/Resources/Pokemon/NativeRecoveryM25
+            UnPack/2.0.1/Resources/Items/Native_2.0.1
+            UnPack/2.0.1/Resources/Villagers/Native_2.0.1
+            UnPack/2.0.1/Resources/Skills/Native_2.0.1
+            UnPack/2.0.1/Resources/Reactions/Native_2.0.1
+            UnPack/2.0.1/Resources/Localization
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Download immutable eight-source baseline
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p baseline
+          gh release download eight-source-catalog-ec01b73a58d0 --pattern pokemon_resources_v2_eight_sources.zip --pattern SHA256SUMS.txt --dir baseline
+          (cd baseline && grep 'pokemon_resources_v2_eight_sources.zip$' SHA256SUMS.txt | sha256sum -c -)
+          unzip -q baseline/pokemon_resources_v2_eight_sources.zip -d baseline
+      - run: python -m unittest discover -s tests -v
+      - name: Build independent nine-source SQLite
+        run: |
+          set -euo pipefail
+          mkdir -p build/nine
+          python -m resourcehub.database.nine_sources --base baseline/pokemon_resources_v2_eight_sources.sqlite --assets image-assets --upstream upstream-pokopia --out build/nine/pokemon_resources_v2_nine_sources.sqlite | tee build/nine/manifest.json
+      - name: Verify real .NET SDK queries
+        run: dotnet run --project tools/PokopiaCatalogProbe/PokopiaCatalogProbe.csproj -c Release -- build/nine/pokemon_resources_v2_nine_sources.sqlite image-assets
+      - name: Export standard image catalog and canonical PNG tree
+        run: python tools/export_pokopia_standard.py --database build/nine/pokemon_resources_v2_nine_sources.sqlite --assets image-assets --out build/pokopia-standard --materialize
+        env:
+          PYTHONPATH: .
+      - name: Select actual standard image package version
+        id: standard
+        run: |
+          if test -f image-assets/POKOPIA/2.0.1/recovery-m40/manifest.json; then echo 'version=v5' >> "$GITHUB_OUTPUT"; elif test -f image-assets/POKOPIA/2.0.1/recovery-m39/manifest.json; then echo 'version=v3' >> "$GITHUB_OUTPUT"; elif test -f image-assets/POKOPIA/2.0.1/recovery-m36/manifest.json; then echo 'version=v2' >> "$GITHUB_OUTPUT"; else echo 'version=v1' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokopia-standard-images-${{ steps.standard.outputs.version }}
+          path: build/pokopia-standard/
+          if-no-files-found: error
+      - name: Hash separate artifact
+        run: |
+          cd build/nine
+          sha256sum pokemon_resources_v2_nine_sources.sqlite manifest.json > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokemon-resources-v2-nine-sources
+          path: build/nine/
+          if-no-files-found: error

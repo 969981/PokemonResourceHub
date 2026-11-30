@@ -1,0 +1,20 @@
+{
+  "input_sprite_records": 50,
+  "candidate_pairs": 96,
+  "planned": 96,
+  "exact_typed_pairs_ready": 96,
+  "decoded_png_candidates": 96,
+  "distinct_png_contents": 96,
+  "sprite_records_with_any_variant": 48,
+  "variants_per_sprite": {
+    "2": 48
+  },
+  "failed_validation_events": 0,
+  "decode_failure_rows": 0,
+  "native_locale_bindings_verified": 0,
+  "gameplay_identity_verified": false,
+  "cumulative_variants": 426,
+  "cumulative_distinct_contents": 420,
+  "remaining_unresolved_pairs": 0,
+  "native_db_groups": 9
+}

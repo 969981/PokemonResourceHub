@@ -1,0 +1,68 @@
+name: SV ItemData native selector research
+on:
+  pull_request:
+    paths:
+      - 'resourcehub/mapping/sv_item_selector_audit.py'
+      - 'resourcehub/mapping/sv_item_reflection_audit.py'
+      - 'resourcehub/mapping/sv_item_unknown_caller_audit.py'
+      - 'resourcehub/mapping/sv_item_string_callsite_audit.py'
+      - 'tests/test_sv_item_selector_audit.py'
+      - '.github/workflows/sv-item-selector-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [scarlet_main, violet_main]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            resourcehub
+            tests
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -p test_sv_item_selector_audit.py -v
+      - uses: actions/checkout@v4
+        with:
+          repository: 969981/SV_Resources
+          ref: 071b960b93558e4207271a645f619da98e0b5953
+          path: upstream
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/resource_pipeline/
+            /Unpack/4.0.0/exefs/${{ matrix.game }}/${{ matrix.game }}.elf
+            /Unpack/4.0.0/exefs/${{ matrix.game }}/ghidra12.2/c/
+          persist-credentials: false
+      - run: python -m resourcehub.mapping.sv_item_selector_audit --upstream upstream --game ${{ matrix.game }} --out "$RUNNER_TEMP/sv-item-selector"
+      - run: python -m resourcehub.mapping.sv_item_unknown_caller_audit --upstream upstream --game ${{ matrix.game }} --out "$RUNNER_TEMP/sv-item-unknown-callers"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-item-unknown-callers-${{ matrix.game }}
+          path: ${{ runner.temp }}/sv-item-unknown-callers/
+          if-no-files-found: error
+      - run: python -m resourcehub.mapping.sv_item_string_callsite_audit --upstream upstream --game ${{ matrix.game }} --prior "$RUNNER_TEMP/sv-item-unknown-callers" --out "$RUNNER_TEMP/sv-item-string-calls"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-item-string-calls-${{ matrix.game }}
+          path: ${{ runner.temp }}/sv-item-string-calls/
+          if-no-files-found: error
+      - run: python -m resourcehub.mapping.sv_item_reflection_audit --upstream upstream --game ${{ matrix.game }} --prior "$RUNNER_TEMP/sv-item-selector" --out "$RUNNER_TEMP/sv-item-reflection"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-item-reflection-${{ matrix.game }}
+          path: ${{ runner.temp }}/sv-item-reflection/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sv-item-selector-${{ matrix.game }}
+          path: ${{ runner.temp }}/sv-item-selector/
+          if-no-files-found: error
