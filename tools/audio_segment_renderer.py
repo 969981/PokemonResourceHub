@@ -1,4 +1,4 @@
-"""Explicitly opted-in reference reconstruction of simple Normal MusicSegments.
+"""Explicitly opted-in reference reconstruction of MusicSegments.
 
 Uses the wwiser TXTP clip timing convention. Not verified against game runtime.
 Finite repeats and amplitude envelopes are opt-in reference previews.
@@ -12,10 +12,12 @@ if __package__:
     from .audio_render_plan import ms_to_frame, plan
     from .audio_pcm_render import digest
     from .audio_clip_envelope import native_envelope, repeat_parts
+    from .audio_track_selection import select
 else:
     from audio_render_plan import ms_to_frame, plan
     from audio_pcm_render import digest
     from audio_clip_envelope import native_envelope, repeat_parts
+    from audio_track_selection import select
 
 
 def clip_timing(clip,rate,source_frames):
@@ -40,7 +42,7 @@ def clip_timing(clip,rate,source_frames):
 
 
 def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
-                 *,accept_reference=False,loop_cues=False,extended_clips=False):
+                 *,accept_reference=False,loop_cues=False,extended_clips=False,selection=None):
     """Build a preview plan only when all child clips have explicit local PCM/gain."""
     if not accept_reference:
         raise ValueError("reference reconstruction requires explicit opt-in")
@@ -69,15 +71,23 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
         raise ValueError("unresolved or duplicate child track")
     if set(gains_db)!=set(keys):
         raise ValueError("explicit gain required for every child track")
-    clips=[]; paths={}; metadata={}; evidence=[]
+    clips=[]; paths={}; metadata={}; evidence=[]; selections=[]; switch_values={}
+    selection=selection or {}
+    if not set(selection)<=set(keys):
+        raise ValueError("selection references non-child track")
     for key in keys:
         tracks=rows("tracks",key)
         if len(tracks)!=1:
             raise ValueError("missing or ambiguous track")
         track=tracks[0]
         node=track.get("parameter_node",{})
-        if node.get("status")!="standard_subset_exact_end" or node.get("track_type")!="Normal":
-            raise ValueError("only exact-end Normal track supported")
+        chosen=select(track,selection.get(key))
+        if chosen["mode"]=="Switch":
+            group=(chosen["group_type_raw"],chosen["group_id"])
+            if group in switch_values and switch_values[group]!=chosen["value"]:
+                raise ValueError("inconsistent switch group context")
+            switch_values[group]=chosen["value"]
+        selections.append(dict(track_object_key=key,**chosen))
         autos=rows("automation",key)
         if track.get("automation_status")!="parsed" or track.get("automation_count")!=len(autos):
             raise ValueError("incomplete clip automation")
@@ -100,11 +110,13 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
             raise ValueError("dynamic or ranged track parameters unsupported")
         # Explicit gain may represent a user-supplied preview choice, not inherited gain.
         track_clips=rows("clips",key)
-        if not track_clips or track.get("subtrack_count")!=1 or any(c["subtrack_id"]!=0 for c in track_clips):
-            raise ValueError("only a single Normal subtrack supported")
+        if not track_clips or any(type(c["subtrack_id"]) is not int or not 0<=c["subtrack_id"]<track["subtrack_count"] for c in track_clips):
+            raise ValueError("invalid track clip association")
         if any(i not in {clip["clip_index"] for clip in track_clips} for i in by_clip):
             raise ValueError("automation references missing clip")
         for clip in track_clips:
+            if clip["subtrack_id"] not in chosen["selected"]:
+                continue
             if clip["association_status"]!="unique_source" or clip.get("event_id"):
                 raise ValueError("unresolved or event clip")
             sha=clip.get("payload_sha256")
@@ -138,14 +150,14 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
                                      media_sha256=sha,wav_sha256=src["wav_sha256"],**timing))
                 if len(clips)>4096:
                     raise ValueError("expanded clip limit")
-    if not clips:
+    if not clips and not any(s["mode"]!="Normal" for s in selections):
         raise ValueError("no playable clips")
     loop=[entry,exit] if loop_cues else None
     plan(rate,channels,duration,metadata,clips,loop)
     return dict(rate=rate,channels=channels,frames=duration,sources=paths,clips=clips,
                 loop_frames=loop,source_wav_sha256={sha:source_map[sha]["wav_sha256"] for sha in paths},
                 reference_evidence=dict(segment_object_key=segment_key,
-                entry_frame=entry,exit_frame=exit,clip_timing=evidence,
+                entry_frame=entry,exit_frame=exit,clip_timing=evidence,track_selection=selections,
                 loop_is_user_selected=bool(loop_cues),original_playback_verified=False,
                 inherited_gain_calculated=False))
 
@@ -167,7 +179,8 @@ def main():
         spec=segment_plan(report,a.segment_key,mapping["sources"],
                           {int(k):v for k,v in mapping["gains_db"].items()},
                           mapping["rate"],mapping["channels"],
-                          accept_reference=a.accept_reference,loop_cues=a.loop_cues,extended_clips=a.extended_clips)
+                          accept_reference=a.accept_reference,loop_cues=a.loop_cues,extended_clips=a.extended_clips,
+                          selection={int(k):v for k,v in mapping.get("selection",{}).items()})
     except (ValueError,KeyError,OSError,wave.Error) as exc:
         p.error(str(exc))
     print(json.dumps(spec,indent=2,allow_nan=False))
