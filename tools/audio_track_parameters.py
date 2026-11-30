@@ -1,6 +1,6 @@
 """Conservative sequential MusicTrack node parser for standard Wwise 128/135/145.
 
-Only the supported structural subset is decoded. Unsupported positioning/state/RTPC
+Only the supported structural subset is decoded. Unsupported positioning
 branches stop parsing; the mode is never guessed from a suffix.
 """
 import struct
@@ -20,6 +20,17 @@ class Reader:
         r=struct.unpack_from("<"+fmt,self.body,self.pos)
         self.pos+=size
         return r[0] if len(r)==1 else r
+    def var(self):
+        """Wwise MSB-first base-128 uint32."""
+        value=0
+        for _ in range(5):
+            byte=self.take("B")
+            value=(value<<7)|(byte&127)
+            if value>0xffffffff:
+                raise ValueError("variable integer overflow")
+            if not byte&128:
+                return value
+        raise ValueError("unterminated variable integer")
     def require(self, count, width):
         if count>(len(self.body)-self.pos)//width:
             raise ValueError("count exceeds node bounds")
@@ -75,12 +86,44 @@ def parse_track_node(body, pos, version):
         flags,queue,maximum,below,hdr=r.take("BBHBB")
         result["advanced_settings"]=dict(flags_raw=flags,queue_raw=queue,
                                          max_instances=maximum,below_raw=below,hdr_raw=hdr)
-        if r.take("B")!=0:
-            raise ValueError("nonempty state property list not implemented")
-        if r.take("B")!=0:
-            raise ValueError("nonempty state group list not implemented")
-        if r.take("H")!=0:
-            raise ValueError("nonempty RTPC list not implemented")
+        count=r.var()
+        r.require(count,3)
+        state_props=[]
+        for _ in range(count):
+            param=r.var()
+            accum,in_db=r.take("BB")
+            if in_db not in (0,1):
+                raise ValueError("invalid state inDb flag")
+            state_props.append(dict(parameter_id=param,accumulation_raw=accum,in_db_raw=in_db))
+        result["state_properties"]=state_props
+        count=r.var()
+        r.require(count,6)
+        groups=[]
+        for _ in range(count):
+            gid,sync=r.take("IB")
+            states=r.var()
+            r.require(states,8)
+            groups.append(dict(group_id=gid,sync_type_raw=sync,states=[
+                dict(state_id=sid,state_instance_id=instance)
+                for sid,instance in (r.take("II") for _ in range(states))]))
+        result["state_groups"]=groups
+        count=r.take("H")
+        r.require(count,14)
+        rtpcs=[]
+        for _ in range(count):
+            rid,kind,accum=r.take("IBB")
+            param=r.var()
+            cid,scaling,n=r.take("IBH")
+            r.require(n,12)
+            points=[]
+            for _ in range(n):
+                x,y,interp=r.take("ffI")
+                if not math.isfinite(x) or not math.isfinite(y) or interp>9:
+                    raise ValueError("invalid RTPC graph point")
+                points.append(dict(from_raw=x,to_raw=y,interpolation_raw=interp))
+            rtpcs.append(dict(rtpc_id=rid,rtpc_type_raw=kind,accumulation_raw=accum,
+                              parameter_id=param,curve_id=cid,scaling_raw=scaling,points=points))
+        result["rtpc_curves"]=rtpcs
         mode=r.take("B")
         if mode not in TRACK_TYPES:
             raise ValueError("unknown track type")
