@@ -80,7 +80,10 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
         if any(node.get(field) for field in ("state_properties","state_groups","rtpc_curves","effects","metadata","property_ranges")):
             raise ValueError("dynamic or ranged track parameters unsupported")
         # Explicit gain may represent a user-supplied preview choice, not inherited gain.
-        for clip in rows("clips",key):
+        track_clips=rows("clips",key)
+        if not track_clips or track.get("subtrack_count")!=1 or any(c["subtrack_id"]!=0 for c in track_clips):
+            raise ValueError("only a single Normal subtrack supported")
+        for clip in track_clips:
             if clip["association_status"]!="unique_source" or clip.get("event_id"):
                 raise ValueError("unresolved or event clip")
             sha=clip.get("payload_sha256")
@@ -112,3 +115,29 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
                 entry_frame=entry,exit_frame=exit,clip_timing=evidence,
                 loop_is_user_selected=bool(loop_cues),original_playback_verified=False,
                 inherited_gain_calculated=False))
+
+
+def main():
+    import argparse
+    import json
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audit",type=Path)
+    p.add_argument("mapping",type=Path,help="JSON sources, gains_db, rate, channels")
+    p.add_argument("--segment-key",type=int,required=True)
+    p.add_argument("--accept-reference",action="store_true")
+    p.add_argument("--loop-cues",action="store_true")
+    a=p.parse_args()
+    try:
+        report=json.loads(a.audit.read_text(encoding="utf-8"))
+        mapping=json.loads(a.mapping.read_text(encoding="utf-8"))
+        spec=segment_plan(report,a.segment_key,mapping["sources"],
+                          {int(k):v for k,v in mapping["gains_db"].items()},
+                          mapping["rate"],mapping["channels"],
+                          accept_reference=a.accept_reference,loop_cues=a.loop_cues)
+    except (ValueError,KeyError,OSError,wave.Error) as exc:
+        p.error(str(exc))
+    print(json.dumps(spec,indent=2,allow_nan=False))
+
+
+if __name__=="__main__":
+    main()
