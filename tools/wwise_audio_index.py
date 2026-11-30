@@ -22,7 +22,8 @@ def hirc_index(data):
     if head is None or len(head) < 8:
         raise ValueError("missing BKHD")
     version, bank_id = struct.unpack_from("<II", head)
-    result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[])
+    result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[],
+                  action_targets=[], sound_sources=[], direct_play_edges=[])
     hirc = c.get(b"HIRC")
     if hirc is None:
         return result
@@ -39,6 +40,24 @@ def hirc_index(data):
             raise ValueError("invalid HIRC length")
         result["objects"].append(dict(id=oid, type=kind, offset=pos, size=size))
         body = hirc[pos + 9:end]
+        if kind == 3 and version in (128, 135, 145):
+            if len(body) >= 7:
+                action_type, target, flags = struct.unpack_from("<HIB", body)
+                result["action_targets"].append(dict(
+                    action_id=oid, action_type=action_type, target_id=target,
+                    target_flags=flags, is_bus=bool(flags & 1)))
+            else:
+                result["objects"][-1]["action_layout"] = "unresolved"
+        if kind == 2 and version in (128, 135, 145):
+            if len(body) >= 14:
+                plugin, stream_type, source_id, memory_size, source_bits = struct.unpack_from("<IBIIB", body)
+                result["sound_sources"].append(dict(
+                    sound_id=oid, plugin_id=plugin, stream_type=stream_type,
+                    source_id=source_id, in_memory_media_size=memory_size,
+                    source_bits=source_bits, media_id=source_id if
+                    plugin & 15 == 1 and stream_type in (0, 1, 2) else None))
+            else:
+                result["objects"][-1]["sound_layout"] = "unresolved"
         if kind == 4 and version in (128, 135, 145):
             if len(body) >= 1 and len(body) == 1 + 4 * body[0]:
                 for (aid,) in struct.iter_unpack("<I", body[1:]):
@@ -55,6 +74,26 @@ def hirc_index(data):
         kinds = ids.get(edge["action_id"], [])
         edge["status"] = ("local_action" if kinds == [3] else
                           "external_or_missing" if not kinds else "ambiguous_or_wrong_type")
+    for action in result["action_targets"]:
+        kinds = ids.get(action["target_id"], [])
+        action["target_status"] = ("local_object" if len(kinds) == 1 else
+                                   "external_or_missing" if not kinds else "ambiguous")
+        action["target_type"] = kinds[0] if len(kinds) == 1 else None
+    actions = {a["action_id"]: a for a in result["action_targets"]
+               if ids.get(a["action_id"]) == [3]}
+    sounds = {s["sound_id"]: s for s in result["sound_sources"]
+              if ids.get(s["sound_id"]) == [2]}
+    for edge in result["event_edges"]:
+        action = actions.get(edge["action_id"])
+        if not action or action["action_type"] != 0x0403 or action["is_bus"]:
+            continue
+        sound = sounds.get(action["target_id"])
+        if sound and sound["media_id"] is not None:
+            result["direct_play_edges"].append(dict(
+                event_id=edge["event_id"], action_id=action["action_id"],
+                sound_id=sound["sound_id"], media_id=sound["media_id"],
+                stream_type=sound["stream_type"],
+                status="direct_reference_media_presence_unverified"))
     result["type_counts"] = dict(Counter(str(o["type"]) for o in result["objects"]))
     return result
 

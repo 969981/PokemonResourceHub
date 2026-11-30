@@ -50,3 +50,9 @@ python tools/import_audio_local.py --game ZA --input /path/to/local/audio/wwise 
 ```
 
 This remains local-only. No game audio is downloaded or published by CI.
+
+## V1.3 — direct event/action/sound references
+
+For bank versions 128/135/145, parse Action's u16 action type, u32 target and target flags, and Sound's plugin, stream type, source ID, in-memory media size and source flags. Only codec-plugin sources are eligible for direct media lookup. Emit a direct play edge for a locally unambiguous Event -> 0x0403 Play -> non-bus Sound -> Media ID; never turn Stop into a play edge or equate source ID with an event ID. Unsupported layouts remain unresolved. Presence in a package and full audio decoding are separate acceptance gates.
+
+Actual HOME BGM bank evidence is in catalog/audio_home_direct_play.json: 18 events, 35 event-action references, 9 play actions and 8 distinct streamed source IDs. No cue names or package payload membership verified. Further work: music-track source arrays, dynamic segments, actor-mixer children, cross-bank resolution, names and native loops. See wwiser's wparser.py (CAkBankMgr__LoadSource and CAkAction__SetInitialValues) and wdefs.py for version layout references.
