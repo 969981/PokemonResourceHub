@@ -2,6 +2,10 @@
 import struct
 import math
 from collections import Counter
+if __package__:
+    from .audio_track_parameters import parse_track_node
+else:
+    from audio_track_parameters import parse_track_node
 
 def chunks(data):
     pos = 0
@@ -106,6 +110,7 @@ def music_track_index(body, version):
         curves, stop = clip_automation(body,pos+4,automation_count,len(clips))
         result.update(automation=curves,automation_status="parsed",
                       automation_end_offset=stop,parameter_node_unparsed_bytes=len(body)-stop)
+        result["parameter_node"] = parse_track_node(body,stop,version)
     except ValueError as exc:
         result.update(automation=[],automation_status="unresolved",automation_error=str(exc))
     return result
