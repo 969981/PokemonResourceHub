@@ -1,0 +1,61 @@
+PRAGMA foreign_keys=ON;
+PRAGMA user_version=1;
+CREATE TABLE source (
+ id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
+ layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence')),
+ repository TEXT NOT NULL, revision TEXT NOT NULL, path TEXT NOT NULL,
+ git_blob TEXT NOT NULL, bytes INTEGER NOT NULL CHECK(bytes>=0),
+ sha256 TEXT NOT NULL, UNIQUE(repository,revision,path)
+);
+CREATE TABLE area (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ source_index INTEGER NOT NULL, native_zone_hex TEXT,
+ native_zone_label TEXT, native_area TEXT, native_description TEXT,
+ location_candidate INTEGER, reference_location INTEGER,
+ mapping_status TEXT NOT NULL, zone_evidence_id INTEGER REFERENCES source(id),
+ debug_evidence_id INTEGER REFERENCES source(id), text_evidence_id INTEGER REFERENCES source(id),
+ raw_json TEXT NOT NULL CHECK(json_valid(raw_json)),
+ UNIQUE(source_id,source_index)
+);
+CREATE TABLE encounter_group (
+ id INTEGER PRIMARY KEY, area_id INTEGER NOT NULL REFERENCES area(id),
+ method TEXT NOT NULL, native_spawn_allowed INTEGER, native_spawn_count_max INTEGER,
+ native_spawn_duration INTEGER, native_encounter_rate INTEGER,
+ native_level_min INTEGER, native_level_max INTEGER, native_probability_total INTEGER,
+ reference_slot_type INTEGER, reference_reserved INTEGER,
+ crossover_to1 INTEGER, crossover_to2 INTEGER,
+ UNIQUE(area_id,method)
+);
+CREATE TABLE slot (
+ id INTEGER PRIMARY KEY, group_id INTEGER NOT NULL REFERENCES encounter_group(id),
+ source_index INTEGER NOT NULL, native_species INTEGER, native_form INTEGER,
+ reference_species INTEGER, reference_form INTEGER,
+ level_min INTEGER, level_max INTEGER, probability INTEGER,
+ crossover_flags INTEGER, reserved_bit10 INTEGER,
+ evidence_status TEXT NOT NULL,
+ CHECK((native_species IS NULL) != (reference_species IS NULL)),
+ UNIQUE(group_id,source_index)
+);
+CREATE TABLE event (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ source_index INTEGER NOT NULL, kind TEXT NOT NULL,
+ native_species INTEGER NOT NULL, native_form INTEGER NOT NULL,
+ level INTEGER NOT NULL, event_hash_hex TEXT NOT NULL,
+ properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ raw_hex TEXT NOT NULL, evidence_status TEXT NOT NULL,
+ UNIQUE(source_id,source_index)
+);
+CREATE INDEX slot_native_species ON slot(native_species,native_form);
+CREATE INDEX slot_reference_species ON slot(reference_species,reference_form);
+CREATE INDEX area_location_candidate ON area(location_candidate);
+CREATE INDEX area_reference_location ON area(reference_location);
+CREATE VIEW reference_location_slots AS
+ SELECT a.reference_location AS location, s.id AS slot_id, 0 AS crossover_bit
+ FROM slot s JOIN encounter_group g ON g.id=s.group_id JOIN area a ON a.id=g.area_id
+ WHERE a.reference_location IS NOT NULL
+ UNION ALL
+ SELECT g.crossover_to1,s.id,1 FROM slot s JOIN encounter_group g ON g.id=s.group_id
+ WHERE g.crossover_to1>0 AND (s.crossover_flags & 1)!=0
+ UNION ALL
+ SELECT g.crossover_to2,s.id,2 FROM slot s JOIN encounter_group g ON g.id=s.group_id
+ WHERE g.crossover_to2>0 AND (s.crossover_flags & 2)!=0;

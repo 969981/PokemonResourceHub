@@ -21,3 +21,7 @@ python encounters/upstream/PKHeX/scripts/PKHeX-PKL-JSON.py import --input /local
 ```
 
 本次未执行原版全量生成或合法性 CI。
+
+## EncounterDatabaseCore V2.0
+
+[统一 SQLite / JSON / CSV 数据库及中文字段说明](../docs/ENCOUNTER_DATABASE_CORE_V2_0.md)。执行 `python encounters/encounter_database.py --help`。原版和参考层分离，映射候选不等于运行时编号。
