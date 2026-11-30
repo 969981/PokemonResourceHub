@@ -1,7 +1,8 @@
 """Explicitly opted-in reference reconstruction of simple Normal MusicSegments.
 
 Uses the wwiser TXTP clip timing convention. Not verified against game runtime.
-No automatic repeat, event dispatch, state, automation, or inherited gain.
+Finite repeats and amplitude envelopes are opt-in reference previews.
+No event dispatch, state, filters, or inherited gain.
 """
 import math
 from collections import defaultdict
@@ -10,9 +11,11 @@ import wave
 if __package__:
     from .audio_render_plan import ms_to_frame, plan
     from .audio_pcm_render import digest
+    from .audio_clip_envelope import native_envelope, repeat_parts
 else:
     from audio_render_plan import ms_to_frame, plan
     from audio_pcm_render import digest
+    from audio_clip_envelope import native_envelope, repeat_parts
 
 
 def clip_timing(clip,rate,source_frames):
@@ -37,7 +40,7 @@ def clip_timing(clip,rate,source_frames):
 
 
 def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
-                 *,accept_reference=False,loop_cues=False):
+                 *,accept_reference=False,loop_cues=False,extended_clips=False):
     """Build a preview plan only when all child clips have explicit local PCM/gain."""
     if not accept_reference:
         raise ValueError("reference reconstruction requires explicit opt-in")
@@ -75,14 +78,32 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
         node=track.get("parameter_node",{})
         if node.get("status")!="standard_subset_exact_end" or node.get("track_type")!="Normal":
             raise ValueError("only exact-end Normal track supported")
-        if track.get("automation_status")!="parsed" or track.get("automation_count")!=0 or rows("automation",key):
-            raise ValueError("clip automation unsupported")
+        autos=rows("automation",key)
+        if track.get("automation_status")!="parsed" or track.get("automation_count")!=len(autos):
+            raise ValueError("incomplete clip automation")
+        if autos and not extended_clips:
+            raise ValueError("clip automation unsupported without extended preview")
+        by_clip=defaultdict(list)
+        if autos:
+            points=rows("automation_points",key)
+            ids=[a["automation_index"] for a in autos]
+            if len(set(ids))!=len(ids) or any(p["automation_index"] not in ids for p in points):
+                raise ValueError("ambiguous automation association")
+            for a in autos:
+                ps=sorted((p for p in points if p["automation_index"]==a["automation_index"]),key=lambda p:p["point_index"])
+                if not ps or any(p["clip_index"]!=a["clip_index"] for p in ps) or [p["point_index"] for p in ps]!=list(range(len(ps))):
+                    raise ValueError("incomplete automation points")
+                if a.get("point_count",len(ps))!=len(ps):
+                    raise ValueError("automation point count mismatch")
+                by_clip[a["clip_index"]].append(native_envelope(a["type_raw"],ps,rate))
         if any(node.get(field) for field in ("state_properties","state_groups","rtpc_curves","effects","metadata","property_ranges")):
             raise ValueError("dynamic or ranged track parameters unsupported")
         # Explicit gain may represent a user-supplied preview choice, not inherited gain.
         track_clips=rows("clips",key)
         if not track_clips or track.get("subtrack_count")!=1 or any(c["subtrack_id"]!=0 for c in track_clips):
             raise ValueError("only a single Normal subtrack supported")
+        if any(i not in {clip["clip_index"] for clip in track_clips} for i in by_clip):
+            raise ValueError("automation references missing clip")
         for clip in track_clips:
             if clip["association_status"]!="unique_source" or clip.get("event_id"):
                 raise ValueError("unresolved or event clip")
@@ -100,12 +121,23 @@ def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
                         raise ValueError("PCM format mismatch")
                     metadata[sha]=dict(rate=rate,channels=channels,frames=w.getnframes())
                 paths[sha]=str(path)
-            timing=clip_timing(clip,rate,metadata[sha]["frames"])
-            if timing["at"]+timing["frames"]<=0 or timing["at"]>=duration:
+            if extended_clips:
+                origin,parts=repeat_parts(clip,rate,metadata[sha]["frames"])
+            else:
+                timing=clip_timing(clip,rate,metadata[sha]["frames"])
+                origin,parts=timing["at"],[timing]
+            active=[p for p in parts if p["at"]+p["frames"]>0 and p["at"]<duration]
+            if not active:
                 raise ValueError("clip outside segment")
-            clips.append(dict(source=sha,gain_db=gains_db[key],**timing))
-            evidence.append(dict(track_object_key=key,clip_index=clip["clip_index"],
-                                 media_sha256=sha,wav_sha256=src["wav_sha256"],**timing))
+            for timing in active:
+                row=dict(source=sha,gain_db=gains_db[key],**timing)
+                if by_clip[clip["clip_index"]]:
+                    row.update(envelopes=by_clip[clip["clip_index"]],envelope_origin=origin)
+                clips.append(row)
+                evidence.append(dict(track_object_key=key,clip_index=clip["clip_index"],
+                                     media_sha256=sha,wav_sha256=src["wav_sha256"],**timing))
+                if len(clips)>4096:
+                    raise ValueError("expanded clip limit")
     if not clips:
         raise ValueError("no playable clips")
     loop=[entry,exit] if loop_cues else None
@@ -127,6 +159,7 @@ def main():
     p.add_argument("--segment-key",type=int,required=True)
     p.add_argument("--accept-reference",action="store_true")
     p.add_argument("--loop-cues",action="store_true")
+    p.add_argument("--extended-clips",action="store_true")
     a=p.parse_args()
     try:
         report=json.loads(a.audit.read_text(encoding="utf-8"))
@@ -134,7 +167,7 @@ def main():
         spec=segment_plan(report,a.segment_key,mapping["sources"],
                           {int(k):v for k,v in mapping["gains_db"].items()},
                           mapping["rate"],mapping["channels"],
-                          accept_reference=a.accept_reference,loop_cues=a.loop_cues)
+                          accept_reference=a.accept_reference,loop_cues=a.loop_cues,extended_clips=a.extended_clips)
     except (ValueError,KeyError,OSError,wave.Error) as exc:
         p.error(str(exc))
     print(json.dumps(spec,indent=2,allow_nan=False))
