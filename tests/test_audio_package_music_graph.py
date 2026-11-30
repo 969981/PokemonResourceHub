@@ -1,3 +1,4 @@
+from contextlib import closing
 import io
 import struct
 import tempfile
@@ -73,7 +74,7 @@ class PackageMusicGraphTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)
             write_audit(report,out)
-            with sqlite3.connect(out/"multi_package_bgm_audit.sqlite") as db:
+            with closing(sqlite3.connect(out/"multi_package_bgm_audit.sqlite")) as db:
                 self.assertEqual(db.execute("SELECT count(*) FROM event_bank").fetchone()[0],2)
                 self.assertEqual(db.execute("SELECT count(*) FROM event_name").fetchone()[0],1)
                 self.assertEqual(db.execute("SELECT count(*) FROM event_reachability").fetchone()[0],1)
