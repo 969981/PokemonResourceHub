@@ -1,0 +1,187 @@
+"""Local audio inventory and conversion. No network or publishing."""
+import argparse
+import hashlib
+import json
+import re
+import sqlite3
+import struct
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def sha256(path):
+    with path.open("rb") as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+def bank_media(data):
+    """Little-endian Wwise DIDX/DATA only; reject malformed banks."""
+    chunks = {}
+    pos = 0
+    while pos < len(data):
+        if len(data) - pos < 8:
+            raise ValueError("truncated chunk header")
+        tag, size = struct.unpack_from("<4sI", data, pos)
+        pos += 8
+        if size > len(data) - pos:
+            raise ValueError("truncated chunk payload")
+        if tag in (b"DIDX", b"DATA"):
+            if tag in chunks:
+                raise ValueError("duplicate media chunk")
+            chunks[tag] = memoryview(data)[pos:pos + size]
+        pos += size
+    if b"DIDX" not in chunks and b"DATA" not in chunks:
+        return
+    if b"DIDX" not in chunks or b"DATA" not in chunks:
+        raise ValueError("incomplete media chunks")
+    idx, payload = chunks[b"DIDX"], chunks[b"DATA"]
+    if len(idx) % 12:
+        raise ValueError("invalid DIDX size")
+    seen = set()
+    for media_id, offset, size in struct.iter_unpack("<III", idx):
+        if media_id in seen or not size or offset + size > len(payload):
+            raise ValueError("invalid DIDX entry")
+        seen.add(media_id)
+        yield media_id, bytes(payload[offset:offset + size])
+
+def command(args):
+    p = subprocess.run([str(a) for a in args], capture_output=True,
+                       text=True, encoding="utf-8", errors="replace")
+    if p.returncode:
+        raise RuntimeError(f"exit {p.returncode}: {p.stderr[-1500:]}")
+    return p.stdout
+
+def metadata(text):
+    result = {}
+    for key, label in (("sample_rate", "sample rate"),
+                       ("channels", "channels"),
+                       ("samples", "stream total samples"),
+                       ("loop_start", "loop start"), ("loop_end", "loop end")):
+        m = re.search(r"(?im)^\s*" + label + r"\s*:\s*(\d+)", text)
+        result[key] = int(m.group(1)) if m else None
+    return result
+
+def decode(path, row, out, decoder, ffmpeg, fmt):
+    try:
+        raw = command([decoder, "-m", path])
+        row.update(metadata(raw))
+        row["decoder_metadata"] = raw
+        target = out / "decoded" / (row["media_sha256"] + "." + fmt)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=out) as td:
+            wav = Path(td) / "decoded.wav"
+            command([decoder, "-i", "-o", wav, path])
+            if not wav.is_file() or wav.stat().st_size <= 44:
+                raise ValueError("empty decoded WAV")
+            if fmt == "wav":
+                wav.replace(target)
+            else:
+                tmp = Path(td) / ("decoded." + fmt)
+                codec = "flac" if fmt == "flac" else "libopus"
+                command([ffmpeg, "-nostdin", "-v", "error", "-y", "-i", wav,
+                         "-c:a", codec, tmp])
+                if not tmp.is_file() or tmp.stat().st_size == 0:
+                    raise ValueError("empty transcode")
+                tmp.replace(target)
+        row.update(status="decoded", output=target.relative_to(out).as_posix(),
+                   output_sha256=sha256(target), output_format=fmt)
+    except (OSError, ValueError, RuntimeError) as e:
+        row.update(status="decode_failed", error=str(e))
+
+def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
+         ffmpeg="ffmpeg", fmt="flac"):
+    source_root, out = source_root.resolve(), out.resolve()
+    if not source_root.is_dir():
+        raise ValueError("input directory does not exist")
+    if out == source_root or source_root in out.parents or out in source_root.parents:
+        raise ValueError("input and output must be separate directory trees")
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for path in sorted(source_root.rglob("*")):
+        if not path.is_file() or path.is_symlink():
+            continue
+        rel = path.relative_to(source_root).as_posix()
+        ext = path.suffix.lower()
+        split = re.search(r"\.(pck|bnk)\.7z\.\d+$", rel, re.I)
+        if ext not in (".wem", ".bnk", ".pck") and not split:
+            continue
+        native = source["path"] + "/" + rel
+        base = dict(game=source["game"], version=source["version"],
+                    repository=source["repository"], revision=source["revision"],
+                    native_path=native, source_sha256=sha256(path),
+                    category="unknown", evidence="local_bytes_revision_declared")
+        if ext == ".wem":
+            row = dict(base, media_id=path.stem, media_sha256=base["source_sha256"],
+                       status="inventoried", kind="loose_wem")
+            if convert:
+                decode(path, row, out, decoder, ffmpeg, fmt)
+            rows.append(row)
+        elif ext == ".bnk":
+            try:
+                items = list(bank_media(path.read_bytes()))
+                rows.append(dict(base, kind="bank", status="bank_indexed",
+                                 embedded_count=len(items)))
+                for media_id, data in items:
+                    digest = hashlib.sha256(data).hexdigest()
+                    row = dict(base, media_id=str(media_id), media_sha256=digest,
+                               kind="embedded_wem", status="inventoried",
+                               completeness="unknown_prefetch_possible")
+                    if convert:
+                        with tempfile.TemporaryDirectory(dir=out) as td:
+                            wem = Path(td) / (str(media_id) + ".wem")
+                            wem.write_bytes(data)
+                            decode(wem, row, out, decoder, ffmpeg, fmt)
+                    rows.append(row)
+            except (OSError, ValueError) as e:
+                rows.append(dict(base, kind="bank", status="bank_failed", error=str(e)))
+        else:
+            rows.append(dict(base, kind="archive_part" if split else "package",
+                             status="external_unpack_required"))
+    (out / "audio_manifest.json").write_text(
+        json.dumps({"schema_version": 1, "source": source, "entries": rows},
+                   indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with sqlite3.connect(out / "audio_resources.sqlite") as db:
+        db.execute("DROP TABLE IF EXISTS audio_entry")
+        db.execute("""CREATE TABLE audio_entry (
+            game TEXT NOT NULL, native_path TEXT NOT NULL, media_id TEXT,
+            kind TEXT NOT NULL, status TEXT NOT NULL, media_sha256 TEXT,
+            record_json TEXT NOT NULL)""")
+        db.executemany("INSERT INTO audio_entry VALUES (?,?,?,?,?,?,?)",
+                       [(r["game"], r["native_path"], r.get("media_id"),
+                         r["kind"], r["status"], r.get("media_sha256"),
+                         json.dumps(r, ensure_ascii=False)) for r in rows])
+        db.execute("CREATE INDEX ix_audio_game_path ON audio_entry(game,native_path)")
+        db.execute("CREATE INDEX ix_audio_media_hash ON audio_entry(media_sha256)")
+    return rows
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game", required=True)
+    parser.add_argument("--input", required=True, type=Path,
+                        help="Local source subtree matching catalog path")
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--convert", action="store_true")
+    parser.add_argument("--decoder", default="vgmstream-cli")
+    parser.add_argument("--ffmpeg", default="ffmpeg")
+    parser.add_argument("--format", choices=("wav", "flac", "opus"), default="flac")
+    args = parser.parse_args()
+    sources = json.loads((ROOT / "catalog/audio_sources.json").read_text(
+        encoding="utf-8"))["sources"]
+    source = next((s for s in sources if s["game"] == args.game), None)
+    if not source or source["game"] == "POKOPIA":
+        parser.error("unsupported or unidentified source")
+    rows = scan(source, args.input, args.out, args.convert, args.decoder,
+                args.ffmpeg, args.format)
+    counts = {}
+    for row in rows:
+        status = row["status"]
+        counts[status] = counts.get(status, 0) + 1
+    print(json.dumps(counts, sort_keys=True))
+    return int(not rows or any(r["status"].endswith("_failed") for r in rows))
+
+if __name__ == "__main__":
+    raise SystemExit(main())

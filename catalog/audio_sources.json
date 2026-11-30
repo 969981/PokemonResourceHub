@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "scope": "Git tree file counts, not tracks; BDSP counts observed in StreamingAssets tree 37bb8aa7db5aac954697fae6df5692a11668e994; no audio redistribution authorization recorded",
+  "sources": [
+    {
+      "game": "HOME",
+      "repository": "969981/PokeHome_Resources",
+      "version": "4.1.0",
+      "revision": "4db2f960050f19500eca5ac303b3a9c7a2adb4ea",
+      "path": "57b83ea8c0af21ef26e2519b9580b373_NCA/1/bin/sound",
+      "tree_sha": "a88ffaae9ae72bb0076404431d3777cb168952b6",
+      "inventory": {
+        "bnk": 4,
+        "wem": 0,
+        "pck": 1,
+        "pck_parts": 0
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "version": "1.0.2",
+      "revision": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/sound",
+      "tree_sha": "543406b4a50e52289c766dc8e94048c0532de7de",
+      "inventory": {
+        "bnk": 265,
+        "wem": 1134,
+        "pck": 0,
+        "pck_parts": 0
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "version": "1.3.2",
+      "revision": "2b2e39f2ae9e627d5d7d71ba2f1950a877dfd1cd",
+      "path": "v1.3.2/1/bin/sound",
+      "tree_sha": "0bd3472929b6f404e2ff6e06cb1b8d1e59bf446a",
+      "inventory": {
+        "bnk": 1283,
+        "wem": 0,
+        "pck": 0,
+        "pck_parts": 10
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "version": "1.3.0",
+      "revision": "321b2216f8d017f09e6b0decdf6bd6e2ce66e0c9",
+      "path": "1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/Audio/GeneratedSoundBanks/Switch",
+      "tree_sha": null,
+      "inventory": {
+        "bnk": 696,
+        "wem": 3241,
+        "pck": 0,
+        "pck_parts": 0
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "LA",
+      "repository": "969981/PLA_Resources",
+      "version": "1.1.1",
+      "revision": "1fa12f4ecf5f7025ed29af1eb0bdf5d5a4d74be0",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/sound/NX64",
+      "tree_sha": "954c51a47f7913123e071138d49315d3f9c01420",
+      "inventory": {
+        "bnk": 31,
+        "wem": 0,
+        "pck": 1,
+        "pck_parts": 7
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "version": "4.0.0",
+      "revision": "901afd2c1e088b9fbb6de3fe599c8c4e356468ef",
+      "path": "4.0.0/1/audio/wwise/bin",
+      "tree_sha": "a8fa20d4f525258ca7b557082be425f8eed38aeb",
+      "inventory": {
+        "bnk": 16,
+        "wem": 0,
+        "pck": 2,
+        "pck_parts": 16
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "version": "2.0.2",
+      "revision": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "v2.0.2/4a70b3ff963bfe412681185cea68bf55_NCA/1/audio/wwise",
+      "tree_sha": "ba5c65b18de6815a4b31b657ca991c2c18226745",
+      "inventory": {
+        "bnk": 15,
+        "wem": 0,
+        "pck": 1,
+        "pck_parts": 22
+      },
+      "status": "directory_inventory_only"
+    },
+    {
+      "game": "POKOPIA",
+      "repository": "969981/poko_resources",
+      "version": "2.0.1",
+      "revision": "e77afe020de790c84563638020e77925f0e698c4",
+      "path": "2.0.1/romfs/motor_asset_re/KIDS_PLATFORM_OUNCE",
+      "tree_sha": "31d1842b729f65d8625c78dc0d0f66da3ba50185",
+      "inventory": {
+        "bnk": 0,
+        "wem": 0,
+        "pck": 0,
+        "pck_parts": 0
+      },
+      "status": "container_unidentified"
+    }
+  ]
+}
