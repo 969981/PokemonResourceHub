@@ -23,3 +23,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: python encounters/audit_manifest.py
+      - run: python -m unittest discover -s encounters -p 'test_lgpe_pkl.py' -v
+      - run: python -m py_compile encounters/lgpe_native.py encounters/bdsp_object_inventory.py
