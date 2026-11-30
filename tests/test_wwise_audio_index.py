@@ -3,7 +3,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from tools.wwise_audio_index import pck_index, hirc_index, music_track_index, music_segment_candidate, playlist_candidate, switch_candidate
+from tools.wwise_audio_index import pck_index, hirc_index, music_track_index, music_segment_candidate, playlist_candidate, switch_candidate, transition_candidate
 from tools.import_audio_local import scan
 
 def chunk(tag, body):
@@ -160,3 +160,31 @@ class WwiseIndexTests(unittest.TestCase):
         self.assertEqual(switch_candidate(body[:-1], {300})["status"], "unresolved")
         empty = b"prefix" + struct.pack("<BIIBIIHH", 1, 0, 12, 0, 0, 1, 50, 100)
         self.assertEqual(switch_candidate(empty, set())["status"], "zero_depth_root_candidate")
+
+    def test_transition_suffix(self):
+        prefix = b"\x00" * 30
+        for version in (128, 145):
+            rule = struct.pack("<IIIII", 1, 1, 0xffffffff, 1, 0xffffffff)
+            # rule count, source count/id, destination count/id
+            rule += struct.pack("<iIiIIB", 100, 4, -10, 7, 0, 255)
+            rule += struct.pack("<iIiII", 200, 4, 0, 0, 0)
+            if version != 128:
+                rule += struct.pack("<H", 1)
+            rule += struct.pack("<HBBB", 0, 1, 0, 0)
+            body = prefix + rule
+            idx = transition_candidate(body, version, len(body), set())
+            self.assertEqual(idx["status"], "unique_rule_suffix_candidate")
+            self.assertEqual(idx["rules"][0]["source"]["fade_ms"], 100)
+            self.assertEqual(idx["rules"][0]["destination"]["fade_ms"], 200)
+            self.assertEqual(transition_candidate(body[:-1], version, len(body)-1, set())["status"], "unresolved")
+
+    def test_music_graph_keeps_media_domain(self):
+        data = chunk(b"BKHD", struct.pack("<II", 145, 100)) + chunk(
+            b"HIRC", struct.pack("<I", 3)
+            + record(4, 99, struct.pack("<BI", 1, 42))
+            + record(3, 42, struct.pack("<HIB", 0x0403, 55, 0))
+            + record(2, 55, struct.pack("<IBIIB", 0x40001, 2, 99, 20, 0)))
+        graph = hirc_index(data)["music_graph"]
+        self.assertEqual([e["relation"] for e in graph["edges"]], ["event_action", "play_target", "sound_media"])
+        self.assertEqual(graph["edges"][-1]["target_domain"], "media")
+        self.assertEqual(graph["edges"][-1]["status"], "payload_unverified")

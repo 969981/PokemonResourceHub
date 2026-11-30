@@ -242,6 +242,132 @@ def switch_candidate(body, local_music_ids):
                                    groups=groups, nodes=nodes))
     return candidates[0] if len(candidates) == 1 else dict(status="unresolved", candidate_count=len(candidates))
 
+def transition_candidate(body, version, stop, local_music):
+    """Find rule suffix using a known container boundary; prefix remains unparsed."""
+    candidates = []
+    dst_width = 24 if version == 128 else 26
+    for start in range(28, stop - 3):
+        count, = struct.unpack_from("<I", body, start)
+        if not 1 <= count <= (stop - start - 4) // 54:
+            continue
+        pos, rules = start + 4, []
+        for _ in range(count):
+            ids = []
+            for _ in range(2):
+                if pos + 4 > stop:
+                    break
+                n, = struct.unpack_from("<I", body, pos)
+                pos += 4
+                if not 1 <= n <= (stop - pos) // 4:
+                    break
+                ids.append([struct.unpack_from("<I", body, pos + 4*i)[0] for i in range(n)])
+                pos += n * 4
+            if len(ids) != 2 or pos + 22 + dst_width > stop:
+                break
+            fade, curve, offset, sync, cue, post = struct.unpack_from("<iIiIIB", body, pos)
+            pos += 21
+            dfade, dcurve, doffset, dcue, jump = struct.unpack_from("<iIiII", body, pos)
+            jump_type = struct.unpack_from("<H", body, pos + 20)[0] if version != 128 else None
+            entry, pre, match = struct.unpack_from("<HBB", body, pos + dst_width - 4)
+            pos += dst_width
+            alloc = body[pos]
+            pos += 1
+            if (curve > 9 or dcurve > 9 or sync > 9 or entry > 9
+                    or any(x not in (0, 1, 255) for x in (post, pre, match, alloc))):
+                break
+            transition = None
+            if alloc:
+                if pos + 30 > stop:
+                    break
+                seg, fi, fic, fio, fo, foc, foo, tpre, tpost = struct.unpack_from("<IiIiiIiBB", body, pos)
+                pos += 30
+                transition = dict(segment_id=seg, fade_in_ms=fi, fade_in_curve=fic,
+                                  fade_in_offset_ms=fio, fade_out_ms=fo, fade_out_curve=foc,
+                                  fade_out_offset_ms=foo, pre_entry_raw=tpre, post_exit_raw=tpost)
+            rules.append(dict(source_ids=ids[0], destination_ids=ids[1],
+                              source=dict(fade_ms=fade, curve=curve, offset_ms=offset,
+                                          sync_type=sync, cue_filter=cue, post_exit_raw=post),
+                              destination=dict(fade_ms=dfade, curve=dcurve, offset_ms=doffset,
+                                               cue_filter=dcue, jump_to_id=jump, jump_type=jump_type,
+                                               entry_type=entry, pre_entry_raw=pre, match_cue_raw=match),
+                              transition_object=transition))
+        if len(rules) == count and pos == stop:
+            candidates.append(dict(status="unique_rule_suffix_candidate", rule_offset=start, rules=rules))
+    if len(candidates) > 1:
+        anchored = []
+        for candidate in candidates:
+            start = candidate["rule_offset"]
+            anchors = []
+            for meter in range(1, start - 26):
+                grid, offset, tempo, beats, beat, flag, stingers = struct.unpack_from("<ddfBBBI", body, meter)
+                if (meter + 27 + 24*stingers != start or
+                        not (math.isfinite(grid) and 1 <= grid <= 1e8 and math.isfinite(offset)
+                             and abs(offset) <= 1e8 and 1 <= tempo <= 1000 and 1 <= beats <= 32
+                             and beat in (1, 2, 4, 8, 16, 32) and flag in (0, 1, 255))):
+                    continue
+                for child in range(1, meter - 3):
+                    count, = struct.unpack_from("<I", body, child)
+                    if child + 4 + 4*count != meter:
+                        continue
+                    if all(struct.unpack_from("<I", body, child + 4 + 4*i)[0] in local_music
+                           for i in range(count)):
+                        anchors.append(dict(child_offset=child, meter_offset=meter, child_count=count,
+                                            stinger_count=stingers))
+            if len(anchors) == 1:
+                candidate.update(status="anchored_rule_suffix_candidate", anchor=anchors[0])
+                anchored.append(candidate)
+        if len(anchored) == 1:
+            return anchored[0]
+    return candidates[0] if len(candidates) == 1 else dict(status="unresolved", candidate_count=len(candidates))
+
+
+def music_graph(index):
+    """Bank-local typed reference graph, not a resolved playback simulation."""
+    ids = {}
+    for obj in index["objects"]:
+        ids.setdefault(obj["id"], []).append(obj["type"])
+    edges = []
+    def add(source, target, relation, expected, evidence, **extra):
+        kinds = ids.get(target, [])
+        status = ("local" if len(kinds) == 1 and kinds[0] in expected else
+                  "external_or_missing" if not kinds else "ambiguous_or_wrong_type")
+        edges.append(dict(source_id=source, target_id=target, target_domain="object",
+                          relation=relation, status=status, evidence=evidence, **extra))
+    def media(source, target, relation, evidence):
+        edges.append(dict(source_id=source, target_id=target, target_domain="media",
+                          relation=relation, status="payload_unverified", evidence=evidence))
+    for e in index["event_edges"]:
+        add(e["event_id"], e["action_id"], "event_action", (3,), "parsed")
+    for a in index["action_targets"]:
+        if a["action_type"] == 0x0403 and not a["is_bus"]:
+            add(a["action_id"], a["target_id"], "play_target", (2,5,6,7,9,10,11,12,13), "parsed")
+    for s in index["sound_sources"]:
+        if s["media_id"] is not None:
+            media(s["sound_id"], s["media_id"], "sound_media", "parsed")
+    for t in index["music_tracks"]:
+        for s in t.get("sources", []):
+            media(t["track_id"], s["media_id"], "track_media", "parsed_prefix")
+        for c in t.get("clips", []):
+            if c["event_id"]:
+                add(t["track_id"], c["event_id"], "clip_event", (4,), "parsed_prefix",
+                    play_at_ms=c["play_at_ms"], subtrack_id=c["subtrack_id"])
+    for s in index["music_segments"]:
+        for child in s.get("children", []):
+            add(s["segment_id"], child, "segment_track", (11,), "suffix_candidate")
+    for p in index["music_playlists"]:
+        for n in p.get("nodes", []):
+            if n["segment_id"] and not n["child_count"]:
+                add(p["container_id"], n["segment_id"], "playlist_segment", (10,), "suffix_candidate",
+                    item_id=n["item_id"])
+    for s in index["music_switches"]:
+        for n in s.get("nodes", []):
+            if "target_id" in n:
+                add(s["container_id"], n["target_id"], "switch_target", (10,12,13), "suffix_candidate",
+                    tree_node=n["index"])
+    return dict(scope="bank_local", playback_simulated=False, edges=edges,
+                relation_counts=dict(Counter(e["relation"] for e in edges)),
+                status_counts=dict(Counter(e["status"] for e in edges)))
+
 def hirc_index(data):
     c = chunks(data)
     head = c.get(b"BKHD")
@@ -249,7 +375,7 @@ def hirc_index(data):
         raise ValueError("missing BKHD")
     version, bank_id = struct.unpack_from("<II", head)
     result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[],
-                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[], music_playlists=[], music_switches=[])
+                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[], music_playlists=[], music_switches=[], music_transitions=[])
     hirc = c.get(b"HIRC")
     if hirc is None:
         return result
@@ -312,9 +438,14 @@ def hirc_index(data):
     local_music = {oid for oid, kinds in ids.items() if len(kinds) == 1 and kinds[0] in (10, 12, 13)}
     for oid, kind, body in container_bodies:
         if kind == 13:
-            result["music_playlists"].append(dict(container_id=oid, **playlist_candidate(body, local_segments)))
+            candidate = playlist_candidate(body, local_segments)
+            result["music_playlists"].append(dict(container_id=oid, **candidate))
         else:
-            result["music_switches"].append(dict(container_id=oid, **switch_candidate(body, local_music)))
+            candidate = switch_candidate(body, local_music)
+            result["music_switches"].append(dict(container_id=oid, **candidate))
+        if "prefix_unparsed_bytes" in candidate:
+            trans = transition_candidate(body, version, candidate["prefix_unparsed_bytes"], local_music)
+            result["music_transitions"].append(dict(container_id=oid, **trans))
     for oid, body in segment_bodies:
         result["music_segments"].append(dict(segment_id=oid, **music_segment_candidate(body, version, local_tracks)))
     for edge in result["event_edges"]:
@@ -341,6 +472,7 @@ def hirc_index(data):
                 sound_id=sound["sound_id"], media_id=sound["media_id"],
                 stream_type=sound["stream_type"],
                 status="direct_reference_media_presence_unverified"))
+    result["music_graph"] = music_graph(result)
     result["type_counts"] = dict(Counter(str(o["type"]) for o in result["objects"]))
     return result
 

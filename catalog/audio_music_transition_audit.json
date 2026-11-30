@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "method": "Independent byte reader, container suffix boundary and variable source/destination rule arrays; two ambiguous ZA candidates anchored by local children/meter/stinger fields.",
+  "banks": [
+    {
+      "game": "LGPE/common",
+      "git_blob": "ae2d259670db136ef5f44644bbcef2bcfd4ff22f",
+      "version": 128,
+      "containers": 92,
+      "rule_candidates": 92,
+      "rules": 96,
+      "transition_objects": 0
+    },
+    {
+      "game": "LGPE/event",
+      "git_blob": "a67bb56e54ea1078645ac6b49c42a9869b56448b",
+      "version": 128,
+      "containers": 35,
+      "rule_candidates": 35,
+      "rules": 35,
+      "transition_objects": 0
+    },
+    {
+      "game": "SWSH",
+      "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70",
+      "version": 128,
+      "containers": 188,
+      "rule_candidates": 188,
+      "rules": 232,
+      "transition_objects": 1
+    },
+    {
+      "game": "LA",
+      "git_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085",
+      "version": 135,
+      "containers": 218,
+      "rule_candidates": 218,
+      "rules": 520,
+      "transition_objects": 11
+    },
+    {
+      "game": "ZA",
+      "git_blob": "83d01ffb97ac5fefe12e2e50ac3d1648d6baf54f",
+      "version": 145,
+      "containers": 484,
+      "rule_candidates": 484,
+      "rules": 1714,
+      "transition_objects": 15
+    }
+  ],
+  "za_anchored": [
+    {
+      "id": 613864064,
+      "offset": 212,
+      "rules": 674,
+      "child_offset": 33,
+      "meter_offset": 185,
+      "children": 37,
+      "rejected_offset": 46460
+    },
+    {
+      "id": 576114002,
+      "offset": 125,
+      "rules": 74,
+      "child_offset": 38,
+      "meter_offset": 98,
+      "children": 14,
+      "rejected_offset": 1157
+    }
+  ],
+  "limitations": [
+    "Candidate prefix not fully parsed",
+    "No runtime selection or audio render",
+    "Python CI pending"
+  ]
+}
