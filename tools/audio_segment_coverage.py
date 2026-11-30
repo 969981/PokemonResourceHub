@@ -108,3 +108,31 @@ def assess(report):
                 blocker_counts=dict(Counter(b for r in results for b in r["blockers"])),
                 segments=results,files_reverified=False,original_playback_verified=False,
                 coverage_kind="static_conservative_all_subtracks")
+
+
+def static_contexts(coverage,gain_db):
+    """Explicit uniform preview gain, never an inferred original gain."""
+    if not math.isfinite(gain_db) or not -120<=gain_db<=24:
+        raise ValueError("invalid preview gain")
+    return {r["segment_object_key"]:dict(**r["source_formats"][0],
+                gains_db={str(k):gain_db for k in r["track_object_keys"]})
+            for r in coverage["segments"] if r["status"]=="static_candidate"}
+
+
+def main():
+    import argparse,json
+    from pathlib import Path
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audit",type=Path)
+    p.add_argument("--uniform-preview-gain-db",type=float)
+    a=p.parse_args()
+    try:
+        r=assess(json.loads(a.audit.read_text(encoding="utf-8")))
+        if a.uniform_preview_gain_db is not None:
+            r=static_contexts(r,a.uniform_preview_gain_db)
+    except (ValueError,KeyError,TypeError,OSError) as exc:
+        p.error(str(exc))
+    print(json.dumps(r,indent=2,allow_nan=False))
+
+if __name__=="__main__":
+    main()
