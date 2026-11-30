@@ -4,6 +4,7 @@ from collections import Counter
 import json
 from pathlib import Path
 from lgpe_native import HERE,native,digest
+from lgpe_form_audit import correlate_forms
 
 def parse_appearance(raw):
     f=native.FlatReader(raw)
@@ -51,7 +52,8 @@ def run(source, output):
             raise ValueError("source mismatch: "+name)
         return raw
     rows=parse_appearance(read("poke_appearance_list.bin"))
-    result={"schema":1,"rows":rows,"record_count":len(rows),"distinct_field0":len({r["field0"] for r in rows}),"distinct_field0_field1":len({(r["field0"],r["field1"]) for r in rows}),"field2_counts":dict(Counter(r["field2"] for r in rows)),"personal_gender_correlation":correlate(rows,read("personal_total.bin"))}
+    personal=read("personal_total.bin")
+    result={"schema":2,"rows":rows,"record_count":len(rows),"distinct_field0":len({r["field0"] for r in rows}),"distinct_field0_field1":len({(r["field0"],r["field1"]) for r in rows}),"field2_counts":dict(Counter(r["field2"] for r in rows)),"personal_gender_correlation":correlate(rows,personal),"personal_form_correlation":correlate_forms(rows,personal)}
     with output.open("x",encoding="utf-8") as f:
         json.dump(result,f,indent=2)
         f.write("\n")
