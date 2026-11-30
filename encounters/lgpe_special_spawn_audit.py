@@ -1,6 +1,7 @@
 """Static special-species distribution audit; does not infer spawn rules."""
 from collections import Counter
 from lgpe_difference_audit import reference_slots
+from lgpe_sky_signature import groups
 
 TARGETS=(6,113,144,145,146,149)
 MEDIA=("Ground","Water","OldRod","GoodRod","SuperRod","Sky")
@@ -40,6 +41,7 @@ def profile(tables,mapping,reference):
     def signature(s):
         return sorted((k[0],r["level_min"],r["level_max"],r["crossover_flags"]) for k,rs in direct.items() if k[1]==s for r in rs)
     return {"status":"static_reference_pattern_only",
+            "road_sky_signatures":groups(tables,mapping,reference),
             "native_positive_sky_zone_rows":sky_rows,
             "native_positive_sky_locations":sorted(sky),
             "species":result,

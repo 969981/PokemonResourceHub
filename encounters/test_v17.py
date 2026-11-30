@@ -2,7 +2,7 @@ import unittest
 from lgpe_special_spawn_audit import profile, MEDIA
 
 def table():
-    t={"ZoneID":1}
+    t={"ZoneID":1,"TrainerRankMin":0,"TrainerRankMax":0,"SkySpawnAllowed":True,"SkySpawnCountMax":3,"SkySpawnDuration":150,"SkyTableEncounterRate":2,"SkyTableRandChanceTotal":100}
     for m in MEDIA:
         t.update({m+"Table":[],m+"TableLevelMin":3,m+"TableLevelMax":56})
     t["SkyTable"]=[{"Species":16,"Form":0,"Probability":1}]

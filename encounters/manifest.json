@@ -1041,6 +1041,24 @@
       "bytes": 25568,
       "git_blob": "a9b264911fa5ff72913af861f318146155f3f5dc",
       "kind": "native_area_debug_index"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/pokemon/table/poke_appearance_list.bin",
+      "bytes": 3860,
+      "git_blob": "977412ada64da77ff6abe048001035f7e17b924c",
+      "kind": "native_appearance_candidate"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/pokelib/personal/personal_total.bin",
+      "bytes": 82320,
+      "git_blob": "acbf72f76cc1bcf0fb3cdb57ef9cd8cef6f91b25",
+      "kind": "native_personal_reference"
     }
   ],
   "snapshot_audit": {
