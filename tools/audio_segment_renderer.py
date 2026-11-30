@@ -1,0 +1,114 @@
+"""Explicitly opted-in reference reconstruction of simple Normal MusicSegments.
+
+Uses the wwiser TXTP clip timing convention. Not verified against game runtime.
+No automatic repeat, event dispatch, state, automation, or inherited gain.
+"""
+import math
+from collections import defaultdict
+from pathlib import Path
+import wave
+if __package__:
+    from .audio_render_plan import ms_to_frame, plan
+    from .audio_pcm_render import digest
+else:
+    from audio_render_plan import ms_to_frame, plan
+    from audio_pcm_render import digest
+
+
+def clip_timing(clip,rate,source_frames):
+    """No-repeat subset: positive begin trim and negative end trim."""
+    play,begin,end,duration=(clip[k] for k in ("play_at_ms","begin_trim_ms",
+                                             "end_trim_ms","source_duration_ms"))
+    if not all(math.isfinite(v) for v in (play,begin,end,duration)):
+        raise ValueError("nonfinite native timing")
+    if begin<0 or end>0:
+        raise ValueError("repeat extension unsupported")
+    if duration<=0 or begin>=duration+end:
+        raise ValueError("empty native clip")
+    declared=ms_to_frame(duration,rate)
+    if abs(declared-source_frames)>1:
+        raise ValueError("native source duration disagrees with PCM")
+    first=ms_to_frame(begin,rate)
+    last=min(source_frames,ms_to_frame(duration+end,rate))
+    at=ms_to_frame(play+begin,rate)
+    if first>=last:
+        raise ValueError("empty sample interval")
+    return dict(source_start=first,at=at,frames=last-first)
+
+
+def segment_plan(report,segment_key,source_map,gains_db,rate,channels,
+                 *,accept_reference=False,loop_cues=False):
+    """Build a preview plan only when all child clips have explicit local PCM/gain."""
+    if not accept_reference:
+        raise ValueError("reference reconstruction requires explicit opt-in")
+    c=report["music_composition"]
+    def rows(table,key):
+        return [r for r in c[table] if r["object_key"]==key]
+    segments=rows("segments",segment_key)
+    if len(segments)!=1 or segments[0]["status"]!="unique_suffix_candidate":
+        raise ValueError("unresolved segment")
+    s=segments[0]
+    duration=ms_to_frame(s["duration_ms"],rate)
+    entry=ms_to_frame(s["entry_ms"],rate)
+    exit=ms_to_frame(s["exit_ms"],rate)
+    if not 0<=entry<exit<=duration:
+        raise ValueError("invalid entry/exit cues")
+    markers=rows("markers",segment_key)
+    for mid,expected in ((0x0298DF12,entry),(0x5BBBD648,exit)):
+        matched=[m for m in markers if m["marker_id"]==mid]
+        if len(matched)!=1 or ms_to_frame(matched[0]["position_ms"],rate)!=expected:
+            raise ValueError("ambiguous or inconsistent entry/exit marker")
+    if rows("stingers",segment_key):
+        raise ValueError("segment stingers require runtime context")
+    children=rows("children",segment_key)
+    keys=[r["target_object_key"] for r in children]
+    if not keys or None in keys or len(set(keys))!=len(keys):
+        raise ValueError("unresolved or duplicate child track")
+    if set(gains_db)!=set(keys):
+        raise ValueError("explicit gain required for every child track")
+    clips=[]; paths={}; metadata={}; evidence=[]
+    for key in keys:
+        tracks=rows("tracks",key)
+        if len(tracks)!=1:
+            raise ValueError("missing or ambiguous track")
+        track=tracks[0]
+        node=track.get("parameter_node",{})
+        if node.get("status")!="standard_subset_exact_end" or node.get("track_type")!="Normal":
+            raise ValueError("only exact-end Normal track supported")
+        if track.get("automation_status")!="parsed" or track.get("automation_count")!=0 or rows("automation",key):
+            raise ValueError("clip automation unsupported")
+        if any(node.get(field) for field in ("state_properties","state_groups","rtpc_curves","effects","metadata","property_ranges")):
+            raise ValueError("dynamic or ranged track parameters unsupported")
+        # Explicit gain may represent a user-supplied preview choice, not inherited gain.
+        for clip in rows("clips",key):
+            if clip["association_status"]!="unique_source" or clip.get("event_id"):
+                raise ValueError("unresolved or event clip")
+            sha=clip.get("payload_sha256")
+            if clip.get("payload_status")!="decoded" or not sha or sha not in source_map:
+                raise ValueError("decoded payload identity required")
+            src=source_map[sha]
+            if sha not in metadata:
+                path=Path(src["path"]).resolve()
+                pcm_hash=digest(path)
+                if pcm_hash!=src["wav_sha256"]:
+                    raise ValueError("PCM WAV identity mismatch")
+                with wave.open(str(path),"rb") as w:
+                    if (w.getframerate(),w.getnchannels(),w.getsampwidth(),w.getcomptype())!=(rate,channels,2,"NONE"):
+                        raise ValueError("PCM format mismatch")
+                    metadata[sha]=dict(rate=rate,channels=channels,frames=w.getnframes())
+                paths[sha]=str(path)
+            timing=clip_timing(clip,rate,metadata[sha]["frames"])
+            if timing["at"]+timing["frames"]<=0 or timing["at"]>=duration:
+                raise ValueError("clip outside segment")
+            clips.append(dict(source=sha,gain_db=gains_db[key],**timing))
+            evidence.append(dict(track_object_key=key,clip_index=clip["clip_index"],
+                                 media_sha256=sha,wav_sha256=src["wav_sha256"],**timing))
+    if not clips:
+        raise ValueError("no playable clips")
+    loop=[entry,exit] if loop_cues else None
+    plan(rate,channels,duration,metadata,clips,loop)
+    return dict(rate=rate,channels=channels,frames=duration,sources=paths,clips=clips,
+                loop_frames=loop,reference_evidence=dict(segment_object_key=segment_key,
+                entry_frame=entry,exit_frame=exit,clip_timing=evidence,
+                loop_is_user_selected=bool(loop_cues),original_playback_verified=False,
+                inherited_gain_calculated=False))
