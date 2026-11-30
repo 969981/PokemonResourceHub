@@ -110,7 +110,7 @@ def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
             candidate.replace(target)
         row.update(status="decoded", output=target.relative_to(out).as_posix(),
                    output_sha256=sha256(target), output_format=fmt)
-    except (OSError, ValueError, RuntimeError) as e:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
         row.update(status="decode_failed", error=str(e))
 
 def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
