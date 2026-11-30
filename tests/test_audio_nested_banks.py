@@ -1,3 +1,4 @@
+from contextlib import closing
 import hashlib
 import io
 import sqlite3
@@ -65,7 +66,7 @@ class NestedBankTests(unittest.TestCase):
                           entries=[dict(media_id="1",status="container_verified",payload_evidence=[primary])],
                           nested_bank_inventory=nested)
             write_audit(report,out)
-            with sqlite3.connect(out/"multi_package_bgm_audit.sqlite") as db:
+            with closing(sqlite3.connect(out/"multi_package_bgm_audit.sqlite")) as db:
                 for table,count in (("nested_bank",3),("nested_candidate",2),("payload",2),("primary_candidate",1)):
                     self.assertEqual(db.execute("SELECT count(*) FROM "+table).fetchone()[0],count)
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
