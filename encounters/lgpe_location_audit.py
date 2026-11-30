@@ -6,6 +6,7 @@ import re
 from lgpe_native import HERE, native, digest
 from lgpe_zone_crosswalk import join
 import lgpe_pkl
+from lgpe_difference_audit import detail
 
 TEXT_BLOB = "fcc53b900833a3ccbe8b9a1e2015b4732e083da5"
 REF_BLOBS = {"p":"f3b8995289a4c7b8b365c5d8b7b9f599fd55304e","e":"1100bf54b859a2e0555087194708ceac27348130"}
@@ -106,7 +107,7 @@ def run(source,pkhex,output):
         raise ValueError("wrong PKHeX text blob")
     count,debug=parse_debug(read("area_zone_name_table.bin","native_area_debug_index"))
     zone=native.tbl_labels(read("ZoneNameHashTable.tbl","native_zone_index"))
-    out={"schema":1,"debug_areas":count,"debug_zones":len(debug),"editions":{}}
+    out={"schema":2,"debug_areas":count,"debug_zones":len(debug),"editions":{}}
     for e,v in (("p","gp"),("e","ge")):
         raw=read("encount_data_"+e+".bin","native")
         doc=native.encounters(raw)
@@ -114,7 +115,9 @@ def run(source,pkhex,output):
         ref=(pkhex/f"PKHeX.Core/Resources/legality/wild/Gen7/encounter_{v}.pkl").read_bytes()
         if digest(ref)!=REF_BLOBS[e]:
             raise ValueError("wrong PKHeX reference blob")
-        out["editions"][e]={"mapping":rows,"audit":audit(doc["tables"],rows,lgpe_pkl.decode(ref))}
+        reference=lgpe_pkl.decode(ref)
+        out["editions"][e]={"mapping":rows,"audit":audit(doc["tables"],rows,reference),
+                            "difference_detail":detail(doc["tables"],rows,reference)}
     with output.open("x",encoding="utf-8") as f:
         json.dump(out,f,indent=2,ensure_ascii=False)
         f.write("\n")
