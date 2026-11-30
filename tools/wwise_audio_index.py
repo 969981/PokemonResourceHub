@@ -1,5 +1,6 @@
 """Strict little-endian AKPK and HIRC inventory for modern Wwise banks."""
 import struct
+import math
 from collections import Counter
 
 def chunks(data):
@@ -16,6 +17,59 @@ def chunks(data):
         pos += size
     return result
 
+def music_track_index(body, version):
+    """Parse only versioned source/playlist prefix, not the entire HIRC object."""
+    if version not in (128, 135, 145):
+        raise ValueError("unsupported music track version")
+    if len(body) < 9:
+        raise ValueError("short music track prefix")
+    flags = body[0]
+    count, = struct.unpack_from("<I", body, 1)
+    pos = 5
+    if count > (len(body) - pos) // 14:
+        raise ValueError("music source count exceeds object")
+    sources = []
+    for _ in range(count):
+        plugin, stream, source, mem, bits = struct.unpack_from("<IBIIB", body, pos)
+        pos += 14
+        if plugin & 15 != 1 or stream not in (0, 1, 2):
+            raise ValueError("unsupported music source plugin or storage mode")
+        sources.append(dict(plugin_id=plugin, stream_type=stream, source_id=source,
+                            media_id=source, in_memory_media_size=mem, source_bits=bits))
+    if pos + 4 > len(body):
+        raise ValueError("missing music playlist count")
+    count, = struct.unpack_from("<I", body, pos)
+    pos += 4
+    width = 40 if version == 128 else 44
+    if count > (len(body) - pos) // width:
+        raise ValueError("music playlist count exceeds object")
+    clips = []
+    source_ids = {s["source_id"] for s in sources}
+    for _ in range(count):
+        track_id, source_id = struct.unpack_from("<II", body, pos)
+        event_id = None if version == 128 else struct.unpack_from("<I", body, pos + 8)[0]
+        play, begin, end, duration = struct.unpack_from("<4d", body, pos + width - 32)
+        if not all(math.isfinite(x) for x in (play, begin, end, duration)):
+            raise ValueError("nonfinite music timeline value")
+        status = ("local_source" if source_id in source_ids and source_id != 0 else
+                  "event_reference" if not source_id and event_id else "unresolved")
+        clips.append(dict(subtrack_id=track_id, source_id=source_id, event_id=event_id,
+                          play_at_ms=play, begin_trim_ms=begin, end_trim_ms=end,
+                          source_duration_ms=duration, status=status))
+        pos += width
+    subtracks = None
+    if count:
+        if pos + 4 > len(body):
+            raise ValueError("missing subtrack count")
+        subtracks, = struct.unpack_from("<I", body, pos)
+        pos += 4
+    if pos + 4 > len(body):
+        raise ValueError("missing clip automation count")
+    automation_count, = struct.unpack_from("<I", body, pos)
+    return dict(flags=flags, sources=sources, clips=clips, subtrack_count=subtracks,
+                automation_count=automation_count, parsed_prefix_bytes=pos + 4,
+                status="source_playlist_prefix_parsed")
+
 def hirc_index(data):
     c = chunks(data)
     head = c.get(b"BKHD")
@@ -23,7 +77,7 @@ def hirc_index(data):
         raise ValueError("missing BKHD")
     version, bank_id = struct.unpack_from("<II", head)
     result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[],
-                  action_targets=[], sound_sources=[], direct_play_edges=[])
+                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[])
     hirc = c.get(b"HIRC")
     if hirc is None:
         return result
@@ -40,6 +94,11 @@ def hirc_index(data):
             raise ValueError("invalid HIRC length")
         result["objects"].append(dict(id=oid, type=kind, offset=pos, size=size))
         body = hirc[pos + 9:end]
+        if kind == 11 and version in (128, 135, 145):
+            try:
+                result["music_tracks"].append(dict(track_id=oid, **music_track_index(body, version)))
+            except (ValueError, struct.error) as e:
+                result["music_tracks"].append(dict(track_id=oid, status="unresolved", error=str(e)))
         if kind == 3 and version in (128, 135, 145):
             if len(body) >= 7:
                 action_type, target, flags = struct.unpack_from("<HIB", body)

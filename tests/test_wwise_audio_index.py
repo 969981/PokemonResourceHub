@@ -3,7 +3,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from tools.wwise_audio_index import pck_index, hirc_index
+from tools.wwise_audio_index import pck_index, hirc_index, music_track_index
 from tools.import_audio_local import scan
 
 def chunk(tag, body):
@@ -79,3 +79,37 @@ class WwiseIndexTests(unittest.TestCase):
             b"HIRC", struct.pack("<I", 1) +
             record(2, 55, struct.pack("<IBIIB", 0x40001, 2, 1234, 20, 0)))
         self.assertEqual(hirc_index(data)["sound_sources"], [])
+
+    def test_music_track_v128(self):
+        source = struct.pack("<IBIIB", 0x110001, 2, 123, 100, 0)
+        clip = struct.pack("<II4d", 0, 123, -10., 10., -5., 1000.)
+        body = struct.pack("<BI", 0, 1) + source + struct.pack("<I", 1) + clip + struct.pack("<II", 1, 0)
+        idx = music_track_index(body, 128)
+        self.assertEqual(idx["sources"][0]["media_id"], 123)
+        self.assertEqual(idx["clips"][0]["play_at_ms"], -10.)
+        self.assertEqual(idx["clips"][0]["end_trim_ms"], -5.)
+        self.assertEqual(idx["clips"][0]["status"], "local_source")
+        self.assertIsNone(idx["clips"][0]["event_id"])
+
+    def test_music_track_event_and_two_sources(self):
+        sources = b"".join(struct.pack("<IBIIB", 0x20001, stream, sid, 100, 0)
+                           for sid, stream in [(123, 2), (456, 1)])
+        clips = struct.pack("<III4d", 0, 456, 0, 0., 0., 0., 100.) + struct.pack(
+            "<III4d", 0, 0, 999, 90., 0., 0., 0.)
+        body = struct.pack("<BI", 0, 2) + sources + struct.pack("<I", 2) + clips + struct.pack("<II", 1, 0)
+        idx = music_track_index(body, 145)
+        self.assertEqual([s["media_id"] for s in idx["sources"]], [123, 456])
+        self.assertEqual([c["status"] for c in idx["clips"]], ["local_source", "event_reference"])
+        self.assertEqual(idx["clips"][1]["event_id"], 999)
+        bank = chunk(b"BKHD", struct.pack("<II", 145, 100)) + chunk(
+            b"HIRC", struct.pack("<I", 1) + record(11, 88, body))
+        self.assertEqual(hirc_index(bank)["music_tracks"][0]["track_id"], 88)
+        with self.assertRaises(ValueError):
+            music_track_index(body[:-1], 145)
+        with self.assertRaises(ValueError):
+            music_track_index(body, 999)
+
+    def test_music_track_rejects_noncodec(self):
+        body = struct.pack("<BI", 0, 1) + struct.pack("<IBIIB", 0x20002, 2, 123, 100, 0) + struct.pack("<II", 0, 0)
+        with self.assertRaises(ValueError):
+            music_track_index(body, 145)
