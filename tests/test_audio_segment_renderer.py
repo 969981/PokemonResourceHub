@@ -81,3 +81,15 @@ class SegmentRendererTests(unittest.TestCase):
             report["music_composition"]["markers"].append(report["music_composition"]["markers"][0])
             with self.assertRaises(ValueError):
                 segment_plan(report,1,mapping,{2:0.,3:0.},1000,1,accept_reference=True)
+
+    def test_changed_source_after_plan(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); report,mapping=fixture(root)
+            p=segment_plan(report,1,mapping,{2:0.,3:0.},1000,1,accept_reference=True)
+            source=Path(next(iter(mapping.values()))["path"])
+            raw=bytearray(source.read_bytes())
+            raw[-1]^=1
+            source.write_bytes(raw)
+            with self.assertRaisesRegex(ValueError,"planned source WAV identity mismatch"):
+                render(p,root/"mix.wav")
+            self.assertFalse((root/"mix.wav").exists())
