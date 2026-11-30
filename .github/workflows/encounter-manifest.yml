@@ -1,0 +1,25 @@
+name: Encounter manifest audit
+on:
+  pull_request:
+    paths:
+      - 'encounters/**'
+      - '.github/workflows/encounter-manifest.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'encounters/**'
+      - '.github/workflows/encounter-manifest.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: encounters
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python encounters/audit_manifest.py

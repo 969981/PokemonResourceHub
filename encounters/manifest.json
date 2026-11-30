@@ -3,6 +3,54 @@
   "scope": "pinned code/documentation snapshots and source metadata; game payloads not imported",
   "snapshots": [
     {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "commit": "9f4f1fffc210919fd1ee0fa1362476ca52293e30",
+      "path": "docs/bdsp/ExtractionPipeline.md",
+      "destination": "encounters/upstream/BDSP/docs/bdsp/ExtractionPipeline.md",
+      "source_git_blob": "41d5c8c05d27e30df5f24a6f9b0661e9188ece96"
+    },
+    {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "commit": "9f4f1fffc210919fd1ee0fa1362476ca52293e30",
+      "path": "scripts/bdsp_unpack.py",
+      "destination": "encounters/upstream/BDSP/scripts/bdsp_unpack.py",
+      "source_git_blob": "03123cf856f3c39920d6297e9537da77713c0d4f"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/scripts/gamedata-crosscheck/verify_pknx_encounters.py",
+      "destination": "encounters/upstream/LGPE/scripts/gamedata-crosscheck/verify_pknx_encounters.py",
+      "source_git_blob": "54690d9ad5747a7142ee02d378b05806eb476112"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/src/lgpe_research/encounter_weights.py",
+      "destination": "encounters/upstream/LGPE/src/lgpe_research/encounter_weights.py",
+      "source_git_blob": "34d57539e7561b37e7a588566735c8aa6e842a30"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/src/lgpe_research/gamedata_decode.py",
+      "destination": "encounters/upstream/LGPE/src/lgpe_research/gamedata_decode.py",
+      "source_git_blob": "21aed7afd385af50524dada8c7e8d788c74e40ef"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/tests/test_encounter_weights.py",
+      "destination": "encounters/upstream/LGPE/tests/test_encounter_weights.py",
+      "source_git_blob": "974d744de832c8be2d666f39e38e1c8a0405aabb"
+    },
+    {
       "game": "PKHeX",
       "repository": "969981/SV_Resources",
       "commit": "467842db0625c0299abad37fcfe8f9bd5e9d1810",
@@ -33,6 +81,22 @@
       "path": "docs/research/v1.1.1/encounter-native-export.md",
       "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-native-export.md",
       "source_git_blob": "c1b49fe5fe3fd7cf8a0ea1409b5bd97b39c3827f"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "docs/research/v1.1.1/encounter-pkl-read-edit.md",
+      "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-pkl-read-edit.md",
+      "source_git_blob": "34447f1e26ffc20b4515933ede8a3be30c705272"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "docs/research/v1.1.1/encounter-static-gifts.md",
+      "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-static-gifts.md",
+      "source_git_blob": "beb3be8128b37e1cd7d0ac40f702b3d2b288b3e6"
     },
     {
       "game": "PLA",
@@ -187,6 +251,38 @@
       "source_git_blob": "d8f0a7d1acd250a9b6072ac03bc0ef16969654e4"
     },
     {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/NativeRaidExporter.cs",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/NativeRaidExporter.cs",
+      "source_git_blob": "32d1b13c2ff07be1fb63320a786446bd3fd397a3"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/pkNX.EncounterCLI.csproj",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/pkNX.EncounterCLI.csproj",
+      "source_git_blob": "ac6e07fe65600921affa2f0d6b8e401508958867"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/Program.cs",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/Program.cs",
+      "source_git_blob": "c5829177e305d2741fc727e140cd14172f7c138b"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/ResourcesShim.cs",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/ResourcesShim.cs",
+      "source_git_blob": "7a3e76bb7002e5b272a3de31f5b6792dc564f748"
+    },
+    {
       "game": "SWSH",
       "repository": "969981/SWSH_Resources",
       "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
@@ -262,6 +358,30 @@
       "game": "ZA",
       "repository": "969981/ZA_Resources",
       "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/research/v2.0.2/za-encounter-activation-conditions.md",
+      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-activation-conditions.md",
+      "source_git_blob": "7e6943ee55faba99ef8055c301dc624157e8bd8c"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/research/v2.0.2/za-encounter-crosswalk-v2.0.2.md",
+      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-crosswalk-v2.0.2.md",
+      "source_git_blob": "27bbf712a762ef72cd1dc7f8737557c8b4cbaccf"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/research/v2.0.2/za-encounter-resource-formats.md",
+      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-resource-formats.md",
+      "source_git_blob": "c54a1498cb78629f2019b29ba97d699656115946"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
       "path": "docs/workflows/za-encounter-pkl.md",
       "destination": "encounters/upstream/ZA/docs/workflows/za-encounter-pkl.md",
       "source_git_blob": "66a05c769c290bce129ebd8fa9ecbf4625a885d3"
@@ -321,78 +441,6 @@
       "path": "tests/test_za_pkl_tool.py",
       "destination": "encounters/upstream/ZA/tests/test_za_pkl_tool.py",
       "source_git_blob": "88a3f9605ee5a52d8c621a9c2dec6582ab9e3ffe"
-    },
-    {
-      "game": "SV",
-      "repository": "969981/SV_Resources",
-      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
-      "path": "tools/pkNX/pkNX.EncounterCLI/NativeRaidExporter.cs",
-      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/NativeRaidExporter.cs",
-      "source_git_blob": "32d1b13c2ff07be1fb63320a786446bd3fd397a3"
-    },
-    {
-      "game": "SV",
-      "repository": "969981/SV_Resources",
-      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
-      "path": "tools/pkNX/pkNX.EncounterCLI/Program.cs",
-      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/Program.cs",
-      "source_git_blob": "c5829177e305d2741fc727e140cd14172f7c138b"
-    },
-    {
-      "game": "SV",
-      "repository": "969981/SV_Resources",
-      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
-      "path": "tools/pkNX/pkNX.EncounterCLI/ResourcesShim.cs",
-      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/ResourcesShim.cs",
-      "source_git_blob": "7a3e76bb7002e5b272a3de31f5b6792dc564f748"
-    },
-    {
-      "game": "SV",
-      "repository": "969981/SV_Resources",
-      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
-      "path": "tools/pkNX/pkNX.EncounterCLI/pkNX.EncounterCLI.csproj",
-      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/pkNX.EncounterCLI.csproj",
-      "source_git_blob": "ac6e07fe65600921affa2f0d6b8e401508958867"
-    },
-    {
-      "game": "ZA",
-      "repository": "969981/ZA_Resources",
-      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
-      "path": "docs/research/v2.0.2/za-encounter-resource-formats.md",
-      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-resource-formats.md",
-      "source_git_blob": "c54a1498cb78629f2019b29ba97d699656115946"
-    },
-    {
-      "game": "ZA",
-      "repository": "969981/ZA_Resources",
-      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
-      "path": "docs/research/v2.0.2/za-encounter-crosswalk-v2.0.2.md",
-      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-crosswalk-v2.0.2.md",
-      "source_git_blob": "27bbf712a762ef72cd1dc7f8737557c8b4cbaccf"
-    },
-    {
-      "game": "ZA",
-      "repository": "969981/ZA_Resources",
-      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
-      "path": "docs/research/v2.0.2/za-encounter-activation-conditions.md",
-      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-activation-conditions.md",
-      "source_git_blob": "7e6943ee55faba99ef8055c301dc624157e8bd8c"
-    },
-    {
-      "game": "PLA",
-      "repository": "969981/PLA_Resources",
-      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
-      "path": "docs/research/v1.1.1/encounter-pkl-read-edit.md",
-      "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-pkl-read-edit.md",
-      "source_git_blob": "34447f1e26ffc20b4515933ede8a3be30c705272"
-    },
-    {
-      "game": "PLA",
-      "repository": "969981/PLA_Resources",
-      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
-      "path": "docs/research/v1.1.1/encounter-static-gifts.md",
-      "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-static-gifts.md",
-      "source_git_blob": "beb3be8128b37e1cd7d0ac40f702b3d2b288b3e6"
     }
   ],
   "unavailable": [],
@@ -819,6 +867,114 @@
       "git_blob": "092009f53ccfb323791b9df3555ea34b360bce1a",
       "bytes": 60304,
       "kind": "native_locator_index"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/field/param/encount/encount_data_e.bin",
+      "bytes": 27848,
+      "git_blob": "67183414881792637cb3971277e0aec58ee2c3b2",
+      "kind": "native"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/field/param/encount/encount_data_p.bin",
+      "bytes": 27848,
+      "git_blob": "35b25e6ea50d4beb52e96d1c64822487bb95336a",
+      "kind": "native"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/script_event_data/event_encount.bin",
+      "bytes": 640,
+      "git_blob": "3036b147740e3080c7cbb9faa3dd3d2c918f90c6",
+      "kind": "native"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/script_event_data/add_poke.bin",
+      "bytes": 512,
+      "git_blob": "5dbf017cb2b460a78e7b7005052a6b9695ab6b4e",
+      "kind": "native"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/script_event_data/field_trade_data.bin",
+      "bytes": 880,
+      "git_blob": "9f4961ea7bf9137ef248599a31a0f32ba261b947",
+      "kind": "native"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/decoded/1.0.2/romfs/bin/field/param/encount/encount_data_e.json",
+      "bytes": 269788,
+      "git_blob": "70594584d6b4496b47ebfc7603b512fae98ccabc",
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/decoded/1.0.2/romfs/bin/field/param/encount/encount_data_p.json",
+      "bytes": 269778,
+      "git_blob": "f74b8b546ea2f91a39c437fa1eccaa8f02e1c045",
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/decoded/1.0.2/romfs/bin/script_event_data/add_poke.json",
+      "bytes": 12442,
+      "git_blob": "419ba00edfc25ed50145bf74ef7abc645ed1539e",
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/decoded/1.0.2/romfs/bin/script_event_data/event_encount.json",
+      "bytes": 13637,
+      "git_blob": "0382ac616c9095293db539408dff6be171ce2dd4",
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "LGPE",
+      "repository": "969981/LGPE_Resources",
+      "commit": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+      "path": "LGPE-Research/decoded/1.0.2/romfs/bin/script_event_data/field_trade_data.json",
+      "bytes": 15780,
+      "git_blob": "2ab8f39693bd4ccb14082b746f633238fe848270",
+      "kind": "derived_or_audit"
+    },
+    {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "commit": "9f4f1fffc210919fd1ee0fa1362476ca52293e30",
+      "path": "1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/Dpr/masterdatas",
+      "bytes": 449274,
+      "git_blob": "c2d291092b95212d18761ee79161df2af4ef3947",
+      "kind": "native_container_candidate"
+    },
+    {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "commit": "9f4f1fffc210919fd1ee0fa1362476ca52293e30",
+      "path": "1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UnderGround/masterdata",
+      "bytes": 12629,
+      "git_blob": "e4e9210422aad2dd5c5ace444aad0abe06f3cc95",
+      "kind": "native_container_candidate"
     }
   ],
   "snapshot_audit": {
