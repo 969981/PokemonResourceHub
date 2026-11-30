@@ -13,6 +13,9 @@ on:
       convert:
         type: boolean
         default: false
+      resume:
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -28,6 +31,7 @@ jobs:
       GAME: ${{ inputs.game }}
       FORMAT: ${{ inputs.format }}
       CONVERT: ${{ inputs.convert }}
+      RESUME: ${{ inputs.resume }}
       HOME_ROOT: ${{ vars.HOME_AUDIO_ROOT }}
       SWSH_ROOT: ${{ vars.SWSH_AUDIO_ROOT }}
       LA_ROOT: ${{ vars.LA_AUDIO_ROOT }}
@@ -46,7 +50,14 @@ jobs:
           test -n "$src" && test -d "$src"
           test -n "$OUTPUT_ROOT" && test -d "$OUTPUT_ROOT"
           out="$OUTPUT_ROOT/$GAME-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [[ "$RESUME" == true ]]; then
+            [[ "$CONVERT" == true ]] || exit 2
+            out="$OUTPUT_ROOT/resume-$GAME-$FORMAT"
+            # Do not summarize an old report when a new run fails before writing one.
+            rm -f -- "$out/multi_package_bgm_audit.json"
+          fi
           args=(--game "$GAME" --input "$src" --out "$out" --format "$FORMAT")
+          if [[ "$RESUME" == true ]]; then args+=(--resume); fi
           if [[ "$CONVERT" == true ]]; then args+=(--convert); fi
           rc=0
           python3 tools/audio_multi_packages.py "${args[@]}" || rc=$?
@@ -58,6 +69,8 @@ jobs:
           print("## Package BGM audit",r["game"])
           print("Packages:",len(r["packages"]))
           print("Declared media:",r["declared_media"])
+          for key,count in sorted(r.get("conversion_summary",{}).items()):
+              print(f"- {key}: {count}")
           for status,count in sorted(r["status_counts"].items()):
               print(f"- {status}: {count}")
           PY
