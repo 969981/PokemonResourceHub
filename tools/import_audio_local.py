@@ -12,8 +12,10 @@ from pathlib import Path
 
 if __package__:
     from .wwise_audio_index import pck_index, hirc_index
+    from .audio_split_archive import split_groups, recover
 else:
     from wwise_audio_index import pck_index, hirc_index
+    from audio_split_archive import split_groups, recover
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -99,7 +101,7 @@ def decode(path, row, out, decoder, ffmpeg, fmt):
         row.update(status="decode_failed", error=str(e))
 
 def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
-         ffmpeg="ffmpeg", fmt="flac"):
+         ffmpeg="ffmpeg", fmt="flac", unpack=False, sevenzip="7z"):
     source_root, out = source_root.resolve(), out.resolve()
     if not source_root.is_dir():
         raise ValueError("input directory does not exist")
@@ -107,19 +109,7 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
         raise ValueError("input and output must be separate directory trees")
     out.mkdir(parents=True, exist_ok=True)
     rows = []
-    for path in sorted(source_root.rglob("*")):
-        if not path.is_file() or path.is_symlink():
-            continue
-        rel = path.relative_to(source_root).as_posix()
-        ext = path.suffix.lower()
-        split = re.search(r"\.(pck|bnk)\.7z\.\d+$", rel, re.I)
-        if ext not in (".wem", ".bnk", ".pck") and not split:
-            continue
-        native = source["path"] + "/" + rel
-        base = dict(game=source["game"], version=source["version"],
-                    repository=source["repository"], revision=source["revision"],
-                    native_path=native, source_sha256=sha256(path),
-                    category="unknown", evidence="local_bytes_revision_declared")
+    def process(path, base, ext):
         if ext == ".wem":
             row = dict(base, media_id=path.stem, media_sha256=base["source_sha256"],
                        status="inventoried", kind="loose_wem")
@@ -178,8 +168,49 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
                         rows.append(row)
             except (OSError, ValueError) as e:
                 rows.append(dict(base, kind="package", status="package_failed", error=str(e)))
-        else:
-            rows.append(dict(base, kind="archive_part", status="external_unpack_required"))
+    paths = sorted(p for p in source_root.rglob("*")
+                   if p.is_file() and not p.is_symlink())
+    def provenance(path):
+        return dict(game=source["game"], version=source["version"],
+                    repository=source["repository"], revision=source["revision"],
+                    native_path=source["path"] + "/" + path.relative_to(source_root).as_posix(),
+                    source_sha256=sha256(path), category="unknown",
+                    evidence="local_bytes_revision_declared")
+    groups = split_groups(paths)
+    volume_paths = {p for parts in groups.values() for _, p in parts}
+    for path in paths:
+        if path in volume_paths:
+            continue
+        if path.suffix.lower() in (".wem", ".bnk", ".pck"):
+            process(path, provenance(path), path.suffix.lower())
+    for logical, parts in groups.items():
+        lineage = []
+        for number, path in parts:
+            row = dict(provenance(path), kind="archive_part",
+                       status="archive_part_indexed" if unpack else "external_unpack_required",
+                       volume=number, size=path.stat().st_size)
+            rows.append(row)
+            lineage.append(dict(volume=number, native_path=row["native_path"],
+                                sha256=row["source_sha256"], size=row["size"]))
+        if not unpack:
+            continue
+        base = dict(game=source["game"], version=source["version"],
+                    repository=source["repository"], revision=source["revision"],
+                    native_path=source["path"] + "/" + logical.relative_to(source_root).as_posix(),
+                    category="unknown", evidence="reconstructed_from_local_archive_volumes",
+                    archive_parts=lineage)
+        try:
+            if logical.exists():
+                raise ValueError("both restored file and split archive present; remove ambiguity")
+            with tempfile.TemporaryDirectory(dir=out) as td:
+                target = Path(td) / logical.name
+                restored = recover(parts, logical.name, target, sevenzip)
+                base.update(source_sha256=sha256(target), archive_member=restored["member"],
+                            restored_size=restored["size"])
+                rows.append(dict(base, kind="archive", status="archive_restored"))
+                process(target, base, logical.suffix.lower())
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
+            rows.append(dict(base, kind="archive", status="archive_failed", error=str(e)))
     (out / "audio_manifest.json").write_text(
         json.dumps({"schema_version": 1, "source": source, "entries": rows},
                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -204,6 +235,8 @@ def main():
                         help="Local source subtree matching catalog path")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--convert", action="store_true")
+    parser.add_argument("--unpack", action="store_true", help="Recover split .7z packages locally")
+    parser.add_argument("--sevenzip", default="7z")
     parser.add_argument("--decoder", default="vgmstream-cli")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--format", choices=("wav", "flac", "opus"), default="flac")
@@ -214,7 +247,7 @@ def main():
     if not source or source["game"] == "POKOPIA":
         parser.error("unsupported or unidentified source")
     rows = scan(source, args.input, args.out, args.convert, args.decoder,
-                args.ffmpeg, args.format)
+                args.ffmpeg, args.format, args.unpack, args.sevenzip)
     counts = {}
     for row in rows:
         status = row["status"]

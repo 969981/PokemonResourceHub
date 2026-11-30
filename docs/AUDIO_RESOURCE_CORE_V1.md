@@ -36,3 +36,17 @@ The local importer now reads modern little-endian AKPK table layouts (20/24-byte
 HIRC indexing records object IDs/types and offsets; for observed versions 128/135/145, the exact one-byte event action count and corresponding u32 IDs are checked against locally present Action objects. Action targets, music segment/track source links, external banks and runtime state selection remain unresolved. See catalog/audio_bgm_audit.json for actual byte-derived counts. HOME uses ordinary sound objects in its sampled BGM bank. The SV/ZA 56-byte LooseMedia package is empty; large Stream packages have not been tested here. No raw music data is committed.
 
 Format references: https://github.com/bnnm/wwiser-utils/blob/master/scripts/wwise_pck_extractor.bms and https://github.com/bnnm/wwiser/blob/master/doc/WWISER.md . The implementation is independent Python code, not a copy of the extractor.
+
+## V1.2 — local split archive reconstruction
+
+Add --unpack --sevenzip /path/to/7z to recover .pck.7z.001 or .bnk.7z.001 groups with 7-Zip. Parts must be contiguous, nonempty and consistently sized. The single expected member is selected from the technical listing, tested with 7z t and streamed to a controlled temporary path. The extracted byte count is checked against the listing and a 16 GiB ceiling. No archive path is written directly to the filesystem. All original volume paths, SHA256 values and sizes, archive member name and reconstructed file SHA256 are retained on each resulting package/bank row.
+
+Do not pass a source directory containing both reconstructed and split representations of the same file. 7-Zip is optional for inventory and required for --unpack. A missing executable or incomplete archive is reported as archive_failed. Real game archives have not been executed; synthetic tests include an actual split archive when 7-Zip is available.
+
+Example:
+```sh
+python tools/import_audio_local.py --game HOME --input /path/to/local/sound --out build/audio/HOME --convert --format flac
+python tools/import_audio_local.py --game ZA --input /path/to/local/audio/wwise --out build/audio/ZA --unpack --convert --format opus
+```
+
+This remains local-only. No game audio is downloaded or published by CI.
