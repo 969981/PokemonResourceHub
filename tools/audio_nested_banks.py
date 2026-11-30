@@ -3,8 +3,10 @@ import struct
 from collections import Counter
 if __package__:
     from .audio_media_evidence import Slice, classify
+    from .wwise_audio_index import hirc_index
 else:
     from audio_media_evidence import Slice, classify
+    from wwise_audio_index import hirc_index
 
 
 def bank_index(stream):
@@ -21,7 +23,7 @@ def bank_index(stream):
         start = pos+8
         if start+length > size:
             raise ValueError("bank chunk exceeds bounds")
-        if tag in (b"BKHD", b"DIDX", b"DATA"):
+        if tag in (b"BKHD", b"DIDX", b"DATA", b"HIRC"):
             if tag in chunks:
                 raise ValueError("duplicate bank chunk")
             chunks[tag] = (start, length)
@@ -30,7 +32,23 @@ def bank_index(stream):
         raise ValueError("missing bank header")
     stream.seek(chunks[b"BKHD"][0])
     version, bank_id = struct.unpack("<II", stream.read(8))
-    result = dict(bank_version=version, bank_id=str(bank_id), media=[])
+    result = dict(bank_version=version, bank_id=str(bank_id), media=[], hirc_status="absent")
+    if b"HIRC" in chunks:
+        try:
+            if version not in (128, 135, 145):
+                raise ValueError("unsupported HIRC version")
+            metadata = bytearray()
+            for tag in (b"BKHD", b"HIRC"):
+                offset, length = chunks[tag]
+                if length > 64*1024*1024:
+                    raise ValueError("metadata chunk exceeds 64 MiB limit")
+                stream.seek(offset)
+                metadata.extend(struct.pack("<4sI", tag, length))
+                metadata.extend(stream.read(length))
+            result["hirc"] = hirc_index(metadata)
+            result["hirc_status"] = "indexed"
+        except (ValueError, struct.error) as exc:
+            result.update(hirc_status="failed", hirc_error=str(exc))
     if b"DIDX" not in chunks and b"DATA" not in chunks:
         return result
     if version not in (128, 135, 145):
@@ -67,7 +85,12 @@ def inventory(paths, package_entries, declared):
                 try:
                     indexed = bank_index(Slice(stream, e["offset"], e["size"]))
                     row.update(bank_id=indexed["bank_id"], bank_version=indexed["bank_version"],
-                               media_count=len(indexed["media"]), media=[])
+                               media_count=len(indexed["media"]), media=[], hirc_status=indexed["hirc_status"],
+                               media_ids=[m["media_id"] for m in indexed["media"]])
+                    if "hirc" in indexed:
+                        row["hirc"] = indexed["hirc"]
+                    if "hirc_error" in indexed:
+                        row["hirc_error"] = indexed["hirc_error"]
                     row["bank_id_matches_package"] = row["bank_id"] == str(e["media_id"])
                     for m in indexed["media"]:
                         if m["media_id"] not in wanted:
