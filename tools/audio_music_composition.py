@@ -27,7 +27,7 @@ def build(primary, nested, graph, rows):
             raise ValueError("composition bank scope mismatch")
         banks[b["bank_key"]]=matches[0]["hirc"]
     tables={k:[] for k in ("tracks","sources","clips","segments","children","markers",
-                            "stingers","containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs","state_instances","bus_parameters","bus_chains")}
+                            "stingers","containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs","state_instances","bus_parameters","bus_chains","bus_ducking")}
     diagnostics=Counter()
     primary_media={int(r["media_id"]):r for r in rows}
     def object_key(bank,oid,types):
@@ -49,6 +49,12 @@ def build(primary, nested, graph, rows):
             if key is not None:
                 add("bus_parameters",key,b)
                 bus_nodes[key]=(bid,b)
+                for i,d in enumerate(b.get("ducking",[])):
+                    candidates=local[bid,d["bus_id"]]
+                    target=candidates[0]["object_key"] if len(candidates)==1 and candidates[0]["object_type"] in (8,18) else None
+                    add("bus_ducking",key,d,duck_index=i,target_object_key=target,
+                        resolution="local_candidate" if target is not None else "unresolved",
+                        effective_gain_calculated=False)
         for t in h.get("music_tracks",[]):
             key=object_key(bid,t["track_id"],{11})
             if key is None:
@@ -171,7 +177,7 @@ def build(primary, nested, graph, rows):
 def write_composition(db, composition):
     """Link every row to its bank-scoped event object; preserve raw parser evidence."""
     for name in ("tracks","sources","clips","segments","children","markers","stingers",
-                 "containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs","state_instances","bus_parameters","bus_chains"):
+                 "containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs","state_instances","bus_parameters","bus_chains","bus_ducking"):
         table="composition_"+name
         db.execute(f"""CREATE TABLE {table}(ordinal INTEGER PRIMARY KEY,
                    object_key INTEGER NOT NULL REFERENCES event_object,
