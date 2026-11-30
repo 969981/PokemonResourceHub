@@ -33,7 +33,7 @@ class AudioTests(unittest.TestCase):
             inp.mkdir()
             (inp / "123.wem").write_bytes(b"synthetic")
             (inp / "Stream.pck.7z.001").write_bytes(b"synthetic archive")
-            (inp / "BGM.bnk").write_bytes(chunk(b"BKHD", b"test"))
+            (inp / "BGM.bnk").write_bytes(chunk(b"BKHD", struct.pack("<II", 145, 1)))
             out = root / "out"
             source = dict(game="TEST", version="0", repository="local", revision="fixture", path="sound")
             rows = scan(source, inp, out)

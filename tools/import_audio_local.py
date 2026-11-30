@@ -9,6 +9,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+if __package__:
+    from .wwise_audio_index import pck_index, hirc_index
+else:
+    from wwise_audio_index import pck_index, hirc_index
+
 ROOT = Path(__file__).resolve().parents[1]
 
 def sha256(path):
@@ -122,9 +127,11 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
             rows.append(row)
         elif ext == ".bnk":
             try:
-                items = list(bank_media(path.read_bytes()))
+                data = path.read_bytes()
+                items = list(bank_media(data))
+                index = hirc_index(data)
                 rows.append(dict(base, kind="bank", status="bank_indexed",
-                                 embedded_count=len(items)))
+                                 embedded_count=len(items), hirc=index))
                 for media_id, data in items:
                     digest = hashlib.sha256(data).hexdigest()
                     row = dict(base, media_id=str(media_id), media_sha256=digest,
@@ -138,9 +145,40 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
                     rows.append(row)
             except (OSError, ValueError) as e:
                 rows.append(dict(base, kind="bank", status="bank_failed", error=str(e)))
+        elif ext == ".pck":
+            try:
+                with path.open("rb") as stream:
+                    entries = pck_index(stream)
+                    rows.append(dict(base, kind="package", status="package_indexed",
+                                     entry_count=len(entries)))
+                    for entry in entries:
+                        stream.seek(entry["offset"])
+                        row = dict(base, **entry, kind="package_" + entry["section"],
+                                   status="inventoried")
+                        # Stream to a temporary file, preserving package lineage.
+                        with tempfile.TemporaryDirectory(dir=out) as td:
+                            suffix = ".bnk" if entry["section"] == "bank" else ".wem"
+                            media = Path(td) / (entry["media_id"] + suffix)
+                            digest = hashlib.sha256()
+                            left = entry["size"]
+                            with media.open("wb") as f:
+                                while left:
+                                    block = stream.read(min(left, 1024 * 1024))
+                                    if not block:
+                                        raise ValueError("short package payload")
+                                    digest.update(block)
+                                    f.write(block)
+                                    left -= len(block)
+                            row["media_sha256"] = digest.hexdigest()
+                            if entry["section"] == "bank":
+                                row["hirc"] = hirc_index(media.read_bytes())
+                            elif convert:
+                                decode(media, row, out, decoder, ffmpeg, fmt)
+                        rows.append(row)
+            except (OSError, ValueError) as e:
+                rows.append(dict(base, kind="package", status="package_failed", error=str(e)))
         else:
-            rows.append(dict(base, kind="archive_part" if split else "package",
-                             status="external_unpack_required"))
+            rows.append(dict(base, kind="archive_part", status="external_unpack_required"))
     (out / "audio_manifest.json").write_text(
         json.dumps({"schema_version": 1, "source": source, "entries": rows},
                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

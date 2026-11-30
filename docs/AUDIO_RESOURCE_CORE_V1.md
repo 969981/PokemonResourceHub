@@ -28,3 +28,11 @@ Current catalog/redistribution.json authorizes derived images and associated met
 - A03: real local decode acceptance, audio duration, loop and hash verification; tool version capture.
 - A04: native HIRC/event/cue mapping, music/cry/SFX categories, dynamic segments and game editions.
 - A05: Pokopia container investigation and authorized publication review.
+
+## V1.1 — package and HIRC indexing
+
+The local importer now reads modern little-endian AKPK table layouts (20/24-byte entries), retaining section, numeric media/language ID, offset, block size, size and original package hash. Direct packages are streamed through temporary files and can be decoded with the existing local conversion option. Embedded banks inside packages expose HIRC metadata; nested DIDX extraction remains pending. Unrecognized variants fail visibly rather than signature-carving. Split .7z volumes still require local reconstruction with 7-Zip; pass the restored PCK in the matching local subtree and retain the original volume manifest independently. A restored file is not proof of the original checkout revision.
+
+HIRC indexing records object IDs/types and offsets; for observed versions 128/135/145, the exact one-byte event action count and corresponding u32 IDs are checked against locally present Action objects. Action targets, music segment/track source links, external banks and runtime state selection remain unresolved. See catalog/audio_bgm_audit.json for actual byte-derived counts. HOME uses ordinary sound objects in its sampled BGM bank. The SV/ZA 56-byte LooseMedia package is empty; large Stream packages have not been tested here. No raw music data is committed.
+
+Format references: https://github.com/bnnm/wwiser-utils/blob/master/scripts/wwise_pck_extractor.bms and https://github.com/bnnm/wwiser/blob/master/doc/WWISER.md . The implementation is independent Python code, not a copy of the extractor.
