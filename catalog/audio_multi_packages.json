@@ -1,0 +1,452 @@
+{
+  "schema_version": 1,
+  "sources": [
+    {
+      "game": "HOME",
+      "version": "4.1.0",
+      "repository": "969981/PokeHome_Resources",
+      "revision": "4db2f960050f19500eca5ac303b3a9c7a2adb4ea",
+      "source_root": "57b83ea8c0af21ef26e2519b9580b373_NCA/1/bin/sound",
+      "tree_sha": "a88ffaae9ae72bb0076404431d3777cb168952b6",
+      "bank": {
+        "path": "NX64/wwise/bank/BGM.bnk",
+        "size": 1933,
+        "git_blob": "c3a20c2541ad48ff359a10285b8be75182779add"
+      },
+      "packages": [
+        {
+          "name": "Stream.pck",
+          "archive": false,
+          "files": [
+            {
+              "path": "NX64/wwise/bank/Stream.pck",
+              "size": 65475933,
+              "git_blob": "f5e9d268f8eb321a0ab9cda0aab55227ef579939"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "game": "SWSH",
+      "version": "1.3.2",
+      "repository": "969981/SWSH_Resources",
+      "revision": "2b2e39f2ae9e627d5d7d71ba2f1950a877dfd1cd",
+      "source_root": "v1.3.2/1/bin/sound",
+      "tree_sha": "0bd3472929b6f404e2ff6e06cb1b8d1e59bf446a",
+      "bank": {
+        "path": "NX64/wwise/bank/BGM.bnk",
+        "size": 706646,
+        "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70"
+      },
+      "packages": [
+        {
+          "name": "Stream.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.001",
+              "size": 94371840,
+              "git_blob": "6044c1749f09a5973228a6c61fe96104886979c8"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.002",
+              "size": 94371840,
+              "git_blob": "0a7aa68a0abcf85aacd649211d0a63d0253b97fa"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.003",
+              "size": 94371840,
+              "git_blob": "81a1cdf64173295fc4f0d5b3db057bd831c81c95"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.004",
+              "size": 94371840,
+              "git_blob": "3c94a5087069d9157ce9fe89d228c9a7c1698b87"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.005",
+              "size": 94371840,
+              "git_blob": "8719af7916c5eabd4578c869060916447c120bc6"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.006",
+              "size": 94371840,
+              "git_blob": "e4289f53703716ef4ef4cb413204e92076552956"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.007",
+              "size": 94371840,
+              "git_blob": "e00ac6858085c81452203a79d960a44b021c6608"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.008",
+              "size": 94371840,
+              "git_blob": "d2bfdfad00b5523b6f6f1e9be1f2e59b3594e0f7"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.009",
+              "size": 94371840,
+              "git_blob": "9f14356b90cf756fe1a5bc52425529470129091b"
+            },
+            {
+              "path": "NX64/wwise/bank/Stream.pck.7z.010",
+              "size": 90822567,
+              "git_blob": "b29002875491f0df59549e47764f467326f288b6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "game": "LA",
+      "version": "1.1.1",
+      "repository": "969981/PLA_Resources",
+      "revision": "1fa12f4ecf5f7025ed29af1eb0bdf5d5a4d74be0",
+      "source_root": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/sound/NX64",
+      "tree_sha": "954c51a47f7913123e071138d49315d3f9c01420",
+      "bank": {
+        "path": "wwise/bank/BGM.bnk",
+        "size": 284072,
+        "git_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085"
+      },
+      "packages": [
+        {
+          "name": "Default.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "wwise/bank/Default.pck.7z.001",
+              "size": 94371840,
+              "git_blob": "a9230ab9e9a15dc83a561aadf4d709285918e0f3"
+            },
+            {
+              "path": "wwise/bank/Default.pck.7z.002",
+              "size": 94371840,
+              "git_blob": "b724c67f64d454b5aa08f0988e61f77d86295fbb"
+            },
+            {
+              "path": "wwise/bank/Default.pck.7z.003",
+              "size": 94371840,
+              "git_blob": "7d78c456526539f054e014824920b59de9d0de74"
+            },
+            {
+              "path": "wwise/bank/Default.pck.7z.004",
+              "size": 94371840,
+              "git_blob": "bca46116fcf88021295e5ff436f7cb97b2152f82"
+            },
+            {
+              "path": "wwise/bank/Default.pck.7z.005",
+              "size": 94371840,
+              "git_blob": "48053356e6f2d0263dbd271e14203871c4861f1f"
+            },
+            {
+              "path": "wwise/bank/Default.pck.7z.006",
+              "size": 94371840,
+              "git_blob": "cb4bcf7e83a266c69e408b25cb90dec6c9a1a9dc"
+            },
+            {
+              "path": "wwise/bank/Default.pck.7z.007",
+              "size": 72393633,
+              "git_blob": "4b8782dbebace099ec99f14561a6492df1124a83"
+            }
+          ]
+        },
+        {
+          "name": "LooseMedia.pck",
+          "archive": false,
+          "files": [
+            {
+              "path": "wwise/bank/LooseMedia.pck",
+              "size": 56,
+              "git_blob": "33df38955e1b0ebf42cb56292eacdaba9ac33803"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "game": "SV",
+      "version": "4.0.0",
+      "repository": "969981/SV_Resources",
+      "revision": "901afd2c1e088b9fbb6de3fe599c8c4e356468ef",
+      "source_root": "4.0.0/1/audio/wwise/bin",
+      "tree_sha": "a8fa20d4f525258ca7b557082be425f8eed38aeb",
+      "bank": {
+        "path": "Switch/BGM.bnk",
+        "size": 1198252,
+        "git_blob": "887f82f4251469f995eb8eb601bd643ce4dec7fd"
+      },
+      "packages": [
+        {
+          "name": "LooseMedia.pck",
+          "archive": false,
+          "files": [
+            {
+              "path": "Switch/LooseMedia.pck",
+              "size": 56,
+              "git_blob": "33df38955e1b0ebf42cb56292eacdaba9ac33803"
+            }
+          ]
+        },
+        {
+          "name": "Patch00.pck",
+          "archive": false,
+          "files": [
+            {
+              "path": "Switch/Patch00.pck",
+              "size": 56,
+              "git_blob": "33df38955e1b0ebf42cb56292eacdaba9ac33803"
+            }
+          ]
+        },
+        {
+          "name": "SDC0.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "Switch/SDC0.pck.7z.001",
+              "size": 94371840,
+              "git_blob": "8827da9d110f8bd4ce5267eb0b6b1e31d2927475"
+            },
+            {
+              "path": "Switch/SDC0.pck.7z.002",
+              "size": 81168484,
+              "git_blob": "14488b1b3bba9189272232dd1ca7f70002eb5cf5"
+            }
+          ]
+        },
+        {
+          "name": "SDC2.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "Switch/SDC2.pck.7z.001",
+              "size": 94371840,
+              "git_blob": "eec892bb2bb4e094ac647da7ec596d08c1d16501"
+            },
+            {
+              "path": "Switch/SDC2.pck.7z.002",
+              "size": 94371840,
+              "git_blob": "7d4e0c92433063909cf5dab84eeeb546a98d224a"
+            },
+            {
+              "path": "Switch/SDC2.pck.7z.003",
+              "size": 94371840,
+              "git_blob": "18a910de92f03009785b2d768100762be106a0c2"
+            },
+            {
+              "path": "Switch/SDC2.pck.7z.004",
+              "size": 78228164,
+              "git_blob": "d06ecd17adb810cda3e42648bcc7a64361cc6b18"
+            }
+          ]
+        },
+        {
+          "name": "Stream.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "Switch/Stream.pck.7z.001",
+              "size": 94371840,
+              "git_blob": "060f7758144188982133fa859aa8844b887874f6"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.002",
+              "size": 94371840,
+              "git_blob": "89f25984f14adf3677cb54102de42c08f0e60d39"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.003",
+              "size": 94371840,
+              "git_blob": "50b8d9d3e20d41d8dafe6fdc2d9fbe14e9690e0f"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.004",
+              "size": 94371840,
+              "git_blob": "1371484b6db112e6986a4d56d110595cd1791c5e"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.005",
+              "size": 94371840,
+              "git_blob": "93926f099239a8f5bf13565cb8972077c74660a9"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.006",
+              "size": 94371840,
+              "git_blob": "997130bb26ce9b56ed605ed0030055d455ebd98f"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.007",
+              "size": 94371840,
+              "git_blob": "cb02054034ebf3d2e4b094123a96cf611c445c78"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.008",
+              "size": 94371840,
+              "git_blob": "2d2649604160e76546e573d7fa3a83dcb7b31bcf"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.009",
+              "size": 94371840,
+              "git_blob": "5a00b5ea0edb2a6d40358ec5d04a74cf8a75399b"
+            },
+            {
+              "path": "Switch/Stream.pck.7z.010",
+              "size": 185849,
+              "git_blob": "7962cbbbc3e8b9fe262c3bae4ad1c5cc0db22d59"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "game": "ZA",
+      "version": "2.0.2",
+      "repository": "969981/ZA_Resources",
+      "revision": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "source_root": "v2.0.2/4a70b3ff963bfe412681185cea68bf55_NCA/1/audio/wwise",
+      "tree_sha": "ba5c65b18de6815a4b31b657ca991c2c18226745",
+      "bank": {
+        "path": "bin/Switch/BGM.bnk",
+        "size": 974814,
+        "git_blob": "83d01ffb97ac5fefe12e2e50ac3d1648d6baf54f"
+      },
+      "packages": [
+        {
+          "name": "LooseMedia.pck",
+          "archive": false,
+          "files": [
+            {
+              "path": "bin/Switch/LooseMedia.pck",
+              "size": 56,
+              "git_blob": "33df38955e1b0ebf42cb56292eacdaba9ac33803"
+            }
+          ]
+        },
+        {
+          "name": "Stream.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "bin/Switch/Stream.pck.7z.001",
+              "size": 47185920,
+              "git_blob": "e7d5dcf47eb9f039f75c7e56aa567e577db3bc25"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.002",
+              "size": 47185920,
+              "git_blob": "6c134ce41ec114f47fee0f33946ce6b42e893b72"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.003",
+              "size": 47185920,
+              "git_blob": "6d4811f95d095517477b51ef2625904156b87b65"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.004",
+              "size": 47185920,
+              "git_blob": "066754e8b54733a570f1f5aafb90773e193d1c84"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.005",
+              "size": 47185920,
+              "git_blob": "e9d715cbfcd63c69b8e73d1fb3d77fec10ee3330"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.006",
+              "size": 47185920,
+              "git_blob": "80cf3a6e3c7c685449027fc9ba421f6abb39bf6e"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.007",
+              "size": 47185920,
+              "git_blob": "225dda36deef5ffcf61d7a8e2fa7c2ec6befd837"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.008",
+              "size": 47185920,
+              "git_blob": "ae603ba20b804410985e7fc6e2c511984cd8ed2b"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.009",
+              "size": 47185920,
+              "git_blob": "0806e0ad267b5c3d129f85eab7a752069316786e"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.010",
+              "size": 47185920,
+              "git_blob": "98e0665ded165330fc4440981285ec20c8c1f41b"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.011",
+              "size": 47185920,
+              "git_blob": "5e421cd3bc5be34c306c501336b86054add41b40"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.012",
+              "size": 47185920,
+              "git_blob": "5027e0fd400ee5c44511c3d92b913017bcd07252"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.013",
+              "size": 47185920,
+              "git_blob": "35990490269db6f6f5d8428ef43e8dd2bf5e799c"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.014",
+              "size": 47185920,
+              "git_blob": "9b7127d94f416453f7fa4512db40cb743396b2ac"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.015",
+              "size": 47185920,
+              "git_blob": "9716ec9dff936f5c5096043d8d95bb4d833163fa"
+            },
+            {
+              "path": "bin/Switch/Stream.pck.7z.016",
+              "size": 33065288,
+              "git_blob": "f4dbda9b05223131a8ebaaeaf8ff1e18df659dca"
+            }
+          ]
+        },
+        {
+          "name": "Stream_dlc.pck",
+          "archive": true,
+          "files": [
+            {
+              "path": "bin/Switch/Stream_dlc.pck.7z.001",
+              "size": 47185920,
+              "git_blob": "904dfa3428f44572dd9eb8c1c5be125396a1f5be"
+            },
+            {
+              "path": "bin/Switch/Stream_dlc.pck.7z.002",
+              "size": 47185920,
+              "git_blob": "02eb35d79271d954abee085c8ab2683ebea5a4f6"
+            },
+            {
+              "path": "bin/Switch/Stream_dlc.pck.7z.003",
+              "size": 47185920,
+              "git_blob": "763663427037114e1d921f7b54e43314fa00aa3d"
+            },
+            {
+              "path": "bin/Switch/Stream_dlc.pck.7z.004",
+              "size": 47185920,
+              "git_blob": "9bc9fbee27c71d568c56fae6fd562b95c1aa213f"
+            },
+            {
+              "path": "bin/Switch/Stream_dlc.pck.7z.005",
+              "size": 47185920,
+              "git_blob": "0596ff91e893033e1bda51a250e1fe5ccce63f55"
+            },
+            {
+              "path": "bin/Switch/Stream_dlc.pck.7z.006",
+              "size": 523275,
+              "git_blob": "81830429e97bbef9810d26986d2becccbf113794"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
