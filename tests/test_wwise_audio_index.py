@@ -3,7 +3,7 @@ import struct
 import tempfile
 import unittest
 from pathlib import Path
-from tools.wwise_audio_index import pck_index, hirc_index, music_track_index
+from tools.wwise_audio_index import pck_index, hirc_index, music_track_index, music_segment_candidate
 from tools.import_audio_local import scan
 
 def chunk(tag, body):
@@ -113,3 +113,25 @@ class WwiseIndexTests(unittest.TestCase):
         body = struct.pack("<BI", 0, 1) + struct.pack("<IBIIB", 0x20002, 2, 123, 100, 0) + struct.pack("<II", 0, 0)
         with self.assertRaises(ValueError):
             music_track_index(body, 145)
+
+    def test_music_segment_suffix_v128_v145(self):
+        for version in (128, 135, 145):
+            with self.subTest(version=version):
+                body = b"\x00" * 27 + struct.pack("<II", 1, 88)
+                body += struct.pack("<ddfBBB", 1000., 0., 140., 4, 4, 255)
+                body += struct.pack("<IdI", 0, 1000., 2)
+                for marker, pos in [(0x0298DF12, 100.), (0x5BBBD648, 900.)]:
+                    body += struct.pack("<Id", marker, pos)
+                    body += b"\x00" * (4 if version <= 136 else 1)
+                idx = music_segment_candidate(body, version, {88})
+                self.assertEqual(idx["status"], "unique_suffix_candidate")
+                self.assertEqual(idx["children"], [88])
+                self.assertEqual(idx["meter_override_raw"], 255)
+                self.assertEqual(idx["entry_ms"], 100.)
+                self.assertEqual(idx["exit_ms"], 900.)
+                self.assertEqual(music_segment_candidate(body, version, set())["status"], "unresolved")
+                self.assertEqual(music_segment_candidate(body[:-1], version, {88})["status"], "unresolved")
+
+    def test_segment_rejects_unknown_version(self):
+        with self.assertRaises(ValueError):
+            music_segment_candidate(b"", 999, set())

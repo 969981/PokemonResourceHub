@@ -70,6 +70,83 @@ def music_track_index(body, version):
                 automation_count=automation_count, parsed_prefix_bytes=pos + 4,
                 status="source_playlist_prefix_parsed")
 
+def music_segment_candidate(body, version, local_tracks):
+    """Locate a unique bounded music-node suffix; the preceding node is not parsed."""
+    if version not in (128, 135, 145):
+        raise ValueError("unsupported segment version")
+    candidates = []
+    n = len(body)
+    for start in range(1, n - 42):
+        count, = struct.unpack_from("<I", body, start)
+        pos = start + 4
+        if count > (n - pos - 39) // 4:
+            continue
+        children = [struct.unpack_from("<I", body, pos + 4 * i)[0] for i in range(count)]
+        if len(set(children)) != count or any(x not in local_tracks for x in children):
+            continue
+        pos += 4 * count
+        grid, offset, tempo, beats, beat, flag = struct.unpack_from("<ddfBBB", body, pos)
+        if not (math.isfinite(grid) and 1 <= grid <= 1e8 and math.isfinite(offset)
+                and abs(offset) <= 1e8 and math.isfinite(tempo) and 1 <= tempo <= 1000
+                and 1 <= beats <= 32 and beat in (1, 2, 4, 8, 16, 32)
+                and flag in (0, 1, 255)):
+            continue
+        pos += 23
+        stinger_count, = struct.unpack_from("<I", body, pos)
+        pos += 4
+        if stinger_count > (n - pos - 12) // 24:
+            continue
+        stingers = []
+        for _ in range(stinger_count):
+            trigger, segment, sync, cue, delay, look = struct.unpack_from("<IIIIiI", body, pos)
+            stingers.append(dict(trigger_id=trigger, segment_id=segment, sync_type=sync,
+                                 cue_filter_hash=cue, dont_repeat_ms=delay, lookahead=look))
+            pos += 24
+        duration, count = struct.unpack_from("<dI", body, pos)
+        pos += 12
+        if not math.isfinite(duration) or not 0 <= duration <= 86400000 or not 2 <= count <= (n - pos) // 13:
+            continue
+        markers = []
+        for _ in range(count):
+            if pos + 12 > n:
+                break
+            marker, time = struct.unpack_from("<Id", body, pos)
+            pos += 12
+            if not math.isfinite(time) or not -1e6 <= time <= duration + 1e6:
+                break
+            if version <= 136:
+                if pos + 4 > n:
+                    break
+                length, = struct.unpack_from("<I", body, pos)
+                pos += 4
+                if length > n - pos:
+                    break
+                raw = bytes(body[pos:pos + length])
+                pos += length
+            else:
+                end = pos
+                while end < n and body[end]:
+                    end += 1
+                if end == n:
+                    break
+                raw = bytes(body[pos:end])
+                pos = end + 1
+            markers.append(dict(marker_id=marker, position_ms=time, name_bytes_hex=raw.hex()))
+        if (pos != n or len(markers) != count or markers[0]["marker_id"] != 0x0298DF12
+                or markers[-1]["marker_id"] != 0x5BBBD648
+                or markers[0]["position_ms"] > markers[-1]["position_ms"]
+                or markers[-1]["position_ms"] > duration + 0.01):
+            continue
+        candidates.append(dict(status="unique_suffix_candidate", prefix_unparsed_bytes=start,
+                               children=children, grid_period_ms=grid, grid_offset_ms=offset,
+                               tempo_bpm=tempo, beats_per_bar=beats, beat_value=beat,
+                               meter_override_raw=flag, stingers=stingers, duration_ms=duration,
+                               markers=markers, entry_ms=markers[0]["position_ms"],
+                               exit_ms=markers[-1]["position_ms"]))
+    if len(candidates) != 1:
+        return dict(status="unresolved", candidate_count=len(candidates))
+    return candidates[0]
+
 def hirc_index(data):
     c = chunks(data)
     head = c.get(b"BKHD")
@@ -77,7 +154,7 @@ def hirc_index(data):
         raise ValueError("missing BKHD")
     version, bank_id = struct.unpack_from("<II", head)
     result = dict(bank_version=version, bank_id=bank_id, objects=[], event_edges=[],
-                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[])
+                  action_targets=[], sound_sources=[], direct_play_edges=[], music_tracks=[], music_segments=[])
     hirc = c.get(b"HIRC")
     if hirc is None:
         return result
@@ -85,6 +162,7 @@ def hirc_index(data):
         raise ValueError("short HIRC")
     count, = struct.unpack_from("<I", hirc)
     pos = 4
+    segment_bodies = []
     for _ in range(count):
         if pos + 9 > len(hirc):
             raise ValueError("truncated HIRC record")
@@ -94,6 +172,8 @@ def hirc_index(data):
             raise ValueError("invalid HIRC length")
         result["objects"].append(dict(id=oid, type=kind, offset=pos, size=size))
         body = hirc[pos + 9:end]
+        if kind == 10 and version in (128, 135, 145):
+            segment_bodies.append((oid, body))
         if kind == 11 and version in (128, 135, 145):
             try:
                 result["music_tracks"].append(dict(track_id=oid, **music_track_index(body, version)))
@@ -129,6 +209,9 @@ def hirc_index(data):
     ids = {}
     for obj in result["objects"]:
         ids.setdefault(obj["id"], []).append(obj["type"])
+    local_tracks = {oid for oid, kinds in ids.items() if kinds == [11]}
+    for oid, body in segment_bodies:
+        result["music_segments"].append(dict(segment_id=oid, **music_segment_candidate(body, version, local_tracks)))
     for edge in result["event_edges"]:
         kinds = ids.get(edge["action_id"], [])
         edge["status"] = ("local_action" if kinds == [3] else
