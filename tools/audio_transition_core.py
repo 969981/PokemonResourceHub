@@ -136,3 +136,49 @@ def transition_evidence(report,container_key,source_id,destination_id,rule_index
                 destination_entry=ENTRY[dst["entry_type"]],source_fade=src,
                 destination_fade=dst,transition_object=t,transition_segment_object_key=target,
                 native_precedence_verified=False,native_transitions_applied=False)
+
+
+def describe_transition(report,container_key,source_id,destination_id,request_ms,rule_index=None):
+    """Calculate source synchronization and retain native fade fields without guessing offsets."""
+    result=transition_evidence(report,container_key,source_id,destination_id,rule_index)
+    objects=report["music_event_graph"]["objects"]
+    owner=next(o for o in objects if o["object_key"]==container_key)
+    pool=[o for o in objects if o["bank_key"]==owner["bank_key"] and o["object_id"]==source_id]
+    if len(pool)!=1 or pool[0]["object_type"]!=10:
+        raise ValueError("source must be a resolved music segment")
+    segments=[s for s in report["music_composition"]["segments"] if s["object_key"]==pool[0]["object_key"]]
+    if len(segments)!=1 or segments[0]["status"]!="unique_suffix_candidate":
+        raise ValueError("unresolved source timing")
+    if result["source_fade"]["cue_filter"]:
+        raise ValueError("source cue filtering requires runtime context")
+    result["synchronization"]=synchronization(segments[0],result["source_fade"]["sync_type"],request_ms)
+    result["fade_offsets_applied"]=False
+    return result
+
+
+def main():
+    import argparse,json
+    from pathlib import Path
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("audit",type=Path)
+    p.add_argument("--container-key",type=int,required=True)
+    p.add_argument("--source-id",type=int,required=True)
+    p.add_argument("--destination-id",type=int,required=True)
+    p.add_argument("--rule-index",type=int)
+    p.add_argument("--request-ms",type=float)
+    a=p.parse_args()
+    try:
+        report=json.loads(a.audit.read_text(encoding="utf-8"))
+        if a.request_ms is not None:
+            result=describe_transition(report,a.container_key,a.source_id,a.destination_id,a.request_ms,a.rule_index)
+        elif a.rule_index is not None:
+            result=transition_evidence(report,a.container_key,a.source_id,a.destination_id,a.rule_index)
+        else:
+            result=matching_rules(report,a.container_key,a.source_id,a.destination_id)
+    except (OSError,KeyError,ValueError,TypeError) as exc:
+        p.error(str(exc))
+    print(json.dumps(result,indent=2,allow_nan=False))
+
+
+if __name__=="__main__":
+    main()
