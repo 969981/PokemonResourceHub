@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "tool and documentation snapshots; game payloads not yet imported",
+  "scope": "pinned code/documentation snapshots and source metadata; game payloads not imported",
   "snapshots": [
     {
       "game": "PKHeX",
@@ -321,6 +321,78 @@
       "path": "tests/test_za_pkl_tool.py",
       "destination": "encounters/upstream/ZA/tests/test_za_pkl_tool.py",
       "source_git_blob": "88a3f9605ee5a52d8c621a9c2dec6582ab9e3ffe"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/NativeRaidExporter.cs",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/NativeRaidExporter.cs",
+      "source_git_blob": "32d1b13c2ff07be1fb63320a786446bd3fd397a3"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/Program.cs",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/Program.cs",
+      "source_git_blob": "c5829177e305d2741fc727e140cd14172f7c138b"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/ResourcesShim.cs",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/ResourcesShim.cs",
+      "source_git_blob": "7a3e76bb7002e5b272a3de31f5b6792dc564f748"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "tools/pkNX/pkNX.EncounterCLI/pkNX.EncounterCLI.csproj",
+      "destination": "encounters/upstream/SV/tools/pkNX/pkNX.EncounterCLI/pkNX.EncounterCLI.csproj",
+      "source_git_blob": "ac6e07fe65600921affa2f0d6b8e401508958867"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/research/v2.0.2/za-encounter-resource-formats.md",
+      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-resource-formats.md",
+      "source_git_blob": "c54a1498cb78629f2019b29ba97d699656115946"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/research/v2.0.2/za-encounter-crosswalk-v2.0.2.md",
+      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-crosswalk-v2.0.2.md",
+      "source_git_blob": "27bbf712a762ef72cd1dc7f8737557c8b4cbaccf"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "docs/research/v2.0.2/za-encounter-activation-conditions.md",
+      "destination": "encounters/upstream/ZA/docs/research/v2.0.2/za-encounter-activation-conditions.md",
+      "source_git_blob": "7e6943ee55faba99ef8055c301dc624157e8bd8c"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "docs/research/v1.1.1/encounter-pkl-read-edit.md",
+      "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-pkl-read-edit.md",
+      "source_git_blob": "34447f1e26ffc20b4515933ede8a3be30c705272"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "docs/research/v1.1.1/encounter-static-gifts.md",
+      "destination": "encounters/upstream/PLA/docs/research/v1.1.1/encounter-static-gifts.md",
+      "source_git_blob": "beb3be8128b37e1cd7d0ac40f702b3d2b288b3e6"
     }
   ],
   "unavailable": [],
@@ -585,6 +657,168 @@
       "git_blob": "e5b0c636a802ba3d5efc3f9e14c4678ac8905b68",
       "bytes": 4740,
       "kind": "derived_or_audit"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/pokemon/encount_data/encount_data/encount_data_array.bin",
+      "git_blob": "13d0f3d69cb9f064dab34d7b5c2646e0066e66e3",
+      "bytes": 503348,
+      "kind": "native_resource"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/pokemon/encount_data/encount_data/encount_data_array.bfbs",
+      "git_blob": "3feb11830a8b14e9d09b2ccfc8b623907ff71d0a",
+      "bytes": 2928,
+      "kind": "native_schema"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/pokemon_spawner/pokemon_spawner_data/pokemon_spawner_data_array.bin",
+      "git_blob": "b11630478c746116b1074f12150d9a7c9c7a6e17",
+      "bytes": 1401772,
+      "kind": "native_resource"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/pokemon_spawner/pokemon_spawner_data/pokemon_spawner_data_array.bfbs",
+      "git_blob": "b3ec8ef43ab350d1831bc9753f338ed485f382f4",
+      "bytes": 4944,
+      "kind": "native_schema"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/spawner_transform_data/pokemon_spawner_transform/pokemon_spawner_transform/pokemon_spawner_transform_array.bin",
+      "git_blob": "e5e44ad56b372878e295c234bc481fa79c0e8f1a",
+      "bytes": 148696,
+      "kind": "native_resource"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/spawner_transform_data/pokemon_spawner_transform/pokemon_spawner_transform/pokemon_spawner_transform_array.bfbs",
+      "git_blob": "f8ce90e05125122b26c7e25d48dc338510296577",
+      "bytes": 972,
+      "kind": "native_schema"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/dimension/dimension_wild_pokemon/dimension_wild_pokemon/dimension_wild_pokemon_array.bin",
+      "git_blob": "c580f20297ebd935fb16a248cb543129d8151f00",
+      "bytes": 89264,
+      "kind": "native_resource"
+    },
+    {
+      "game": "ZA",
+      "repository": "969981/ZA_Resources",
+      "commit": "e44a63db22a9f295d43c34db3f67695d31ae8e7a",
+      "path": "Unpack/v2.0.2/romfs/arc/data.trpfs/virtual/world/ik_data/field/dimension/dimension_wild_pokemon/dimension_wild_pokemon/dimension_wild_pokemon_array.bfbs",
+      "git_blob": "0b194df21d55f328cd7c79ec7ddc26fc8d528bea",
+      "bytes": 1132,
+      "kind": "native_schema"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/archive/field/resident_release.gfpak",
+      "git_blob": "8118eba7dc055bfd6ed2a538519893622e885f82",
+      "bytes": 4236992,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/field/encount/huge_outbreak.bin",
+      "git_blob": "64319c5bcfdf865b5866fa34adeb93f60e608b00",
+      "bytes": 1008,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/field/encount/new_huge_outbreak_group.bin",
+      "git_blob": "48d195e2ae4e33f54630a3d9f1b2fb76aa21f000",
+      "bytes": 53424,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/field/encount/new_huge_outbreak_group_lottery.bin",
+      "git_blob": "2c75dce86e0d1a870ff66b4d4491376e241ecb26",
+      "bytes": 10408,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/field/encount/new_huge_outbreak_lottery.bin",
+      "git_blob": "1d55feb400b5659e2f67bc63b6f5e8287a9e7c6e",
+      "bytes": 6728,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/field/encount/new_huge_outbreak_time_limit.bin",
+      "git_blob": "d0554fdec80e191ecc2cc6cf4dbf0934cc1e6bcd",
+      "bytes": 252,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/pokemon/data/poke_misc.bin",
+      "git_blob": "f723b7bd029d6a86a6c9980865caaf70cab5ee0f",
+      "bytes": 40368,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/message/English/script/place_name.dat",
+      "git_blob": "693d0f1a35112c7197cea465cf77bf1fc1b12332",
+      "bytes": 5776,
+      "kind": "native_resource"
+    },
+    {
+      "game": "PLA",
+      "repository": "969981/PLA_Resources",
+      "commit": "fb3e5c771988894d8b23ba4bd758aa7c90f95d4e",
+      "path": "v1.1.1/b38cd4c18831237d85312886f3a377b5_NCA/1/bin/message/English/script/place_name.tbl",
+      "git_blob": "a32d513624390d882166a8696f477000b1634bfa",
+      "bytes": 4836,
+      "kind": "native_resource"
+    },
+    {
+      "game": "SV",
+      "repository": "969981/SV_Resources",
+      "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+      "path": "Unpack/4.0.0/romfs/arc/data.trpfs/_index/encounter-native-packs.json",
+      "git_blob": "092009f53ccfb323791b9df3555ea34b360bce1a",
+      "bytes": 60304,
+      "kind": "native_locator_index"
     }
   ],
   "snapshot_audit": {
