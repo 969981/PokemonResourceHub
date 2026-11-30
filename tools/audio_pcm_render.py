@@ -45,6 +45,10 @@ def render(spec,output,block_frames=4096):
                 readers[sid]=w
                 metadata[sid]=dict(rate=w.getframerate(),channels=w.getnchannels(),
                                    frames=w.getnframes(),sha256=digest(path))
+            expected=spec.get("source_wav_sha256")
+            if expected is not None:
+                if set(expected)!=set(metadata) or any(expected[sid]!=m["sha256"] for sid,m in metadata.items()):
+                    raise ValueError("planned source WAV identity mismatch")
             p=plan(spec["rate"],spec["channels"],spec["frames"],metadata,spec["clips"],spec.get("loop_frames"))
             channels=p["channels"]
             if p["frames"]*channels*2>0xffffffff-64:
