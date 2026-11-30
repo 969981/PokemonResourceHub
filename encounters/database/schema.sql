@@ -1,8 +1,8 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=1;
+PRAGMA user_version=2;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
- layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence')),
+ layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog')),
  repository TEXT NOT NULL, revision TEXT NOT NULL, path TEXT NOT NULL,
  git_blob TEXT NOT NULL, bytes INTEGER NOT NULL CHECK(bytes>=0),
  sha256 TEXT NOT NULL, UNIQUE(repository,revision,path)
@@ -59,3 +59,16 @@ CREATE VIEW reference_location_slots AS
  UNION ALL
  SELECT g.crossover_to2,s.id,2 FROM slot s JOIN encounter_group g ON g.id=s.group_id
  WHERE g.crossover_to2>0 AND (s.crossover_flags & 2)!=0;
+
+CREATE TABLE catalog_record (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ source_group INTEGER NOT NULL, source_index INTEGER NOT NULL,
+ kind TEXT NOT NULL, native_id TEXT, native_dev_no INTEGER,
+ native_species INTEGER, native_form INTEGER, national_species_candidate INTEGER,
+ level_min INTEGER, level_max INTEGER, category TEXT,
+ native_record_id INTEGER REFERENCES catalog_record(id),
+ evidence_status TEXT NOT NULL, properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ UNIQUE(source_id,source_group,source_index)
+);
+CREATE INDEX catalog_dev ON catalog_record(native_dev_no,native_form);
+CREATE INDEX catalog_species_candidate ON catalog_record(national_species_candidate,native_form);

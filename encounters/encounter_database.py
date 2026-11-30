@@ -16,7 +16,7 @@ from verify_reference_pkl import FILES,PIN
 import lgpe_pkl
 import bdsp_pkl
 
-TABLES=("source","area","encounter_group","slot","event")
+TABLES=("source","area","encounter_group","slot","event","catalog_record")
 MEDIA=("Ground","Water","OldRod","GoodRod","SuperRod","Sky")
 TEXT_PATH="PKHeX.Core/Resources/text/locations/gen7/text_gg_00000_en.txt"
 
@@ -175,13 +175,15 @@ def export_and_verify(db,out):
         counts[table]=len(rows)
     return counts
 
-def run(output,lgpe=None,pkhex=None,public=False):
+def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None):
     output=Path(output).resolve()
     lgpe=Path(lgpe).resolve() if lgpe is not None else None
     pkhex=Path(pkhex).resolve() if pkhex is not None else None
+    za=Path(za).resolve() if za is not None else None
+    swsh=Path(swsh).resolve() if swsh is not None else None
     if public == (pkhex is not None):
         raise ValueError("choose exactly one reference input")
-    if output.exists() or any(r in (output,*output.parents) for r in (HERE.parent,lgpe,pkhex) if r is not None):
+    if output.exists() or any(r in (output,*output.parents) for r in (HERE.parent,lgpe,pkhex,za,swsh) if r is not None):
         raise ValueError("output must be new and outside Hub/input")
     output.parent.mkdir(parents=True,exist_ok=True)
     tmp=Path(tempfile.mkdtemp(prefix=".encounter-",dir=output.parent))
@@ -190,13 +192,19 @@ def run(output,lgpe=None,pkhex=None,public=False):
         try:
             with db:
                 populate(db,lgpe,pkhex,public)
+                from modern_catalog_adapter import add_za,add_swsh
+                manifest=json.loads((HERE/"manifest.json").read_text(encoding="utf-8"))
+                if za is not None:
+                    add_za(db,za,manifest,source,insert,j,safe_read)
+                if swsh is not None:
+                    add_swsh(db,swsh,manifest,source,insert,j,safe_read)
             counts=export_and_verify(db,tmp)
             if counts["slot"]<59298:
                 raise ValueError("incomplete reference import")
             refcounts=[db.execute("SELECT count(*) FROM "+t+" "+clause).fetchone()[0] for t,clause in (("area","WHERE reference_location IS NOT NULL"),("slot","WHERE reference_species IS NOT NULL"))]
             if refcounts!=[1714,59298]:
                 raise ValueError("reference counts mismatch")
-            receipt={"schema":1,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            receipt={"schema":2,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
         finally:
             db.close()
         (tmp/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
@@ -212,8 +220,10 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output",required=True,type=Path)
     p.add_argument("--lgpe-source",type=Path)
+    p.add_argument("--za-source",type=Path)
+    p.add_argument("--swsh-source",type=Path)
     g=p.add_mutually_exclusive_group(required=True)
     g.add_argument("--pkhex",type=Path)
     g.add_argument("--public-reference",action="store_true")
     a=p.parse_args()
-    print(json.dumps(run(a.output,a.lgpe_source,a.pkhex,a.public_reference),sort_keys=True))
+    print(json.dumps(run(a.output,a.lgpe_source,a.pkhex,a.public_reference,a.za_source,a.swsh_source),sort_keys=True))
