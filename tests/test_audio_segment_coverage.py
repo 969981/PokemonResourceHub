@@ -59,3 +59,13 @@ class SegmentCoverageTests(unittest.TestCase):
             self.assertIn("unverified_lossless_source",assess(r)["segments"][0]["blockers"])
             with self.assertRaises(ValueError):
                 static_contexts(assess(r),float("nan"))
+            import copy
+            row["pcm_validation"]["status"]="pcm_exact"
+            second=copy.deepcopy(row)
+            second["media_sha256"]="b"*64
+            second["selected_payload"]["media_sha256"]="b"*64
+            for k in ("output_pcm","decoder_pcm"):
+                second["pcm_validation"][k]["sample_rate"]=2000
+            r["entries"].append(second)
+            r["music_composition"]["clips"][1]["payload_sha256"]="b"*64
+            self.assertIn("mixed_source_formats",assess(r)["segments"][0]["blockers"])
