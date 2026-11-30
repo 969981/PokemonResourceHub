@@ -51,8 +51,15 @@ def plan(rate,channels,frames,sources,clips,loop=None):
         hi=min(frames,at+count)
         if hi<=lo:
             raise ValueError("clip outside output")
-        normalized.append(dict(source=sid,source_start=offset+lo-at,at=lo,
-                               frames=hi-lo,gain_db=db,gain=10**(db/20)))
+        row=dict(source=sid,source_start=offset+lo-at,at=lo,
+                 frames=hi-lo,gain_db=db,gain=10**(db/20))
+        if "envelopes" in clip:
+            envelopes=clip["envelopes"]
+            if len(envelopes)>5:
+                raise ValueError("too many clip envelopes")
+            origin=integer(clip.get("envelope_origin",at),"envelope origin",-rate*MAX_SECONDS,at)
+            row.update(envelopes=envelopes,envelope_origin=origin)
+        normalized.append(row)
     return dict(rate=rate,channels=channels,frames=frames,clips=normalized,
                 loop_frames=loop,loop_end_exclusive=True,
                 evidence="explicit_sample_plan",native_playback_verified=False)
