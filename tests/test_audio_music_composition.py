@@ -1,3 +1,4 @@
+from contextlib import closing
 import struct
 import sqlite3
 import tempfile
@@ -93,7 +94,7 @@ class MusicCompositionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)
             write_audit(report,out)
-            with sqlite3.connect(out/"multi_package_bgm_audit.sqlite") as db:
+            with closing(sqlite3.connect(out/"multi_package_bgm_audit.sqlite")) as db:
                 self.assertEqual(db.execute("SELECT count(*) FROM composition_clips").fetchone()[0],4)
                 self.assertEqual(db.execute("SELECT play_at_ms FROM composition_clip_timeline ORDER BY ordinal").fetchone()[0],-10.)
                 self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])
