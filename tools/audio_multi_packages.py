@@ -87,7 +87,7 @@ def audit_packages(source,root,out,convert=False,fmt="flac",sevenzip="7z",resume
         name_audit=json.loads((ROOT/"catalog/audio_name_media_audit.json").read_text(encoding="utf-8"))["la"]
         graph=build(index,nested,rows,source,name_audit)
         composition=build_composition(index,nested,graph,rows)
-        result=dict(schema_version=7,music_composition=composition,music_event_graph=graph,payload_identity_summary=evidence,conversion_summary=conversion,
+        result=dict(schema_version=8,music_composition=composition,music_event_graph=graph,payload_identity_summary=evidence,conversion_summary=conversion,
                     nested_bank_inventory=nested,
                     bank_version=index["bank_version"],game=source["game"],version=source["version"],
                     repository=source["repository"],revision=source["revision"],
