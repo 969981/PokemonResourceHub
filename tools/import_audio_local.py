@@ -13,9 +13,11 @@ from pathlib import Path
 if __package__:
     from .wwise_audio_index import pck_index, hirc_index
     from .audio_split_archive import split_groups, recover
+    from .music_graph_core import build_graph, write_graph
 else:
     from wwise_audio_index import pck_index, hirc_index
     from audio_split_archive import split_groups, recover
+    from music_graph_core import build_graph, write_graph
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -211,6 +213,10 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
                 process(target, base, logical.suffix.lower())
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
             rows.append(dict(base, kind="archive", status="archive_failed", error=str(e)))
+    graph = build_graph(rows)
+    (out / "music_graph.json").write_text(
+        json.dumps({"schema_version": 1, **graph}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
     (out / "audio_manifest.json").write_text(
         json.dumps({"schema_version": 1, "source": source, "entries": rows},
                    indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -226,6 +232,7 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
                          json.dumps(r, ensure_ascii=False)) for r in rows])
         db.execute("CREATE INDEX ix_audio_game_path ON audio_entry(game,native_path)")
         db.execute("CREATE INDEX ix_audio_media_hash ON audio_entry(media_sha256)")
+        write_graph(db, graph)
     return rows
 
 def main():

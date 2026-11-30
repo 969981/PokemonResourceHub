@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "method": "Independent real-byte graph traversal in each sampled bank; control actions excluded, candidates included, no transition-object edges, no runtime selection or actual payload verification.",
+  "banks": [
+    {
+      "game": "HOME",
+      "git_blob": "c3a20c2541ad48ff359a10285b8be75182779add",
+      "events": 18,
+      "events_reaching_media": 8,
+      "reachable_media_ids": 8,
+      "declared_media_ids": 8,
+      "max_media_per_event": 2,
+      "clip_event_refs": 0,
+      "clip_event_local": 0
+    },
+    {
+      "game": "LGPE/common",
+      "git_blob": "ae2d259670db136ef5f44644bbcef2bcfd4ff22f",
+      "events": 162,
+      "events_reaching_media": 87,
+      "reachable_media_ids": 135,
+      "declared_media_ids": 135,
+      "max_media_per_event": 66,
+      "clip_event_refs": 0,
+      "clip_event_local": 0
+    },
+    {
+      "game": "LGPE/event",
+      "git_blob": "a67bb56e54ea1078645ac6b49c42a9869b56448b",
+      "events": 2,
+      "events_reaching_media": 2,
+      "reachable_media_ids": 66,
+      "declared_media_ids": 66,
+      "max_media_per_event": 66,
+      "clip_event_refs": 0,
+      "clip_event_local": 0
+    },
+    {
+      "game": "SWSH",
+      "git_blob": "b202a13ffddbfcc654ef8619c6a9ddcf56e12d70",
+      "events": 408,
+      "events_reaching_media": 149,
+      "reachable_media_ids": 314,
+      "declared_media_ids": 316,
+      "max_media_per_event": 100,
+      "clip_event_refs": 0,
+      "clip_event_local": 0
+    },
+    {
+      "game": "LA",
+      "git_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085",
+      "events": 482,
+      "events_reaching_media": 171,
+      "reachable_media_ids": 240,
+      "declared_media_ids": 246,
+      "max_media_per_event": 24,
+      "clip_event_refs": 57,
+      "clip_event_local": 57
+    },
+    {
+      "game": "ZA",
+      "git_blob": "83d01ffb97ac5fefe12e2e50ac3d1648d6baf54f",
+      "events": 612,
+      "events_reaching_media": 122,
+      "reachable_media_ids": 315,
+      "declared_media_ids": 317,
+      "max_media_per_event": 83,
+      "clip_event_refs": 1292,
+      "clip_event_local": 1292
+    }
+  ],
+  "limitations": [
+    "Counts per bank, not globally unique media",
+    "Non-reachable events may be control-only",
+    "Candidate relations are included",
+    "No actual media presence or decode proven",
+    "Cross-bank resolver not used for independent audit"
+  ]
+}
