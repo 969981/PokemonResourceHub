@@ -36,6 +36,50 @@ class Reader:
             raise ValueError("count exceeds node bounds")
 
 
+def read_state_chunk(r,result):
+    count=r.var()
+    r.require(count,3)
+    state_props=[]
+    for _ in range(count):
+        param=r.var()
+        accum,in_db=r.take("BB")
+        if in_db not in (0,1):
+            raise ValueError("invalid state inDb flag")
+        state_props.append(dict(parameter_id=param,accumulation_raw=accum,in_db_raw=in_db))
+    result["state_properties"]=state_props
+    count=r.var()
+    r.require(count,6)
+    groups=[]
+    for _ in range(count):
+        gid,sync=r.take("IB")
+        states=r.var()
+        r.require(states,8)
+        groups.append(dict(group_id=gid,sync_type_raw=sync,states=[
+            dict(state_id=sid,state_instance_id=instance)
+            for sid,instance in (r.take("II") for _ in range(states))]))
+    result["state_groups"]=groups
+
+
+def read_rtpc_chunk(r,result):
+    count=r.take("H")
+    r.require(count,14)
+    rtpcs=[]
+    for _ in range(count):
+        rid,kind,accum=r.take("IBB")
+        param=r.var()
+        cid,scaling,n=r.take("IBH")
+        r.require(n,12)
+        points=[]
+        for _ in range(n):
+            x,y,interp=r.take("ffI")
+            if not math.isfinite(x) or not math.isfinite(y) or interp>9:
+                raise ValueError("invalid RTPC graph point")
+            points.append(dict(from_raw=x,to_raw=y,interpolation_raw=interp))
+        rtpcs.append(dict(rtpc_id=rid,rtpc_type_raw=kind,accumulation_raw=accum,
+                          parameter_id=param,curve_id=cid,scaling_raw=scaling,points=points))
+    result["rtpc_curves"]=rtpcs
+
+
 def parse_track_node(body, pos, version):
     r=Reader(body,pos)
     result=dict(status="unresolved",node_offset=pos,layout="standard_modern_subset")
@@ -86,44 +130,8 @@ def parse_track_node(body, pos, version):
         flags,queue,maximum,below,hdr=r.take("BBHBB")
         result["advanced_settings"]=dict(flags_raw=flags,queue_raw=queue,
                                          max_instances=maximum,below_raw=below,hdr_raw=hdr)
-        count=r.var()
-        r.require(count,3)
-        state_props=[]
-        for _ in range(count):
-            param=r.var()
-            accum,in_db=r.take("BB")
-            if in_db not in (0,1):
-                raise ValueError("invalid state inDb flag")
-            state_props.append(dict(parameter_id=param,accumulation_raw=accum,in_db_raw=in_db))
-        result["state_properties"]=state_props
-        count=r.var()
-        r.require(count,6)
-        groups=[]
-        for _ in range(count):
-            gid,sync=r.take("IB")
-            states=r.var()
-            r.require(states,8)
-            groups.append(dict(group_id=gid,sync_type_raw=sync,states=[
-                dict(state_id=sid,state_instance_id=instance)
-                for sid,instance in (r.take("II") for _ in range(states))]))
-        result["state_groups"]=groups
-        count=r.take("H")
-        r.require(count,14)
-        rtpcs=[]
-        for _ in range(count):
-            rid,kind,accum=r.take("IBB")
-            param=r.var()
-            cid,scaling,n=r.take("IBH")
-            r.require(n,12)
-            points=[]
-            for _ in range(n):
-                x,y,interp=r.take("ffI")
-                if not math.isfinite(x) or not math.isfinite(y) or interp>9:
-                    raise ValueError("invalid RTPC graph point")
-                points.append(dict(from_raw=x,to_raw=y,interpolation_raw=interp))
-            rtpcs.append(dict(rtpc_id=rid,rtpc_type_raw=kind,accumulation_raw=accum,
-                              parameter_id=param,curve_id=cid,scaling_raw=scaling,points=points))
-        result["rtpc_curves"]=rtpcs
+        read_state_chunk(r,result)
+        read_rtpc_chunk(r,result)
         mode=r.take("B")
         if mode not in TRACK_TYPES:
             raise ValueError("unknown track type")
