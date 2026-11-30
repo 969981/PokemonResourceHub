@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 import shutil
 import sqlite3
@@ -55,7 +56,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(doc["verified"],2)
             target=base/"index.sqlite"
             write_index(doc,target)
-            with sqlite3.connect(target) as db:
+            with closing(sqlite3.connect(target)) as db:
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM source_scope").fetchone()[0],2)
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM segment").fetchone()[0],2)
             with self.assertRaises(ValueError):
