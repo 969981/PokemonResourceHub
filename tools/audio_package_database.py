@@ -64,6 +64,43 @@ def write_audit(report, out):
                 for m in b["media"]:
                     db.execute("INSERT INTO nested_candidate VALUES (?,?,?,?,?,?)",
                                (cur.lastrowid,m["media_id"],payload(m),m["package_offset"],m["completeness"],dump(m)))
+            graph = report.get("music_event_graph")
+            if graph is not None:
+                db.executescript("""
+                CREATE TABLE event_bank(bank_key INTEGER PRIMARY KEY, bank_id INTEGER NOT NULL,
+                    origin TEXT NOT NULL, record_json TEXT NOT NULL);
+                CREATE TABLE event_object(object_key INTEGER PRIMARY KEY,
+                    bank_key INTEGER NOT NULL REFERENCES event_bank, object_id INTEGER NOT NULL,
+                    object_type INTEGER NOT NULL, record_json TEXT NOT NULL);
+                CREATE TABLE event_edge(edge_key INTEGER PRIMARY KEY,
+                    bank_key INTEGER NOT NULL REFERENCES event_bank,
+                    source_object_key INTEGER REFERENCES event_object,
+                    target_object_key INTEGER REFERENCES event_object,
+                    resolution TEXT NOT NULL, record_json TEXT NOT NULL);
+                CREATE TABLE event_reachability(event_object_key INTEGER NOT NULL REFERENCES event_object,
+                    source_bank_key INTEGER NOT NULL REFERENCES event_bank, media_id TEXT NOT NULL,
+                    record_json TEXT NOT NULL, PRIMARY KEY(event_object_key,source_bank_key,media_id));
+                CREATE TABLE event_name(event_object_key INTEGER NOT NULL REFERENCES event_object,
+                    name TEXT NOT NULL, source_blob TEXT NOT NULL, byte_offset INTEGER NOT NULL,
+                    record_json TEXT NOT NULL, PRIMARY KEY(event_object_key,name,source_blob,byte_offset));
+                CREATE INDEX ix_event_native ON event_object(bank_key,object_id);
+                CREATE INDEX ix_event_edges_source ON event_edge(source_object_key);
+                """)
+                for r in graph["banks"]:
+                    db.execute("INSERT INTO event_bank VALUES (?,?,?,?)",
+                               (r["bank_key"],r["bank_id"],r["origin"],dump(r)))
+                for r in graph["objects"]:
+                    db.execute("INSERT INTO event_object VALUES (?,?,?,?,?)",
+                               (r["object_key"],r["bank_key"],r["object_id"],r["object_type"],dump(r)))
+                for r in graph["edges"]:
+                    db.execute("INSERT INTO event_edge VALUES (?,?,?,?,?,?)",
+                               (r["edge_key"],r["bank_key"],r["source_object_key"],r["target_object_key"],r["resolution"],dump(r)))
+                for r in graph["reachability"]:
+                    db.execute("INSERT INTO event_reachability VALUES (?,?,?,?)",
+                               (r["event_object_key"],r["source_bank_key"],r["media_id"],dump(r)))
+                for r in graph["event_names"]:
+                    db.execute("INSERT INTO event_name VALUES (?,?,?,?,?)",
+                               (r["event_object_key"],r["name"],r["source_blob"],r["byte_offset"],dump(r)))
             if db.execute("PRAGMA foreign_key_check").fetchall():
                 raise ValueError("foreign key failure")
             if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
