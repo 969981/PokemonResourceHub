@@ -126,3 +126,30 @@ class DecodeTests(unittest.TestCase):
             self.assertEqual(row["loop_evidence"]["tags"],
                              {"LOOPSTART":"1200","LOOPEND":"24000","LOOPLENGTH":"22800"})
             self.assertEqual(row["pcm_validation"]["status"],"pcm_exact")
+
+    def test_actual_conversion_cache(self):
+        from tools.audio_conversion_cache import fingerprint, reuse, store
+        decoder = shutil.which("vgmstream-cli")
+        if not decoder:
+            if os.environ.get("REQUIRE_AUDIO_TOOLS"):
+                self.fail("missing vgmstream")
+            self.skipTest("missing vgmstream")
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            wem=root/"tone.wem"
+            fixture(wem)
+            sig=fingerprint(decoder,self.ffmpeg,self.ffprobe)
+            digest=hashlib.sha256(wem.read_bytes()).hexdigest()
+            row=dict(media_sha256=digest)
+            decode(wem,row,root,decoder,self.ffmpeg,"flac",self.ffprobe)
+            self.assertEqual(row["status"],"decoded",row.get("error"))
+            store(root,row,"flac",sig)
+            fresh=dict(media_sha256=digest)
+            self.assertTrue(reuse(root,fresh,"flac",sig,self.ffmpeg,self.ffprobe))
+            self.assertEqual(fresh["conversion_cache"],"verified_hit")
+            self.assertFalse(reuse(root,dict(media_sha256=digest),"opus",sig,self.ffmpeg,self.ffprobe))
+            self.assertFalse(reuse(root,dict(media_sha256=digest),"flac","changed",self.ffmpeg,self.ffprobe))
+            path=root/row["output"]
+            with path.open("ab") as f:
+                f.write(b"corrupt")
+            self.assertFalse(reuse(root,dict(media_sha256=digest),"flac",sig,self.ffmpeg,self.ffprobe))

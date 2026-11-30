@@ -10,6 +10,10 @@ on:
           - opus
           - wav
         default: flac
+      resume:
+        description: Reuse locally verified results in a stable per-format directory
+        type: boolean
+        default: false
       convert:
         description: Convert after source preflight (otherwise preflight only)
         type: boolean
@@ -32,6 +36,7 @@ jobs:
       OUTPUT_ROOT: ${{ vars.LGPE_AUDIO_OUTPUT_ROOT }}
       OUTPUT_FORMAT: ${{ inputs.format }}
       CONVERT: ${{ inputs.convert }}
+      RESUME: ${{ inputs.resume }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +59,9 @@ jobs:
         run: |
           set -euo pipefail
           out="$OUTPUT_ROOT/lgpe-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$OUTPUT_FORMAT"
+          if [[ "$RESUME" == true ]]; then out="$OUTPUT_ROOT/lgpe-resume-$OUTPUT_FORMAT"; fi
           args=(--input "$SOURCE_ROOT" --out "$out" --format "$OUTPUT_FORMAT")
+          if [[ "$RESUME" == true ]]; then args+=(--resume); fi
           if [[ "$CONVERT" == true ]]; then args+=(--convert); fi
           rc=0
           python3 tools/convert_bgm_allowlist.py "${args[@]}" || rc=$?
@@ -65,6 +72,7 @@ jobs:
           r = json.load(open(sys.argv[1], encoding="utf-8"))
           print("## LGPE original BGM conversion")
           print("Status:", r["status"])
+          print("Verified cache hits:", r.get("summary", {}).get("cache_hits", 0))
           print()
           for status, count in sorted(Counter(e["status"] for e in r["entries"]).items()):
               print(f"- {status}: {count}")

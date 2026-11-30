@@ -9,9 +9,11 @@ from pathlib import Path, PurePosixPath
 if __package__:
     from .import_audio_local import decode, sha256
     from .audio_name_evidence import wem_header
+    from .audio_conversion_cache import fingerprint, reuse, store
 else:
     from import_audio_local import decode, sha256
     from audio_name_evidence import wem_header
+    from audio_conversion_cache import fingerprint, reuse, store
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -43,6 +45,7 @@ def summarize(rows):
     hashes = {r["output_sha256"] for r in decoded if r.get("output_sha256")}
     return dict(expected=len(rows), status_counts=dict(Counter(r["status"] for r in rows)),
                 decoded=len(decoded), unique_output_hashes=len(hashes),
+                cache_hits=sum(r.get('conversion_cache') == 'verified_hit' for r in decoded),
                 loop_bounds_valid=sum(r.get("loop_evidence", {}).get("status") == "bounds_valid" for r in decoded),
                 loop_tags_verified=sum(r.get("loop_evidence", {}).get("preservation") ==
                                        "manifest_and_verified_flac_tags" for r in decoded),
@@ -61,7 +64,7 @@ def write_report(out, registry, rows, status):
     return report
 
 def convert_allowlist(registry, source_root, out, fmt="flac", convert=False,
-                      decoder="vgmstream-cli", ffmpeg="ffmpeg", ffprobe="ffprobe"):
+                      decoder="vgmstream-cli", ffmpeg="ffmpeg", ffprobe="ffprobe", resume=False):
     root, out = source_root.resolve(), out.resolve()
     if not root.is_dir() or root == out or root in out.parents or out in root.parents:
         raise ValueError("input and output must be separate directory trees")
@@ -83,6 +86,7 @@ def convert_allowlist(registry, source_root, out, fmt="flac", convert=False,
         return write_report(out, registry, rows, "preflight_failed")
     if not convert:
         return write_report(out, registry, rows, "source_verified")
+    signature = fingerprint(decoder, ffmpeg, ffprobe) if resume else None
     for path, row in paths:
         # Recheck immediately before decoding; report changed source instead of using stale data.
         try:
@@ -90,7 +94,15 @@ def convert_allowlist(registry, source_root, out, fmt="flac", convert=False,
         except (OSError, ValueError) as exc:
             row.update(status="decode_failed", error=str(exc))
             continue
+        if resume and reuse(out, row, fmt, signature, ffmpeg, ffprobe):
+            continue
         decode(path, row, out, decoder, ffmpeg, fmt, ffprobe)
+        if resume and row["status"] == "decoded":
+            row["conversion_cache"] = "fresh"
+            try:
+                store(out, row, fmt, signature)
+            except (OSError, ValueError) as exc:
+                row["cache_warning"] = str(exc)
     status = "decoded" if all(r["status"] == "decoded" for r in rows) else "decode_failed"
     return write_report(out, registry, rows, status)
 
@@ -100,6 +112,7 @@ def main():
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--allowlist", type=Path, default=ROOT/"catalog/audio_lgpe_bgm_allowlist.json")
     p.add_argument("--convert", action="store_true")
+    p.add_argument("--resume", action="store_true", help="Reuse locally validated outputs for the same converter fingerprint")
     p.add_argument("--format", choices=("wav","flac","opus"), default="flac")
     p.add_argument("--decoder", default="vgmstream-cli")
     p.add_argument("--ffmpeg", default="ffmpeg")
@@ -107,7 +120,7 @@ def main():
     args = p.parse_args()
     registry = json.loads(args.allowlist.read_text(encoding="utf-8"))
     report = convert_allowlist(registry, args.input, args.out, args.format, args.convert,
-                               args.decoder, args.ffmpeg, args.ffprobe)
+                               args.decoder, args.ffmpeg, args.ffprobe, args.resume)
     counts = {}
     for row in report["entries"]:
         counts[row["status"]] = counts.get(row["status"], 0) + 1
