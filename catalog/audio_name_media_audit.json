@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-11-30",
+  "scope": "Local original metadata evidence only; not audio redistribution",
+  "la": {
+    "revision": "1fa12f4ecf5f7025ed29af1eb0bdf5d5a4d74be0",
+    "source_blob": "0e61368970cddd8e53ce0e8e2387dbee0de9d0b6",
+    "bank_blob": "f0ee9207ddd4f14ab34966873cb5e03ee8992085",
+    "strings": 72,
+    "matched_occurrences": 67,
+    "distinct_strings": 46,
+    "distinct_matches": 42,
+    "names": [
+      {
+        "name": "PLAY_BGM_HA_EV_D230",
+        "event_id": 2132221444,
+        "byte_offset": 652
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_D200",
+        "event_id": 2182554333,
+        "byte_offset": 744
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_D141",
+        "event_id": 1813593811,
+        "byte_offset": 852
+      },
+      {
+        "name": "SET_STATE_BGM_CREDIT_LAST_PICTURE",
+        "event_id": 1321825422,
+        "byte_offset": 924
+      },
+      {
+        "name": "PLAY_BGM_HA_SYS_ENDING",
+        "event_id": 467728242,
+        "byte_offset": 964
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_BANDIT_FIND",
+        "event_id": 3402577953,
+        "byte_offset": 1120
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_108020",
+        "event_id": 2022607142,
+        "byte_offset": 1208
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_100800",
+        "event_id": 1566625200,
+        "byte_offset": 1564
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_045400",
+        "event_id": 4020758412,
+        "byte_offset": 1396
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_045230_02",
+        "event_id": 930242632,
+        "byte_offset": 1488
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_032210_PAUSE",
+        "event_id": 1516739488,
+        "byte_offset": 1648
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_032210",
+        "event_id": 1414608735,
+        "byte_offset": 1776
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_031410",
+        "event_id": 2009614308,
+        "byte_offset": 1888
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_025000",
+        "event_id": 1895006842,
+        "byte_offset": 1964
+      },
+      {
+        "name": "PLAY_BGM_HA_FI_AREA00",
+        "event_id": 54688062,
+        "byte_offset": 3948
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_010000",
+        "event_id": 3364076714,
+        "byte_offset": 2156
+      },
+      {
+        "name": "PLAY_BGM_VS_TRAINER_03",
+        "event_id": 3496781072,
+        "byte_offset": 2260
+      },
+      {
+        "name": "PLAY_BGM_VS_TRAINER_02",
+        "event_id": 3496781073,
+        "byte_offset": 2340
+      },
+      {
+        "name": "PLAY_BGM_VS_TRAINER_01",
+        "event_id": 3496781074,
+        "byte_offset": 2420
+      },
+      {
+        "name": "PLAY_BGM_VS_NORA",
+        "event_id": 1719270987,
+        "byte_offset": 2500
+      },
+      {
+        "name": "PLAY_BGM_HA_SYS_GAMEOVER_SILENCE",
+        "event_id": 2664888683,
+        "byte_offset": 3400
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_070110",
+        "event_id": 3385237058,
+        "byte_offset": 2788
+      },
+      {
+        "name": "PLAY_BGM_HA_FI_CMN_SILENCE_LOCATION",
+        "event_id": 1304341777,
+        "byte_offset": 6860
+      },
+      {
+        "name": "PLAY_BGM_HA_FI_CMN_SILENCE_OUTSIDE",
+        "event_id": 1861613633,
+        "byte_offset": 4112
+      },
+      {
+        "name": "PLAY_BGM_HA_SYS_MYSTERYGIFT",
+        "event_id": 3516685692,
+        "byte_offset": 3692
+      },
+      {
+        "name": "PLAY_BGM_HA_SYS_TRADE_SILENCE",
+        "event_id": 1559847751,
+        "byte_offset": 3776
+      },
+      {
+        "name": "PLAY_BGM_HA_SYS_EVOLUTION_SILENCE",
+        "event_id": 888259982,
+        "byte_offset": 3864
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_MAIN_001220",
+        "event_id": 1021067292,
+        "byte_offset": 4080
+      },
+      {
+        "name": "PLAY_BGM_HA_FI_AREA01_EV_OYA_AREA",
+        "event_id": 4270363561,
+        "byte_offset": 4328
+      },
+      {
+        "name": "PLAY_BGM_HA_FI_CMN_BOSS_AREA",
+        "event_id": 2231265565,
+        "byte_offset": 4556
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_NO_HOLD",
+        "event_id": 916805921,
+        "byte_offset": 4732
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_LONG_FADE_IN",
+        "event_id": 1421840501,
+        "byte_offset": 5712
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_FORCE_SILENCE",
+        "event_id": 3749050659,
+        "byte_offset": 5824
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_MID_HOLD",
+        "event_id": 2286348792,
+        "byte_offset": 5944
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_LONG_03",
+        "event_id": 383521512,
+        "byte_offset": 6032
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_LONG_02",
+        "event_id": 383521513,
+        "byte_offset": 6120
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_LONG",
+        "event_id": 2968857412,
+        "byte_offset": 6208
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_MID",
+        "event_id": 3996966424,
+        "byte_offset": 6292
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_2S",
+        "event_id": 3934522275,
+        "byte_offset": 6376
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_1S",
+        "event_id": 3984855290,
+        "byte_offset": 6460
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE_SHORT",
+        "event_id": 470299660,
+        "byte_offset": 6544
+      },
+      {
+        "name": "PLAY_BGM_HA_EV_CMN_SILENCE",
+        "event_id": 3044516307,
+        "byte_offset": 6648
+      }
+    ],
+    "unmatched": [
+      "PLAY_ME_HA_SYS_SKILL_EVO_DEMO",
+      "PLAY_ME_HA_EV_STAY_NO_FADE",
+      "PLAY_ME_HA_EV_KAIFUKU",
+      "PLAY_ME_HA_EV_STAY"
+    ]
+  },
+  "lgpe": {
+    "revision": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+    "tree": "543406b4a50e52289c766dc8e94048c0532de7de",
+    "common_ids": 135,
+    "event_ids": 66,
+    "distinct_ids": 135,
+    "loose_matches": 135,
+    "header_samples": [
+      {
+        "media_id": 419198254,
+        "size": 87584,
+        "blob": "308689be7cab286704a457ee48326cdc2a114d8e",
+        "format_code": 12345,
+        "channels": 2,
+        "sample_rate": 48000,
+        "declared_riff_size": 87584
+      },
+      {
+        "media_id": 445657457,
+        "size": 109463,
+        "blob": "261470a27d5f9cc571ae8aa981ec43a08192b569",
+        "format_code": 12345,
+        "channels": 2,
+        "sample_rate": 48000,
+        "declared_riff_size": 109463
+      },
+      {
+        "media_id": 608179693,
+        "size": 117185,
+        "blob": "8adfbc8ee4ad389364c70b7e916bb5f1598a2f3c",
+        "format_code": 12345,
+        "channels": 2,
+        "sample_rate": 48000,
+        "declared_riff_size": 117185
+      },
+      {
+        "media_id": 32387056,
+        "size": 117185,
+        "blob": "57c1d9bb4961a11fe72b05d631143e5847a735cb",
+        "format_code": 12345,
+        "channels": 2,
+        "sample_rate": 48000,
+        "declared_riff_size": 117185
+      }
+    ]
+  },
+  "limitations": [
+    "LGPE filename matches not complete decode verification",
+    "Name matching is ASCII scan, not full control table parse",
+    "No original audio payload uploaded"
+  ]
+}

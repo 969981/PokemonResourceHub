@@ -14,10 +14,12 @@ if __package__:
     from .wwise_audio_index import pck_index, hirc_index
     from .audio_split_archive import split_groups, recover
     from .music_graph_core import build_graph, write_graph
+    from .audio_name_evidence import wem_header
 else:
     from wwise_audio_index import pck_index, hirc_index
     from audio_split_archive import split_groups, recover
     from music_graph_core import build_graph, write_graph
+    from audio_name_evidence import wem_header
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -115,6 +117,11 @@ def scan(source, source_root, out, convert=False, decoder="vgmstream-cli",
         if ext == ".wem":
             row = dict(base, media_id=path.stem, media_sha256=base["source_sha256"],
                        status="inventoried", kind="loose_wem")
+            try:
+                with path.open("rb") as stream:
+                    row["wem_header"] = wem_header(stream)
+            except (ValueError, OSError) as e:
+                row["wem_header"] = dict(status="unresolved", error=str(e))
             if convert:
                 decode(path, row, out, decoder, ffmpeg, fmt)
             rows.append(row)
