@@ -77,3 +77,11 @@ LA's original bgm_transition_override.bin provides 42 distinct names matching BG
 
 ## V2.0 — conversion acceptance
 Every decoded output is now checked by FFprobe and a full streaming FFmpeg PCM16 decode before promotion to the destination. WAV/FLAC must match decoder PCM sample rate, channels, sample count and SHA256 exactly; Opus is lossy and must retain channels and duration (within 2 ms) at 48 kHz. Decoder metadata, if present, must match the WAV PCM. --ffprobe selects the probe executable. Synthetic CI installs the pinned official vgmstream r2168 Linux release with SHA256 verification and runs real decoder/encoder tests using generated PCM WEM fixtures only. Independent local FFmpeg sine-wave conversion evidence is in catalog/audio_conversion_audit.json. This is not an actual LGPE OpusNX decode: local vgmstream download unavailable and original game audio has not been transferred or published. The full original media conversion remains pending.
+
+## V2.1 — pinned BGM-only conversion
+The LGPE allowlist records 135 unique original loose WEM paths, 196120696 bytes in total, size and Git blob SHA1 at the pinned upstream revision. All 66 Event-bank sources are also in the Common bank. Use a local lawful source checkout; no game audio is fetched or published by the tool or CI. The standalone command preflights every expected path, exact blob hash and RIFF framing before converting anything. It excludes unlisted effects and embedded prefetch data. Source hash is checked again immediately before each conversion; result statuses and output hashes are retained in bgm_conversion.json. Loop bounds reported by the decoder are checked against decoded sample count and retained in the manifest in source PCM sample units; no loop tags or runtime transition behavior are claimed. Missing loop metadata is explicitly not_reported. The underlying V2.0 synthetic decoder CI completed 32/32 tests including actual vgmstream and FFmpeg; LGPE original payload decode remains pending.
+
+```sh
+python tools/convert_bgm_allowlist.py --input /path/to/LGPE/bin/sound --out build/lgpe-bgm
+python tools/convert_bgm_allowlist.py --input /path/to/LGPE/bin/sound --out build/lgpe-bgm --convert --format flac
+```

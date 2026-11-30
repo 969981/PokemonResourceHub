@@ -79,6 +79,16 @@ def metadata(text):
         result[key] = int(m.group(1)) if m else None
     return result
 
+def loop_evidence(row, pcm):
+    start, end = row.get("loop_start"), row.get("loop_end")
+    if start is None and end is None:
+        return dict(status="not_reported", unit="source_pcm_samples")
+    if start is None or end is None or not 0 <= start < end <= pcm["samples"]:
+        raise ValueError("invalid or incomplete decoder loop bounds")
+    return dict(status="bounds_valid", unit="source_pcm_samples", start=start, end=end,
+                sample_rate=pcm["sample_rate"], end_exclusive=True,
+                preservation="manifest_only")
+
 def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
     try:
         raw = command([decoder, "-m", path])
@@ -106,6 +116,7 @@ def decode(path, row, out, decoder, ffmpeg, fmt, ffprobe="ffprobe"):
             for key in ("channels", "sample_rate", "samples"):
                 if row.get(key) is not None and row[key] != pcm[key]:
                     raise ValueError("decoder metadata mismatch: " + key)
+            row["loop_evidence"] = loop_evidence(row, pcm)
             row["pcm_validation"] = validation
             candidate.replace(target)
         row.update(status="decoded", output=target.relative_to(out).as_posix(),
