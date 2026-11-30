@@ -1,6 +1,10 @@
 """Preserve native composition metadata without assuming runtime playback."""
 from collections import Counter, defaultdict
 import json
+if __package__:
+    from .audio_gain_parameters import ACCUMULATION, SCALING
+else:
+    from audio_gain_parameters import ACCUMULATION, SCALING
 
 
 def build(primary, nested, graph, rows):
@@ -23,7 +27,7 @@ def build(primary, nested, graph, rows):
             raise ValueError("composition bank scope mismatch")
         banks[b["bank_key"]]=matches[0]["hirc"]
     tables={k:[] for k in ("tracks","sources","clips","segments","children","markers",
-                            "stingers","containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs")}
+                            "stingers","containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs","state_instances","bus_parameters","bus_chains")}
     diagnostics=Counter()
     primary_media={int(r["media_id"]):r for r in rows}
     def object_key(bank,oid,types):
@@ -34,7 +38,17 @@ def build(primary, nested, graph, rows):
         return None
     def add(table,key,record,**extra):
         tables[table].append(dict(object_key=key,ordinal=len(tables[table]),**record,**extra))
+    bus_nodes={}
     for bid,h in sorted(banks.items()):
+        for s in h.get("states",[]):
+            key=object_key(bid,s["state_instance_id"],{1})
+            if key is not None:
+                add("state_instances",key,s)
+        for b in h.get("buses",[]):
+            key=object_key(bid,b["bus_id"],{8,18})
+            if key is not None:
+                add("bus_parameters",key,b)
+                bus_nodes[key]=(bid,b)
         for t in h.get("music_tracks",[]):
             key=object_key(bid,t["track_id"],{11})
             if key is None:
@@ -43,9 +57,20 @@ def build(primary, nested, graph, rows):
             node=t.get("parameter_node",{})
             for name in ("state_properties","state_groups","rtpc_curves"):
                 for i,record in enumerate(node.get(name,[])):
-                    add(name,key,{k:v for k,v in record.items() if k not in ("states","points")},record_index=i)
+                    entry={k:v for k,v in record.items() if k not in ("states","points")}
+                    if "accumulation_raw" in entry:
+                        entry["accumulation_name"]=ACCUMULATION.get(entry["accumulation_raw"])
+                    if "scaling_raw" in entry:
+                        entry["scaling_name"]=SCALING.get(entry["scaling_raw"])
+                    add(name,key,entry,record_index=i)
                     for j,state in enumerate(record.get("states",[])):
-                        add("state_entries",key,state,group_index=i,state_index=j)
+                        sid=state["state_instance_id"]
+                        same=local[bid,sid] if sid else []
+                        pool=same or (by_id[sid] if sid else [])
+                        target=pool[0]["object_key"] if len(pool)==1 and pool[0]["object_type"]==1 else None
+                        add("state_entries",key,state,group_index=i,state_index=j,
+                            target_object_key=target,resolution="local_candidate" if same and target is not None
+                            else "cross_bank_candidate" if target is not None else "unresolved")
                     for j,point in enumerate(record.get("points",[])):
                         add("rtpc_points",key,point,curve_index=i,point_index=j)
             for field,types in (("direct_parent_id",{5,6,7,9,10,12,13}),("override_bus_id",{8,18})):
@@ -114,6 +139,30 @@ def build(primary, nested, graph, rows):
             for i,r in enumerate(t.get("rules",[])):
                 add("rules",key,r,rule_index=i,parser_status=t["status"],
                     rule_offset=t.get("rule_offset"))
+    # Trace bus routing only; stop at ambiguity, missing nodes or cycles. Never apply gain.
+    for key,(bid,b) in sorted(bus_nodes.items()):
+        chain,seen=[],set()
+        current=key
+        status="unresolved"
+        while current not in seen:
+            seen.add(current)
+            chain.append(current)
+            scope,node=bus_nodes[current]
+            if node["status"]!="property_prefix_parsed":
+                status="unparsed_bus"
+                break
+            parent=node["override_bus_id"]
+            if not parent:
+                status="root_candidate"
+                break
+            same=local[scope,parent]
+            if len(same)!=1 or same[0]["object_key"] not in bus_nodes:
+                status="ambiguous_or_external_bus"
+                break
+            current=same[0]["object_key"]
+        else:
+            status="cycle"
+        add("bus_chains",key,dict(chain_object_keys=chain,status=status,effective_gain_calculated=False))
     return dict(**tables,counts={k:len(v) for k,v in tables.items()},
                 diagnostics=dict(diagnostics),timeline_unit="milliseconds_native",
                 playback_simulated=False,rendered=False)
@@ -122,7 +171,7 @@ def build(primary, nested, graph, rows):
 def write_composition(db, composition):
     """Link every row to its bank-scoped event object; preserve raw parser evidence."""
     for name in ("tracks","sources","clips","segments","children","markers","stingers",
-                 "containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs"):
+                 "containers","nodes","rules","automation","automation_points","state_properties","state_groups","state_entries","rtpc_curves","rtpc_points","parameter_refs","state_instances","bus_parameters","bus_chains"):
         table="composition_"+name
         db.execute(f"""CREATE TABLE {table}(ordinal INTEGER PRIMARY KEY,
                    object_key INTEGER NOT NULL REFERENCES event_object,
