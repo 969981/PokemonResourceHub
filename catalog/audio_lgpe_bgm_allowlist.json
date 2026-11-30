@@ -1,0 +1,1304 @@
+{
+  "schema_version": 1,
+  "game": "LGPE",
+  "version": "1.0.2",
+  "repository": "969981/LGPE_Resources",
+  "revision": "74bcb0f16db16ecb0498d23fd28d9346cff3193e",
+  "source_root": "1.0.2/2b7730a9e56498bbafac2002d4908c6b_NCA/1/bin/sound",
+  "scope": "BGM bank declared codec media IDs, local conversion only",
+  "banks": [
+    {
+      "path": "NX64/wwise/bank/BGM_Common.bnk",
+      "git_blob": "ae2d259670db136ef5f44644bbcef2bcfd4ff22f",
+      "media_count": 135
+    },
+    {
+      "path": "NX64/wwise/bank/BGM_Event.bnk",
+      "git_blob": "a67bb56e54ea1078645ac6b49c42a9869b56448b",
+      "media_count": 66
+    }
+  ],
+  "entries": [
+    {
+      "media_id": "1044729",
+      "path": "NX64/wwise/bank/1044729.wem",
+      "size": 908758,
+      "git_blob": "4fa0b03975dbe4b1255c17ad5201560251a54acb",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "14530096",
+      "path": "NX64/wwise/bank/14530096.wem",
+      "size": 422204,
+      "git_blob": "2025c29fe114e781def695276d3fc6b239762e90",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "21347648",
+      "path": "NX64/wwise/bank/21347648.wem",
+      "size": 214997,
+      "git_blob": "4d3c5db61becb9d104f581a378f948ff3185a29e",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "22008868",
+      "path": "NX64/wwise/bank/22008868.wem",
+      "size": 1096592,
+      "git_blob": "2690964ec3ec62fc2371b438be18c910efb3dfc9",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "32387056",
+      "path": "NX64/wwise/bank/32387056.wem",
+      "size": 117185,
+      "git_blob": "57c1d9bb4961a11fe72b05d631143e5847a735cb",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "42120874",
+      "path": "NX64/wwise/bank/42120874.wem",
+      "size": 199553,
+      "git_blob": "46c76f4ae359f3620d7db81befec1ae303e1d48c",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "45500064",
+      "path": "NX64/wwise/bank/45500064.wem",
+      "size": 1121045,
+      "git_blob": "4e8385451a0ec2d0b13652682968a1884d354014",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "51927061",
+      "path": "NX64/wwise/bank/51927061.wem",
+      "size": 194473,
+      "git_blob": "218c548acd5e03cce4b14857c1887329b5f9e510",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "55275699",
+      "path": "NX64/wwise/bank/55275699.wem",
+      "size": 2874007,
+      "git_blob": "ecfc944f9a394eaa2894124dc31a53ff89987d17",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "62366758",
+      "path": "NX64/wwise/bank/62366758.wem",
+      "size": 3724714,
+      "git_blob": "12d1347d8b0d16511b4b61dfed4b161cf4ca743c",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "64792546",
+      "path": "NX64/wwise/bank/64792546.wem",
+      "size": 2176453,
+      "git_blob": "e4bae2ab1b47c3c45c66deb3374512718aebc2a8",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "65424221",
+      "path": "NX64/wwise/bank/65424221.wem",
+      "size": 2015578,
+      "git_blob": "86ed7125261258087e807276254c45f20118cb03",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "69905347",
+      "path": "NX64/wwise/bank/69905347.wem",
+      "size": 181535,
+      "git_blob": "61425e74f5ae831562d0ed17932d4b37c1fad253",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "84423358",
+      "path": "NX64/wwise/bank/84423358.wem",
+      "size": 1087583,
+      "git_blob": "35264637daf59c7e9a873237fc7f9127b2d3c577",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "92242773",
+      "path": "NX64/wwise/bank/92242773.wem",
+      "size": 3218855,
+      "git_blob": "6c5dcd834951cf0cbf11328d928e41c0001d724d",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "96276033",
+      "path": "NX64/wwise/bank/96276033.wem",
+      "size": 272912,
+      "git_blob": "f67eb13273a5f6490f49b606d495036ce04f36db",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "112298754",
+      "path": "NX64/wwise/bank/112298754.wem",
+      "size": 615254,
+      "git_blob": "330fce80c6cd7ed8ef71d40f063bd7ecd54fba37",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "126338788",
+      "path": "NX64/wwise/bank/126338788.wem",
+      "size": 427420,
+      "git_blob": "c6c7c363968908d17777550333d6fe9ca57facf3",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "126870738",
+      "path": "NX64/wwise/bank/126870738.wem",
+      "size": 427420,
+      "git_blob": "d62e9d2db20ec5620e1d4e52b1722322bf9e4175",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "130965034",
+      "path": "NX64/wwise/bank/130965034.wem",
+      "size": 908690,
+      "git_blob": "34d875e8be1341c6143e25e55cefdff6ddb6ee9e",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "164744407",
+      "path": "NX64/wwise/bank/164744407.wem",
+      "size": 2328319,
+      "git_blob": "9dd2e6550a8951ca200b8c39f0e5b2937ee91245",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "170364206",
+      "path": "NX64/wwise/bank/170364206.wem",
+      "size": 2101807,
+      "git_blob": "8a968dd383e5829213beaae3cd0cfa73dfd1d525",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "174926090",
+      "path": "NX64/wwise/bank/174926090.wem",
+      "size": 2859850,
+      "git_blob": "9e4c2fdba047b6b0afd8dd6e7663b3fea3b775a7",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "175705948",
+      "path": "NX64/wwise/bank/175705948.wem",
+      "size": 363070,
+      "git_blob": "77e2b563964862277e8a39b604e39a7c9dcd4c4d",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "209891075",
+      "path": "NX64/wwise/bank/209891075.wem",
+      "size": 2328251,
+      "git_blob": "8c85608f033bba94f575e373348dd1f4bb2ee541",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "215225558",
+      "path": "NX64/wwise/bank/215225558.wem",
+      "size": 242024,
+      "git_blob": "f90206e58558a05b6fbe0559f6f5e22cc7e3b5b8",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "220904345",
+      "path": "NX64/wwise/bank/220904345.wem",
+      "size": 2395175,
+      "git_blob": "836b7f521ef7911e7972f30da8bf881ab687010a",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "227537927",
+      "path": "NX64/wwise/bank/227537927.wem",
+      "size": 1961524,
+      "git_blob": "2c4fa22790bbc0bf2e57bfb23369bca9a1ffb5cb",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "230260104",
+      "path": "NX64/wwise/bank/230260104.wem",
+      "size": 388742,
+      "git_blob": "0873d1ac4d0d385dfd0e19b6ef7a10b5b5d383e1",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "233932277",
+      "path": "NX64/wwise/bank/233932277.wem",
+      "size": 2209915,
+      "git_blob": "f9dda09a8218dc293d2fc9136ca1ae8ff6bb8e68",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "243979696",
+      "path": "NX64/wwise/bank/243979696.wem",
+      "size": 803224,
+      "git_blob": "df5387f04ec01581bab8af907dad02e3ac9ed29a",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "253727531",
+      "path": "NX64/wwise/bank/253727531.wem",
+      "size": 726004,
+      "git_blob": "ba77c2603e743e07310ed8f063cd1cfee21dc1f4",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "266527969",
+      "path": "NX64/wwise/bank/266527969.wem",
+      "size": 1491701,
+      "git_blob": "6b9fd77e9e15e872638a126295dc076704560da4",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "271425788",
+      "path": "NX64/wwise/bank/271425788.wem",
+      "size": 1475038,
+      "git_blob": "c48c4947a5f3e4a0c4e3526c8872a6a92d81134a",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "276060617",
+      "path": "NX64/wwise/bank/276060617.wem",
+      "size": 5345047,
+      "git_blob": "2e267cb1e0b076c9668d6dede994f8687c5e27b5",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "280660620",
+      "path": "NX64/wwise/bank/280660620.wem",
+      "size": 186683,
+      "git_blob": "32eda71bcdc19537b012c0b9a0637f7b1ea48dbb",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "293062866",
+      "path": "NX64/wwise/bank/293062866.wem",
+      "size": 482693,
+      "git_blob": "be1fcc8f660f6119857a236ef589fe261195add6",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "293882961",
+      "path": "NX64/wwise/bank/293882961.wem",
+      "size": 379733,
+      "git_blob": "1eb4c12346c8b4d2dc005e5b199e7ffd7848ff4e",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "304038500",
+      "path": "NX64/wwise/bank/304038500.wem",
+      "size": 3218855,
+      "git_blob": "6c5dcd834951cf0cbf11328d928e41c0001d724d",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "304455763",
+      "path": "NX64/wwise/bank/304455763.wem",
+      "size": 2521369,
+      "git_blob": "088c7929f5177c3bbe2b7be84e4bdb111813be8a",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "316282988",
+      "path": "NX64/wwise/bank/316282988.wem",
+      "size": 247172,
+      "git_blob": "e3fddfc56cc5020634f2d9f7f1481c8415240acc",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "318579521",
+      "path": "NX64/wwise/bank/318579521.wem",
+      "size": 1090157,
+      "git_blob": "f303134c943159cff0f30f86e78ec9db5296e578",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "320988482",
+      "path": "NX64/wwise/bank/320988482.wem",
+      "size": 1872721,
+      "git_blob": "de34cd1f876e9201d0d38e234ddfd491e6181572",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "326805713",
+      "path": "NX64/wwise/bank/326805713.wem",
+      "size": 411976,
+      "git_blob": "817c81b8da1df7392897ac4aba57f86312d98985",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "340843663",
+      "path": "NX64/wwise/bank/340843663.wem",
+      "size": 272912,
+      "git_blob": "c8e8732f95874bc986a3cc0d1944113e49e391fb",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "351390595",
+      "path": "NX64/wwise/bank/351390595.wem",
+      "size": 503285,
+      "git_blob": "de57f5dc11345c04f5e8dc1c76a858cee4c2851f",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "353946460",
+      "path": "NX64/wwise/bank/353946460.wem",
+      "size": 3624328,
+      "git_blob": "04f19094fde865cc57c11b2c572f785d9b45afa4",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "366210394",
+      "path": "NX64/wwise/bank/366210394.wem",
+      "size": 1404185,
+      "git_blob": "ec369fe75a8d041848b64076a183a2701fbda7c0",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "394421984",
+      "path": "NX64/wwise/bank/394421984.wem",
+      "size": 145499,
+      "git_blob": "e40da3489aaa58c70f813dccdcf4d56c4790b384",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "398743044",
+      "path": "NX64/wwise/bank/398743044.wem",
+      "size": 187970,
+      "git_blob": "525270fed24b02aa323c5940fbcdc3186b2a2283",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "402147276",
+      "path": "NX64/wwise/bank/402147276.wem",
+      "size": 1916479,
+      "git_blob": "c8d8b9ad1437ae06c73f50d55e7bde564d33c6d7",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "404070425",
+      "path": "NX64/wwise/bank/404070425.wem",
+      "size": 131342,
+      "git_blob": "3aab0794815ee17a346d9796228a8bb4eb139023",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "414477151",
+      "path": "NX64/wwise/bank/414477151.wem",
+      "size": 171239,
+      "git_blob": "a6c1280e3eede00988603996953e24a596569b1d",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "419198254",
+      "path": "NX64/wwise/bank/419198254.wem",
+      "size": 87584,
+      "git_blob": "308689be7cab286704a457ee48326cdc2a114d8e",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "426557744",
+      "path": "NX64/wwise/bank/426557744.wem",
+      "size": 265190,
+      "git_blob": "01a42c2036fd636186ef4d7bcfbd046b520be9f1",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "445657457",
+      "path": "NX64/wwise/bank/445657457.wem",
+      "size": 109463,
+      "git_blob": "261470a27d5f9cc571ae8aa981ec43a08192b569",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "477645485",
+      "path": "NX64/wwise/bank/477645485.wem",
+      "size": 1705411,
+      "git_blob": "a90d6fbae39b7eefad62d0dcfd7a896c73cc6c76",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "480268422",
+      "path": "NX64/wwise/bank/480268422.wem",
+      "size": 5345047,
+      "git_blob": "841d551be8c89ad2ce6e9abc0c6ee65c35fabdc8",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "488523887",
+      "path": "NX64/wwise/bank/488523887.wem",
+      "size": 194405,
+      "git_blob": "e6eb13d963beca39b68a4e0e373d3abb1127d6b4",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "500985442",
+      "path": "NX64/wwise/bank/500985442.wem",
+      "size": 554765,
+      "git_blob": "2d02613238adfbb4ab1edd3cd83778bea768a3a1",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "501210276",
+      "path": "NX64/wwise/bank/501210276.wem",
+      "size": 6961519,
+      "git_blob": "8c7db4674b7ac84a5cf67f5099092a1dc43af239",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "502912225",
+      "path": "NX64/wwise/bank/502912225.wem",
+      "size": 1419629,
+      "git_blob": "a888d4abf6b78b3e0d951f64904c6ba68bc48993",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "507229049",
+      "path": "NX64/wwise/bank/507229049.wem",
+      "size": 3893311,
+      "git_blob": "a286d4163d35fc9760b757cf9c5057f5c998f6d6",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "531252848",
+      "path": "NX64/wwise/bank/531252848.wem",
+      "size": 297365,
+      "git_blob": "6663ef2076e3ed79930cb16e5e6ab5d8e6b27850",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "551963807",
+      "path": "NX64/wwise/bank/551963807.wem",
+      "size": 5436424,
+      "git_blob": "abafc73ac7580ab6ba3f988b55a9f909dd8bacc2",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "579491702",
+      "path": "NX64/wwise/bank/579491702.wem",
+      "size": 266477,
+      "git_blob": "b02da77c423b0dd77567225cfd28a39b8fce883a",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "605257342",
+      "path": "NX64/wwise/bank/605257342.wem",
+      "size": 361715,
+      "git_blob": "cede713630a4cc365802071bce5bbae5dbc37c59",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "605655677",
+      "path": "NX64/wwise/bank/605655677.wem",
+      "size": 401680,
+      "git_blob": "783a50148a6be0b686d64a255f621256ce0b408a",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "608179693",
+      "path": "NX64/wwise/bank/608179693.wem",
+      "size": 117185,
+      "git_blob": "8adfbc8ee4ad389364c70b7e916bb5f1598a2f3c",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "617384546",
+      "path": "NX64/wwise/bank/617384546.wem",
+      "size": 3370789,
+      "git_blob": "251badbc25d918166ce383163296723011271fb3",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "622311782",
+      "path": "NX64/wwise/bank/622311782.wem",
+      "size": 1513648,
+      "git_blob": "cfecfcfa5d59bb63aa53848b6124f597ba840ad2",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "635353702",
+      "path": "NX64/wwise/bank/635353702.wem",
+      "size": 2794213,
+      "git_blob": "b699df70aa0b4a1fafe749bbe31dbd17efe04e49",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "647488028",
+      "path": "NX64/wwise/bank/647488028.wem",
+      "size": 2581790,
+      "git_blob": "12a62942d2202552b4c27a9a6e10b312784f1b1d",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "682753156",
+      "path": "NX64/wwise/bank/682753156.wem",
+      "size": 1445437,
+      "git_blob": "6111dd8af37892b2b25f01d74266ae6f35cb843e",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "684296854",
+      "path": "NX64/wwise/bank/684296854.wem",
+      "size": 360428,
+      "git_blob": "8373771af2dbc3ddcb5addb4b6528f7705e7e8b1",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "692636205",
+      "path": "NX64/wwise/bank/692636205.wem",
+      "size": 1090157,
+      "git_blob": "9dcc7bbf60ec5313f984c239a1aee5a763a8582f",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "708832269",
+      "path": "NX64/wwise/bank/708832269.wem",
+      "size": 401680,
+      "git_blob": "5a61ab0932ac513920f5614bc13017f95a382c93",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "710481844",
+      "path": "NX64/wwise/bank/710481844.wem",
+      "size": 160943,
+      "git_blob": "f5c37adbd493b348d301f45659f4d58e6c2d275a",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "715290440",
+      "path": "NX64/wwise/bank/715290440.wem",
+      "size": 226580,
+      "git_blob": "3c26b330abbae006c623a1f007eecfd59eca2413",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "716166705",
+      "path": "NX64/wwise/bank/716166705.wem",
+      "size": 1597235,
+      "git_blob": "09537afda64865f175c0c14d2af0401a248947fc",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "749930822",
+      "path": "NX64/wwise/bank/749930822.wem",
+      "size": 6513643,
+      "git_blob": "329a75753d9eabd8c3cdb22385e6bd82900004ee",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "753202552",
+      "path": "NX64/wwise/bank/753202552.wem",
+      "size": 3722140,
+      "git_blob": "01ee4ef56193700746a70d3542f33c2e3e5a9ce6",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "768037212",
+      "path": "NX64/wwise/bank/768037212.wem",
+      "size": 243311,
+      "git_blob": "fa55a7288e18fa016dd2a55caded6e9caba57540",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "775244392",
+      "path": "NX64/wwise/bank/775244392.wem",
+      "size": 130055,
+      "git_blob": "e2b5b74920fc52b9363f3513ed07c8b342505434",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "779529899",
+      "path": "NX64/wwise/bank/779529899.wem",
+      "size": 194405,
+      "git_blob": "e6eb13d963beca39b68a4e0e373d3abb1127d6b4",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "782106181",
+      "path": "NX64/wwise/bank/782106181.wem",
+      "size": 465962,
+      "git_blob": "4542cf959ef3069c56b710fa5bc8ebb6fc6b02f2",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "786695982",
+      "path": "NX64/wwise/bank/786695982.wem",
+      "size": 919054,
+      "git_blob": "b3c980284a02107e78b531f172405453cb1a1928",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "793150710",
+      "path": "NX64/wwise/bank/793150710.wem",
+      "size": 189257,
+      "git_blob": "6b8faf12827dd01ca8b87d95e003dd7bc9285c02",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "796575499",
+      "path": "NX64/wwise/bank/796575499.wem",
+      "size": 249746,
+      "git_blob": "77cd21398a6d1c75caa590fc110a6f821c3fb05e",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "798657781",
+      "path": "NX64/wwise/bank/798657781.wem",
+      "size": 2175166,
+      "git_blob": "5973b8bbd461029943bb713822899718ce86a9ca",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "803886578",
+      "path": "NX64/wwise/bank/803886578.wem",
+      "size": 451805,
+      "git_blob": "fd1abb2828c8132ef57fc9b5796f46ac615be523",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "805225488",
+      "path": "NX64/wwise/bank/805225488.wem",
+      "size": 316670,
+      "git_blob": "62cbc3053391ffc02276935812ffeb95a646e0f2",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "805424802",
+      "path": "NX64/wwise/bank/805424802.wem",
+      "size": 3785203,
+      "git_blob": "2e36d14b4945cab8711293e64986e1c7cc4497f5",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "809740866",
+      "path": "NX64/wwise/bank/809740866.wem",
+      "size": 3931921,
+      "git_blob": "a717724dbae78b6a5c07c6ac659ca52a39dfe33a",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "818252521",
+      "path": "NX64/wwise/bank/818252521.wem",
+      "size": 351419,
+      "git_blob": "7f9d5c734c96fe2ba6ffdf54b8164394a2dc1c24",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "819151342",
+      "path": "NX64/wwise/bank/819151342.wem",
+      "size": 4311586,
+      "git_blob": "c3358766d9650c1eb26beed174d9d415a7cbe060",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "820110847",
+      "path": "NX64/wwise/bank/820110847.wem",
+      "size": 344984,
+      "git_blob": "a0fe77910b4b066d09b6264b5e84551f3ff0a7ef",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "844023835",
+      "path": "NX64/wwise/bank/844023835.wem",
+      "size": 594662,
+      "git_blob": "f56566476465c38868ffc3055b2ba978d024ca77",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "857388818",
+      "path": "NX64/wwise/bank/857388818.wem",
+      "size": 335975,
+      "git_blob": "ea9829eb5a22a2a4b34bb8d55c176dabb62e8c4f",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "861641520",
+      "path": "NX64/wwise/bank/861641520.wem",
+      "size": 166091,
+      "git_blob": "1ba31f130eb44a9e061b300b5342fb2391b8224d",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "873137837",
+      "path": "NX64/wwise/bank/873137837.wem",
+      "size": 2451871,
+      "git_blob": "9774a3e27a7129653e7d7dc1e9631f8ad895fb5b",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "875335558",
+      "path": "NX64/wwise/bank/875335558.wem",
+      "size": 194405,
+      "git_blob": "e6eb13d963beca39b68a4e0e373d3abb1127d6b4",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "876788993",
+      "path": "NX64/wwise/bank/876788993.wem",
+      "size": 635846,
+      "git_blob": "dd965330e67cee7c031738d16ed83f70f9438b99",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "900542507",
+      "path": "NX64/wwise/bank/900542507.wem",
+      "size": 1261328,
+      "git_blob": "462d5271a9494a76e9cc79279c9045e67541c787",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "918430115",
+      "path": "NX64/wwise/bank/918430115.wem",
+      "size": 568922,
+      "git_blob": "447ccf01545e8de1ddca42e0872c172ee4483603",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "919889810",
+      "path": "NX64/wwise/bank/919889810.wem",
+      "size": 117185,
+      "git_blob": "69c4149640ac4722706aa1284c06cf8253ff0a54",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "920567765",
+      "path": "NX64/wwise/bank/920567765.wem",
+      "size": 773555,
+      "git_blob": "5ebde270013fab9e33ca13da766e818bfd0e7435",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "935777812",
+      "path": "NX64/wwise/bank/935777812.wem",
+      "size": 159656,
+      "git_blob": "7c64977c0a7273a9644bf2b7fd94d33ef1f1cc20",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "938688781",
+      "path": "NX64/wwise/bank/938688781.wem",
+      "size": 3831535,
+      "git_blob": "731984f117ce7c248c3e7f5c7f0a8d7570019e75",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "940952379",
+      "path": "NX64/wwise/bank/940952379.wem",
+      "size": 951229,
+      "git_blob": "8c8b17e35962378588ae3b04c7b5946200fd1053",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "944072075",
+      "path": "NX64/wwise/bank/944072075.wem",
+      "size": 194405,
+      "git_blob": "e6eb13d963beca39b68a4e0e373d3abb1127d6b4",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "947976592",
+      "path": "NX64/wwise/bank/947976592.wem",
+      "size": 1861138,
+      "git_blob": "40fdd0557d6706edd7b0d2a4ea2fe7a2f71a00db",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "952996284",
+      "path": "NX64/wwise/bank/952996284.wem",
+      "size": 727291,
+      "git_blob": "28d39ab1a3993cb3394cd9a3b38132a9cabefcd4",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "955527254",
+      "path": "NX64/wwise/bank/955527254.wem",
+      "size": 4653928,
+      "git_blob": "e7368da082f25c6a4ec3ce21316dbd8caaf7dd68",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "963688889",
+      "path": "NX64/wwise/bank/963688889.wem",
+      "size": 267764,
+      "git_blob": "01a3c9fcd5fbd2ae9c6cb5c2aa6ee22de6a5ebe8",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "965949744",
+      "path": "NX64/wwise/bank/965949744.wem",
+      "size": 5258818,
+      "git_blob": "bac0a79011f907ed28613a98624fcfb89c4f9abe",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "980902933",
+      "path": "NX64/wwise/bank/980902933.wem",
+      "size": 2023232,
+      "git_blob": "31dd6682e3817f9d24fe4b371cecc72374b1102c",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "982830339",
+      "path": "NX64/wwise/bank/982830339.wem",
+      "size": 267764,
+      "git_blob": "01a3c9fcd5fbd2ae9c6cb5c2aa6ee22de6a5ebe8",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "986261996",
+      "path": "NX64/wwise/bank/986261996.wem",
+      "size": 634559,
+      "git_blob": "487604dbf355498772c78462ad2aa2a0eb2cf4df",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1001133599",
+      "path": "NX64/wwise/bank/1001133599.wem",
+      "size": 368150,
+      "git_blob": "81d1ba757df1911fb739b50c0e4bd14d0de9ea3d",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "1003224471",
+      "path": "NX64/wwise/bank/1003224471.wem",
+      "size": 199553,
+      "git_blob": "dd3144f90c99d7bc6bbd0cac0c4533a2ca5ed8c8",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1003478603",
+      "path": "NX64/wwise/bank/1003478603.wem",
+      "size": 13482680,
+      "git_blob": "6022c022df43eaa7e096def585d8d45e5e1752a5",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1011802491",
+      "path": "NX64/wwise/bank/1011802491.wem",
+      "size": 1716994,
+      "git_blob": "06a76b175897bea37b69b00cf36c316bb214106e",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1018375775",
+      "path": "NX64/wwise/bank/1018375775.wem",
+      "size": 927995,
+      "git_blob": "6aad5e2f096089875af49c93d04c7a2061252f6a",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1018518468",
+      "path": "NX64/wwise/bank/1018518468.wem",
+      "size": 253607,
+      "git_blob": "10c45c44ff185fd86793c92d9a6c148ad9c5f595",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1025706429",
+      "path": "NX64/wwise/bank/1025706429.wem",
+      "size": 773555,
+      "git_blob": "5ebde270013fab9e33ca13da766e818bfd0e7435",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1027977149",
+      "path": "NX64/wwise/bank/1027977149.wem",
+      "size": 2798074,
+      "git_blob": "084f45ecca3ab66beb534228f4ce0c078890f67c",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "1031311889",
+      "path": "NX64/wwise/bank/1031311889.wem",
+      "size": 726004,
+      "git_blob": "7dceafaccfcc902352e6fd66de58ae652a3d46d2",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1033212246",
+      "path": "NX64/wwise/bank/1033212246.wem",
+      "size": 2458306,
+      "git_blob": "fcb0fff4a3aae08dd5b7e6b336f430eb262d501f",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    },
+    {
+      "media_id": "1037450385",
+      "path": "NX64/wwise/bank/1037450385.wem",
+      "size": 212423,
+      "git_blob": "e912acc4452fe340ed69c6fd3028692595f81eca",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1040628569",
+      "path": "NX64/wwise/bank/1040628569.wem",
+      "size": 2181601,
+      "git_blob": "05787ab514e014f161b70047f23b9276cfd703bb",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1045572292",
+      "path": "NX64/wwise/bank/1045572292.wem",
+      "size": 472397,
+      "git_blob": "3074e79a7663ead72c8282f92eb0d1c8f94ce6a5",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1050798105",
+      "path": "NX64/wwise/bank/1050798105.wem",
+      "size": 1512293,
+      "git_blob": "e018c803ae87e7dc3f6a6bbf6c36329f325875b0",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1052222819",
+      "path": "NX64/wwise/bank/1052222819.wem",
+      "size": 133916,
+      "git_blob": "02bbde1cf8f936bd3f5bff1bd1e8dcfeb1446bd3",
+      "banks": [
+        "BGM_Common.bnk"
+      ]
+    },
+    {
+      "media_id": "1054861557",
+      "path": "NX64/wwise/bank/1054861557.wem",
+      "size": 722075,
+      "git_blob": "bd1c43f366781ba700cfef1c40fcdb8b839d5711",
+      "banks": [
+        "BGM_Common.bnk",
+        "BGM_Event.bnk"
+      ]
+    }
+  ]
+}
