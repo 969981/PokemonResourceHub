@@ -17,6 +17,39 @@ def chunks(data):
         pos += size
     return result
 
+AUTOMATION_TYPES = {0:"Volume",1:"LPF",2:"HPF",3:"FadeIn",4:"FadeOut"}
+CURVE_TYPES = {0:"Log3",1:"Sine",2:"Log1",3:"InvSCurve",4:"Linear",
+               5:"SCurve",6:"Exp1",7:"SineRecip",8:"Exp3",9:"Constant"}
+
+
+def clip_automation(body, pos, count, clip_count):
+    """Parse modern AkClipAutomation records, preserving raw float coordinates."""
+    if count > (len(body)-pos)//12:
+        raise ValueError("automation count exceeds object")
+    curves=[]
+    for i in range(count):
+        if pos+12>len(body):
+            raise ValueError("short automation record")
+        start=pos
+        clip,kind,n=struct.unpack_from("<III",body,pos)
+        pos+=12
+        if clip>=clip_count or kind not in AUTOMATION_TYPES or n>(len(body)-pos)//12:
+            raise ValueError("invalid automation header")
+        points=[]
+        for _ in range(n):
+            x,y,interp=struct.unpack_from("<ffI",body,pos)
+            pos+=12
+            if not math.isfinite(x) or not math.isfinite(y) or interp not in CURVE_TYPES:
+                raise ValueError("invalid automation point")
+            points.append(dict(from_raw=x,to_raw=y,interpolation_raw=interp,
+                               interpolation=CURVE_TYPES[interp]))
+        curves.append(dict(automation_index=i,clip_index=clip,type_raw=kind,
+                           type_name=AUTOMATION_TYPES[kind],offset=start,points=points,
+                           point_order_nondecreasing=all(a["from_raw"]<=b["from_raw"]
+                               for a,b in zip(points,points[1:]))))
+    return curves,pos
+
+
 def music_track_index(body, version):
     """Parse only versioned source/playlist prefix, not the entire HIRC object."""
     if version not in (128, 135, 145):
@@ -66,9 +99,16 @@ def music_track_index(body, version):
     if pos + 4 > len(body):
         raise ValueError("missing clip automation count")
     automation_count, = struct.unpack_from("<I", body, pos)
-    return dict(flags=flags, sources=sources, clips=clips, subtrack_count=subtracks,
-                automation_count=automation_count, parsed_prefix_bytes=pos + 4,
-                status="source_playlist_prefix_parsed")
+    result = dict(flags=flags, sources=sources, clips=clips, subtrack_count=subtracks,
+                  automation_count=automation_count, parsed_prefix_bytes=pos + 4,
+                  status="source_playlist_prefix_parsed")
+    try:
+        curves, stop = clip_automation(body,pos+4,automation_count,len(clips))
+        result.update(automation=curves,automation_status="parsed",
+                      automation_end_offset=stop,parameter_node_unparsed_bytes=len(body)-stop)
+    except ValueError as exc:
+        result.update(automation=[],automation_status="unresolved",automation_error=str(exc))
+    return result
 
 def music_segment_candidate(body, version, local_tracks):
     """Locate a unique bounded music-node suffix; the preceding node is not parsed."""
