@@ -92,7 +92,7 @@ def array_trace(ins,start):
                     v=("array",base[1],0)
                 elif base[0]=="object":
                     v=("field_read_site",base[1],ops[1].mem.disp,i.address)
-            if base and base[0]=="array":
+            if base and base[0] in ("array","array_index_address_site"):
                 v=("array_read_site",i.address)
         elif m=="add" and len(ops)==3 and dst.startswith("x"):
             base=value(i,ops[1],old);off=value(i,ops[2],old)
@@ -177,6 +177,29 @@ def observed_rng_limits(prior):
             raise ValueError("missing expected RNG bound candidate")
     return rows
 
+def verify_rng_call_sites(rows):
+    expected={33897436:(38405168,6),33897512:(38404624,6),
+        33897616:(38405168,32),33897672:(38405168,32),33897732:(38405168,32),
+        33897792:(38405168,32),33897852:(38405168,32),33897912:(38405168,32),
+        33898656:(38405168,25),33898672:(38404624,25)}
+    seen={r["site"]:(r["target"],r["bound_argument"]) for r in rows}
+    if any(seen.get(k)!=v for k,v in expected.items()):
+        raise ValueError("native RNG callsite contract drift")
+    return [dict(site=k,target=v[0],bound_argument=v[1]) for k,v in sorted(expected.items())]
+
+def loop_candidates(iv,trace,limits):
+    result=[]
+    for b in iv["branches"]:
+        if not b["back_edge"]:continue
+        start,end=b["target"],b["site"]
+        within=lambda row:start<=row["site"]<=end
+        result.append(dict(header=start,latch=end,branch=b["operation"],
+            rng_calls=[r for r in limits if within(r)],
+            array_accesses=[r for r in trace["accesses"] if within(r)],
+            comparisons=[r for r in trace["comparisons"] if within(r)],
+            loop_semantics_verified=False))
+    return result
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mapping",type=Path,required=True)
@@ -187,7 +210,7 @@ def main():
     a=p.parse_args();root=a.source.resolve() if a.source else None
     raw,_=fetch("metadata",root);meta=bind(raw);nso=NSO(load(root));nso.dynamic()
     prior=json.loads(a.fields.read_text(encoding="utf-8"))
-    offsets=verify_fields(prior);limits=observed_rng_limits(prior)
+    offsets=verify_fields(prior);limits=observed_rng_limits(prior);call_contract=verify_rng_call_sites(limits)
     module,=json.loads(a.mapping.read_text(encoding="utf-8"))["candidates"]
     names=all_method_names(raw,meta)
     if set(names)!=set(range(1,module["method_count"]+1)):
@@ -220,20 +243,24 @@ def main():
         primitives.append(info|dict(aliases=[signature(raw,m) for m in targets[rva]],**audit_window(code,named)))
     # Expand only named direct or unconditional tail transfers to executable method entries.
     seen=set(RNG);pending=deque((x,1) for p in primitives for x in [c["target"] for c in p["calls"]]+[b["target"] for b in p["branches"] if b["operation"]=="b" and not b["internal"]] if x in targets and x not in seen)
-    downstream=[]
+    downstream=[];unresolved_windows=[]
     while pending and len(downstream)<32:
         rva,depth=pending.popleft()
         if rva in seen:continue
         seen.add(rva)
-        code,info=window(rva)
+        try:
+            code,info=window(rva)
+        except ValueError as exc:
+            unresolved_windows.append(dict(rva=rva,error=str(exc)))
+            continue
         audit=audit_window(code,named)
         downstream.append(info|dict(depth=depth,aliases=[signature(raw,m) for m in targets[rva]],**audit))
         if depth<2:
             for t in [c["target"] for c in audit["calls"]]+[b["target"] for b in audit["branches"] if b["operation"]=="b" and not b["internal"]]:
                 if t in targets and t not in seen:pending.append((t,depth+1))
     result=dict(initial_spec_offsets=offsets,initial_spec_runtime_verified=False,
-        rng_bound_arguments=limits,iv_region=identity|dict(start=IV_START,end_exclusive=IV_END,**iv),
-        rng_primitives=primitives,rng_downstream=downstream,frontier_pending=len(pending),iv_array_provenance=array_evidence,exclusive_bounds_verified=False,iv_deduplication_verified=False,
+        rng_bound_arguments=limits,rng_callsite_contract=call_contract,iv_loop_candidates=loop_candidates(iv,array_evidence,limits),iv_region=identity|dict(start=IV_START,end_exclusive=IV_END,**iv),
+        rng_primitives=primitives,rng_downstream=downstream,unresolved_windows=unresolved_windows,frontier_pending=len(pending),iv_array_provenance=array_evidence,exclusive_bounds_verified=False,iv_deduplication_verified=False,
         rng_algorithm_verified=False,fixed_seed_replay_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     # Full operands stay in the derived artifact; concise log keeps all loop and array facts.
