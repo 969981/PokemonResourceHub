@@ -73,3 +73,7 @@ jobs:
       - name: Remove temporary BDSP consumer payloads
         if: always()
         run: rm -rf "$RUNNER_TEMP/bdsp-v8-source" "$RUNNER_TEMP/encounter-db-v8" "$RUNNER_TEMP/bdsp-consumer" "$RUNNER_TEMP/pkhex-consumer"
+      - name: BDSP pinned static roaming legendary source inventory
+        run: |
+          python encounters/bdsp_static_inventory.py --public-pinned --output "$RUNNER_TEMP/bdsp-static-inventory.json"
+          rm -f "$RUNNER_TEMP/bdsp-static-inventory.json"
