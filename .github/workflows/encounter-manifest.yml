@@ -93,7 +93,8 @@ jobs:
           python encounters/bdsp_event_index.py --input "$RUNNER_TEMP/bdsp-event-objects.json" --output "$RUNNER_TEMP/bdsp-event-index.sqlite"
           python encounters/bdsp_nso_codegen.py --public-pinned --metadata "$RUNNER_TEMP/bdsp-metadata-images.json" --output "$RUNNER_TEMP/bdsp-nso-codegen.json"
           python encounters/bdsp_event_enum_audit.py --public-pinned --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --output "$RUNNER_TEMP/bdsp-event-enums.json"
-          python -m pip install capstone==5.0.6
+          python -m pip install capstone==5.0.6 unicorn==2.1.4
+          python -m unittest discover -s encounters -p 'test_bdsp_native_rng_replay.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_constant_flow.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_generator_audit.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_generator_fields.py' -v
@@ -113,6 +114,7 @@ jobs:
           python encounters/bdsp_roaming_generator_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-generator-audit.json"
           python encounters/bdsp_native_generator_fields.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --generator "$RUNNER_TEMP/bdsp-roaming-generator-audit.json" --output "$RUNNER_TEMP/bdsp-native-generator-fields.json"
           python encounters/bdsp_native_rng_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-native-rng-audit.json"
+          python encounters/bdsp_native_rng_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-rng-replay.json"
           rm -f "$RUNNER_TEMP/bdsp-field-common.json" "$RUNNER_TEMP/bdsp-field-common.sqlite"
           rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json" "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
           rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json" "$RUNNER_TEMP/bdsp-event-index.sqlite" "$RUNNER_TEMP/bdsp-nso-codegen.json" "$RUNNER_TEMP/bdsp-native-call-windows.json" "$RUNNER_TEMP/bdsp-event-enums.json" "$RUNNER_TEMP/bdsp-opcode.sqlite" "$RUNNER_TEMP/bdsp-opcode-crosswalk.json"
@@ -139,4 +141,10 @@ jobs:
         with:
           name: BDSP-NativePokemonGenerator-V1-rng-evidence
           path: ${{ runner.temp }}/bdsp-native-rng-audit.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-rng-replay
+          path: ${{ runner.temp }}/bdsp-native-rng-replay.json
           if-no-files-found: warn
