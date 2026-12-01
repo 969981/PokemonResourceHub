@@ -99,5 +99,7 @@ jobs:
           python encounters/bdsp_native_cfg.py --input "$RUNNER_TEMP/bdsp-native-call-windows.json"
           python encounters/bdsp_encounter_event_operands.py --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --crosswalk "$RUNNER_TEMP/bdsp-opcode.sqlite" --output "$RUNNER_TEMP/bdsp-encounter-event-operands.json"
           python encounters/bdsp_event_registration_scan.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-registration-scan.json"
-          rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json"
+          python encounters/bdsp_event_context_audit.py --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --operands "$RUNNER_TEMP/bdsp-encounter-event-operands.json"
+          python encounters/bdsp_event_metadata_usage.py --public-pinned --output "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
+          rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json" "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
           rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json" "$RUNNER_TEMP/bdsp-event-index.sqlite" "$RUNNER_TEMP/bdsp-nso-codegen.json" "$RUNNER_TEMP/bdsp-native-call-windows.json" "$RUNNER_TEMP/bdsp-event-enums.json" "$RUNNER_TEMP/bdsp-opcode.sqlite" "$RUNNER_TEMP/bdsp-opcode-crosswalk.json"
