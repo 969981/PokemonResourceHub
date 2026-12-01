@@ -10,6 +10,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 from bdsp_nso_codegen import NSO,load
 from bdsp_static_inventory import fetch
 from bdsp_metadata_images import bind
@@ -147,9 +148,51 @@ def origin_trace(ins,start):
                     offset+=width
     return dict(calls=calls,comparisons=comparisons,entry_stack_load_candidates=stack_loads,object_store_candidates=object_stores,reachable_instructions=len(states),iterations=iterations)
 
+def field_inventory(raw,meta):
+    """Validate field definition ownership; metadata ordinal is not runtime offset."""
+    to,ts=struct.unpack_from("<II",raw,160)
+    fo,fs=struct.unpack_from("<II",raw,96)
+    so,ss=struct.unpack_from("<II",raw,24)
+    if ts!=meta["type_count"]*92 or fs%12 or fo+fs>len(raw) or fs==0:
+        raise ValueError("field definition table bounds")
+    strings=raw[so:so+ss]
+    def name(i):
+        if not 0<=i<len(strings):
+            raise ValueError("field name bounds")
+        end=strings.find(b"\0",i)
+        if end<0:
+            raise ValueError("field name termination")
+        return strings[i:end].decode("utf-8")
+    owners=[None]*(fs//12)
+    result=[]
+    for ti in range(meta["type_count"]):
+        p=to+ti*92
+        tn,ns=map(name,struct.unpack_from("<II",raw,p))
+        first=struct.unpack_from("<i",raw,p+36)[0]
+        count=struct.unpack_from("<H",raw,p+72)[0]
+        if count and not 0<=first<=len(owners)-count:
+            raise ValueError("field range")
+        fields=[]
+        for ordinal,fi in enumerate(range(first,first+count)):
+            if owners[fi] is not None:
+                raise ValueError("overlapping field owner")
+            owners[fi]=ti
+            ni,typ,token=struct.unpack_from("<IiI",raw,fo+fi*12)
+            if token>>24!=4:
+                raise ValueError("field token")
+            fields.append(dict(ordinal=ordinal,index=fi,name=name(ni),type_index=typ,token=token))
+        if tn in ("InitialSpec","CoreParam","PokemonParam"):
+            result.append(dict(type_index=ti,type_name=tn,namespace=ns,fields=fields,runtime_offsets_verified=False))
+    if any(o is None for o in owners):
+        raise ValueError("unowned field definition")
+    if not any(t["type_name"]=="InitialSpec" for t in result):
+        raise ValueError("InitialSpec fields missing")
+    return result
+
 def inspect(nso,raw,mapping):
     module,=mapping["candidates"]
-    names=all_method_names(raw,bind(raw))
+    meta=bind(raw)
+    names=all_method_names(raw,meta)
     if set(names)!=set(range(1,module["method_count"]+1)):
         raise ValueError("method RID coverage")
     targets=defaultdict(list)
@@ -179,21 +222,37 @@ def inspect(nso,raw,mapping):
     trace=origin_trace(ins,CREATE)
     for call in trace["calls"]:
         call["aliases"]=[signature(raw,m) for m in targets.get(call["target"],[])]
-    # Expand named direct callees relevant to Pokemon generation; retain ambiguity.
+    # Fixed root identities from the accepted V5.8 evidence. Follow bounded
+    # named calls, never equate an alias with a resolved indirect target.
+    roots={33890768:("InitialSpec",".ctor"),33902912:("PokemonParam",".ctor"),33869664:("CoreParam",".ctor")}
+    for rva,(tn,mn) in roots.items():
+        if not any(m["type_name"]==tn and m["name"]==mn for m in targets[rva]):
+            raise ValueError("generation entry identity drift")
     children=[]
-    for rva in sorted({c["target"] for c in trace["calls"]}):
-        aliases=targets.get(rva,[])
-        if not any(re.search(r"InitialSpec|Pokemon|PokePara|CoreParam|Talent|Seikaku|Sex|Random|Create|Form",m["type_name"]+"."+m["name"],re.I) for m in aliases):
+    seen={CREATE}
+    pending=deque((rva,1) for rva in roots)
+    while pending:
+        rva,depth=pending.popleft()
+        if rva in seen:
             continue
+        seen.add(rva)
+        if len(children)>=64:
+            break
+        aliases=targets[rva]
         child,info=window(rva)
         calls=[]
         for i in child:
             if i.mnemonic=="bl" and i.operands and i.operands[0].type==ARM64_OP_IMM:
                 target=i.operands[0].imm
-                calls.append(dict(site=i.address,target=target,aliases=targets.get(target,[])))
-        children.append(info|dict(aliases=[signature(raw,m) for m in aliases],direct_calls=calls))
-    return dict(root=identity|dict(signature=sig,**trace),children=children,
-        sentinel_semantics_verified=False,iv_generation_verified=False,
+                named=targets.get(target,[])
+                calls.append(dict(site=i.address,target=target,aliases=named))
+                if depth<3 and target not in seen and any(
+                    re.search(r"InitialSpec|PokemonParam|CoreParam|Factory|Talent|Seikaku|Sex|Random|PersonalRnd|Gender|Nature|Individual|Initialize",
+                        m["type_name"]+"."+m["name"],re.I) for m in named):
+                    pending.append((target,depth+1))
+        children.append(info|dict(depth=depth,aliases=[signature(raw,m) for m in aliases],direct_calls=calls))
+    return dict(root=identity|dict(signature=sig,**trace),children=children,metadata_fields=field_inventory(raw,meta),
+        frontier_pending=len(pending),sentinel_semantics_verified=False,iv_generation_verified=False,
         function_boundaries_verified=False,runtime_verified=False)
 
 def main():
