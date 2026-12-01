@@ -85,3 +85,9 @@ jobs:
         run: |
           python encounters/bdsp_metadata_methods.py --public-pinned --output "$RUNNER_TEMP/bdsp-metadata-methods.json"
           rm -f "$RUNNER_TEMP/bdsp-metadata-methods.json"
+      - name: BDSP event TypeTree object decoding and metadata image ownership
+        run: |
+          python encounters/bdsp_event_objects.py --public-pinned --output "$RUNNER_TEMP/bdsp-event-objects.json"
+          python encounters/bdsp_metadata_images.py --public-pinned --output "$RUNNER_TEMP/bdsp-metadata-images.json"
+          python encounters/bdsp_roaming_graph_audit.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json"
+          rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json"
