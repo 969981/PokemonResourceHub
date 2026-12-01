@@ -75,8 +75,9 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
     trace=[]
     selected_trace=[]
     trace_sites=set(trace_sites)
+    stop_sites=set(stop_before) if isinstance(stop_before,(tuple,list,set)) else ({stop_before} if stop_before is not None else set())
     def hook(machine,address,size,user):
-        if stop_before is not None and address==stop_before:
+        if address in stop_sites:
             reason.append("reached_boundary");machine.emu_stop();return
         if address==STOP:
             reason.append("returned");machine.emu_stop();return
@@ -101,7 +102,7 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
     after=bytes(uc.mem_read(OBJ,len(object_bytes)))
     return dict(status=status,return_u32=uc.reg_read(UC_ARM64_REG_X0)&0xffffffff,
         return_u64=uc.reg_read(UC_ARM64_REG_X0),executed=len(trace),last_rva=trace[-1] if trace else None,
-        changed_bytes=[i for i,(a,b) in enumerate(zip(object_bytes,after)) if a!=b],selected_trace=selected_trace),after
+        changed_bytes=[i for i,(a,b) in enumerate(zip(object_bytes,after)) if a!=b],selected_trace=selected_trace,boundary_rva=uc.reg_read(UC_ARM64_REG_PC) if status=="reached_boundary" else None),after
 
 def checked_windows(nso,report):
     rows=report["rng_primitives"]+report["rng_downstream"]
