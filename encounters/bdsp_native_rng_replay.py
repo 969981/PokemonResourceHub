@@ -105,6 +105,71 @@ def checked_windows(nso,report):
     if set(selected)!={CTOR,NEXT,BOUNDED}:raise ValueError("required replay windows unavailable")
     return selected
 
+def expected_word(a,b,model):
+    total,x,y=candidate_step(a,b,model["rotations"])
+    return (total&0xffffffff if model["output"]=="low32" else total>>32),x,y
+
+def chain_replay(windows,model,vectors,steps=64):
+    """Compare sequential state evolution, not merely isolated next calls."""
+    offset=model["state_offset"]
+    results=[]
+    for a,b in vectors:
+        obj=bytearray(128)
+        struct.pack_into("<QQ",obj,offset,a,b)
+        failures=[];matched=0
+        for i in range(steps):
+            expected,x,y=expected_word(a,b,model)
+            r,after=execute(windows,NEXT,bytes(obj),(OBJ,0,0))
+            actual=struct.unpack_from("<QQ",after,offset)
+            if r["status"]!="returned" or r["return_u32"]!=expected or actual!=(x,y):
+                failures.append(dict(step=i,status=r["status"],expected_u32=expected,
+                    actual_u32=r["return_u32"],expected_state=[hex(x),hex(y)],
+                    actual_state=[hex(n) for n in actual]))
+                break
+            matched+=1
+            obj=bytearray(after);a,b=x,y
+        results.append(dict(matched_steps=matched,expected_steps=steps,
+            final_state=[hex(a),hex(b)],failures=failures))
+    return results
+
+def classify_bound_samples(rows):
+    """Discriminate modulo vs multiply-high only for complete sample groups."""
+    out=[]
+    for ptr_off in (16,24,32):
+        group=[r for r in rows if r["pointer_offset"]==ptr_off]
+        if not group or any(r["status"]!="returned" or not r["state_transition_match"] for r in group):
+            continue
+        for rule in ("modulo","multiply_high"):
+            if all(r["return_u32"]==(r["raw_u32"]%r["bound"] if rule=="modulo" else
+                (r["raw_u32"]*r["bound"])>>32) for r in group):
+                out.append(dict(pointer_offset=ptr_off,rule=rule,samples=len(group)))
+    return out
+
+def bounded_differential(windows,model):
+    rows=[]
+    off=model["state_offset"]
+    states=((1,2),(0x0123456789abcdef,0xfedcba9876543210),
+        (0x1234567812345678,0x56789abc98765432),(0x1020304050607080,0x9080706050403020))
+    for ptr_off in (16,24,32):
+        for a,b in states:
+            raw,x,y=expected_word(a,b,model)
+            for bound in (1,6,25,32,0x80000001,0xffffffff):
+                obj=bytearray(160)
+                struct.pack_into("<Q",obj,ptr_off,OBJ+64)
+                struct.pack_into("<QQ",obj,64+off,a,b)
+                r,after=execute(windows,BOUNDED,bytes(obj),(OBJ,bound,0))
+                actual=struct.unpack_from("<QQ",after,64+off)
+                rows.append(dict(pointer_offset=ptr_off,input_state=[hex(a),hex(b)],bound=bound,
+                    raw_u32=raw,return_u32=r["return_u32"],status=r["status"],
+                    state_transition_match=actual==(x,y)))
+    return dict(samples=rows,matches=classify_bound_samples(rows))
+
+def operand_evidence(windows):
+    from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+    md=Cs(CS_ARCH_ARM64,CS_MODE_ARM)
+    return {str(rva):[dict(rva=i.address,operation=i.mnemonic,operands=i.op_str)
+        for i in md.disasm(code,rva)] for rva,code in windows.items()}
+
 def replay(windows):
     rows=[]
     vectors=[(1,2),(0xffffffffffffffff,1),(0x0123456789abcdef,0xfedcba9876543210),(0x82a2b175229d6a5b,0x123456789abcdef)]
@@ -130,7 +195,13 @@ def replay(windows):
             r,after=execute(windows,BOUNDED,bytes(obj),(OBJ,bound,0))
             bounded.append(r|dict(pointer_offset=ptr_off,bound=bound,
                 inner_state_after=list(struct.unpack_from("<QQ",after,80))))
+    models=[m for group in groups.values() for m in group]
+    chains=[];differential=None
+    if len(models)==1:
+        chains=chain_replay(windows,models[0],vectors)
+        differential=bounded_differential(windows,models[0])
     return dict(next_uint_samples=rows,transition_candidate_matches=groups,constructor_samples=ctor,
+        sequential_replay=chains,bounded_differential=differential,
         bounded_samples=bounded,full_generator_verified=False,seed_expansion_verified=False,
         bound_mapping_verified=False,transition_universal_proof=False)
 
@@ -146,6 +217,8 @@ def main():
     windows=checked_windows(nso,report)
     result=replay(windows)
     result["window_hashes"]={str(k):hashlib.sha256(v).hexdigest() for k,v in windows.items()}
+    result["operand_evidence"]=operand_evidence(windows)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
+    # Preserve exact 64-bit integers in the JSON file; emit native operands and summary in CI.
     print(json.dumps(result,sort_keys=True),flush=True)
 if __name__=="__main__":main()
