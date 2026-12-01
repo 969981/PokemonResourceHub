@@ -47,9 +47,10 @@ def classify(rows):
                 if ok:matches.append(dict(state_offset=off,rotations=rotations,output=output))
     return matches
 
-def execute(windows,entry,object_bytes,registers):
+def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None):
     from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE,UC_PROT_ALL, UcError
     from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
+    from unicorn.arm64_const import UC_ARM64_REG_X19,UC_ARM64_REG_X20
     uc=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
     pages=set()
     ranges=[]
@@ -66,9 +67,13 @@ def execute(windows,entry,object_bytes,registers):
     uc.reg_write(UC_ARM64_REG_X30,STOP)
     for r,v in zip((UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2),registers):
         uc.reg_write(r,v&MASK)
+    for key,value in (extra_registers or {}).items():
+        uc.reg_write({"x19":UC_ARM64_REG_X19,"x20":UC_ARM64_REG_X20}[key],value&MASK)
     reason=[]
     trace=[]
     def hook(machine,address,size,user):
+        if stop_before is not None and address==stop_before:
+            reason.append("reached_boundary");machine.emu_stop();return
         if address==STOP:
             reason.append("returned");machine.emu_stop();return
         if not any(a<=address and address+size<=b for a,b in ranges):
