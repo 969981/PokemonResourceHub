@@ -15,6 +15,15 @@ REFS=[
  ("SV","raid_kitakami","Gen9","gem_kitakami",SV_PIN,"6958317e9095dbc28db41fcceeeae8bbd0ed7ee4",3192,133),
  ("SV","raid_blueberry","Gen9","gem_blueberry",SV_PIN,"523514c844aabe536e68306b048e3c6568e0748b",2712,113),
  ("PLA","wild","Gen8","la",PLA_PIN,"1ddcd7340389d96ccc8374b740156b5b03ccfa73",86760,7132),
+ ("SWSH","wild_hidden","Gen8","sw_hidden",SV_PIN,"e62bfd1785a6774346e950f262f5df409172147c",4720,863),
+ ("SWSH","wild_symbol","Gen8","sw_symbol",SV_PIN,"66d2c4cfcd5a96c66d63f7a2db6952233417a215",6476,1050),
+ ("SWSH","wild_hidden","Gen8","sh_hidden",SV_PIN,"f6f9ab82fc18bcc2d1f953f594c5224cf3506547",4696,855),
+ ("SWSH","wild_symbol","Gen8","sh_symbol",SV_PIN,"2b0a19055a2c08b195b6febf0dd4ec02ec97323d",6508,1057),
+ ("SWSH","nest","Gen8","sw_nest",SV_PIN,"fbd5a0beb755c17af2250886eba282b87d2ee1d9",21560,2156),
+ ("SWSH","nest","Gen8","sh_nest",SV_PIN,"5464521288f52e8896b03c81ac285d2491a3f7f6",21510,2151),
+ ("SWSH","dist","Gen8","sw_dist",SV_PIN,"0930b24650067c1a04c4e615c01b9fa96319ae72",18736,1171),
+ ("SWSH","dist","Gen8","sh_dist",SV_PIN,"d3bead9dd7797cf1578b1a415a8a5ee7a69af255",18864,1179),
+ ("SWSH","max_lair","Gen8","swsh_underground",SV_PIN,"4026654b95032f01c058e5300240befe6c5268fe",3822,273),
 ]
 PLA_INPUTS=("bin/archive/field/resident_release.gfpak","bin/field/encount/new_huge_outbreak_group.bin","bin/field/encount/new_huge_outbreak_group_lottery.bin","bin/field/encount/new_huge_outbreak_lottery.bin","bin/field/encount/new_huge_outbreak_time_limit.bin","bin/field/encount/huge_outbreak.bin","bin/pokemon/data/poke_misc.bin","bin/message/English/script/place_name.tbl")
 
@@ -34,6 +43,9 @@ def decode(game,kind,raw):
         if not rows:
             raise ValueError("empty or unsupported SV table")
         return [(r.get("area_index"),r.get("slot_index"),r["species_national"],r["form_raw"],r["level_min"] if kind=="wild" else r["level"],r["level_max"] if kind=="wild" else r["level"],r) for r in rows]
+    if game=="SWSH":
+        from swsh_database_adapter import decode_swsh
+        return decode_swsh(kind,raw)
     if game=="PLA":
         m=module("pla_codec","upstream/PLA/scripts/pla_encounter_pkl.py")
         areas=m.decode_pkl(raw)
@@ -55,7 +67,8 @@ def add_references(db,pkhex,public,source,insert,j,safe_read):
         else:
             raw=safe_read(pkhex,path)
         meta=dict(game=game,repository="kwsch/PKHeX",commit=pin,path=path,git_blob=blob,bytes=size)
-        sid=source(db,meta,raw,"reference","shared")
+        edition=name.split("_")[0] if game=="SWSH" and name.startswith(("sw_","sh_")) else "shared"
+        sid=source(db,meta,raw,"reference",edition)
         rows=decode(game,kind,raw)
         if len(rows)!=count:
             raise ValueError("reference count mismatch")

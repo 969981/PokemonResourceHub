@@ -1059,6 +1059,15 @@
       "bytes": 82320,
       "git_blob": "acbf72f76cc1bcf0fb3cdb57ef9cd8cef6f91b25",
       "kind": "native_personal_reference"
+    },
+    {
+      "game": "SWSH",
+      "repository": "969981/SWSH_Resources",
+      "commit": "d7451ec998c999bcea2efb27255088ec455dcafd",
+      "path": "v1.3.2/1/bin/appli/chika/data_table/underground_exploration_poke.bin",
+      "git_blob": "f1ff8a184aec3bf65a4892ebb4bfe37cbd0c9bb5",
+      "bytes": 23296,
+      "kind": "native_resource"
     }
   ],
   "snapshot_audit": {

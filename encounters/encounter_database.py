@@ -203,7 +203,10 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=Fals
                     add_relationships(db,za,manifest,source,insert,j,safe_read)
                 if swsh is not None:
                     add_swsh(db,swsh,manifest,source,insert,j,safe_read)
-                from generated_pkl_adapter import add_references,add_sv,add_pla
+                from generated_pkl_adapter import add_references,add_sv,add_pla,generated
+                if swsh is not None:
+                    from swsh_database_adapter import add_max_lair
+                    add_max_lair(db,swsh,manifest,source,insert,j,safe_read,generated)
                 if extended:
                     add_references(db,pkhex,public,source,insert,j,safe_read)
                 if sv_native is not None:
@@ -216,7 +219,10 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=Fals
             refcounts=[db.execute("SELECT count(*) FROM "+t+" "+clause).fetchone()[0] for t,clause in (("area","WHERE reference_location IS NOT NULL"),("slot","WHERE reference_species IS NOT NULL"))]
             if refcounts!=[1714,59298]:
                 raise ValueError("reference counts mismatch")
-            receipt={"schema":4,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            ext_count=db.execute("SELECT count(*) FROM pkl_record p JOIN source s ON s.id=p.source_id WHERE s.layer='reference'").fetchone()[0]
+            if ext_count!=(46425 if extended else 0):
+                raise ValueError("extended reference count mismatch")
+            receipt={"schema":4,"extended_reference_rows":ext_count,"reference_total":refcounts[1]+ext_count,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
         finally:
             db.close()
         (tmp/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
