@@ -24,4 +24,21 @@ class NativeRngAuditTests(unittest.TestCase):
         calls[-1]["register_origins"]["x1"]=["imm",31]
         with self.assertRaises(ValueError):observed_rng_limits(prior)
 
+    def test_array_rng_store_and_read_comparison(self):
+        from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+        from bdsp_native_rng_audit import IV_START,array_trace
+        start=IV_START
+        # mov x19,x0; ldr x20,[x19,#72]; bl GetRand;
+        # str w0,[x20,#32]; ldr w1,[x20,#32]; cmp w1,#31; b.eq next; ret
+        target=38405168
+        bl=0x94000000|(((target-(start+8))//4)&0x3ffffff)
+        words=[0xaa0003f3,0xf9402674,bl,0xb9002280,0xb9402281,0x71007c3f,0x54000020,0xd65f03c0]
+        md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=True
+        r=array_trace(list(md.disasm(struct.pack("<8I",*words),start)),start)
+        self.assertEqual(r["accesses"][0]["base_origin"],("array","pFixSpec",0))
+        self.assertEqual(r["accesses"][0]["source_origins"],[("rng_result_site",start+8,target)])
+        self.assertEqual(r["comparisons"][0]["origins"],[("array_read_site",start+16),("imm",31)])
+        self.assertEqual(r["comparisons"][0]["following_branch"],"b.eq")
+        self.assertFalse(r["array_deduplication_verified"])
+
 if __name__=="__main__":unittest.main()
