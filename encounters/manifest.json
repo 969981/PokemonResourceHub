@@ -1068,6 +1068,24 @@
       "git_blob": "f1ff8a184aec3bf65a4892ebb4bfe37cbd0c9bb5",
       "bytes": 23296,
       "kind": "native_resource"
+    },
+    {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "commit": "9f4f1fffc210919fd1ee0fa1362476ca52293e30",
+      "path": "1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/UnderGround/data/ugdata",
+      "bytes": 503401,
+      "git_blob": "d91480c8726525ed666d95cea2a079590f645c07",
+      "kind": "native_encounter_container_candidate"
+    },
+    {
+      "game": "BDSP",
+      "repository": "969981/BDSP_Resources",
+      "commit": "9f4f1fffc210919fd1ee0fa1362476ca52293e30",
+      "path": "1.3.0/5146edd5f9d0579a488ea31d0610e859_NCA/1/Data/StreamingAssets/AssetAssistant/Pokemon Database/Pokemon Database",
+      "bytes": 187418,
+      "git_blob": "4d7ab754cf1dcbf70ce876dccc8110fd4acfc863",
+      "kind": "native_encounter_container_candidate"
     }
   ],
   "snapshot_audit": {
