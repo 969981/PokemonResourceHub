@@ -15,17 +15,21 @@ from bdsp_native_seeded_rng import NativeSeededRng
 FIX=33896384
 START=33897244
 END=33897932
+ALTERNATE_END=33898252
 SPEC=0
 ARRAY=128
 WRAPPER=256
 INNER=320
 
-def reference(seed,count):
+def reference(seed,count,initial_iv=None):
     # Candidate semantics: reset slots when count is positive, draw positions
     # until count distinct slots are marked, then fill remaining sentinels.
     if not 0<=count<=5:raise ValueError("supported count 0..5; native 6 branch unresolved")
     rng=NativeSeededRng(seed)
-    iv=[-1]*6;draws=[];selected=[]
+    initial_iv=[-1]*6 if initial_iv is None else list(initial_iv)
+    if len(initial_iv)!=6 or any(v not in range(-1,32) for v in initial_iv):
+        raise ValueError("invalid IV input")
+    iv=[-1]*6 if count else initial_iv.copy();draws=[];selected=[]
     while len(selected)<count:
         pos=rng.get_rand(6);draws.append(6)
         if iv[pos]==-1:
@@ -76,7 +80,13 @@ def live_ins(code):
         elif reg in allowed:live[reg]=value
         else:raise ValueError("unsupported seed selector live-in")
         flags.append(dict(site=i.address,register=reg,value=value,target=target))
-    return live,dict(spec=spec,wrapper=wrapper,flags=flags,
+    # A prefilled sixth slot branches around the first ability check to the
+    # duplicate check at the unseeded join. Both are IV-region exit points.
+    last_test=ins[33897896]
+    if last_test.mnemonic!="b.ne" or last_test.operands[-1].imm!=ALTERNATE_END:
+        raise ValueError("alternate IV exit drift")
+    if spec!="x19" or wrapper!="x20":raise ValueError("verified live-in drift")
+    return live,dict(spec=spec,wrapper=wrapper,flags=flags,exit_sites=[END,ALTERNATE_END],
         operands=[dict(site=i.address,operation=i.mnemonic,operands=i.op_str) for i in ins.values() if START<=i.address<END])
 
 def replay(windows,live):
@@ -84,22 +94,25 @@ def replay(windows,live):
     seeds=[0,1,2,3,4,5,0x12345678,0xffffffffffffffff]+[i*0x123456789 for i in range(1,9)]
     for seed in seeds:
         for count in range(6):
-            expected=reference(seed,count)
+          for initial_iv in ([-1]*6,[31,5,-1,17,-1,31]):
+            expected=reference(seed,count,initial_iv)
             initial=NativeSeededRng(seed)
             obj=bytearray(512)
             struct.pack_into("<Q",obj,SPEC+72,OBJ+ARRAY)
             struct.pack_into("<B",obj,SPEC+84,count)
             struct.pack_into("<I",obj,ARRAY+24,6)
-            struct.pack_into("<6h",obj,ARRAY+32,*([-1]*6))
+            struct.pack_into("<6h",obj,ARRAY+32,*initial_iv)
             struct.pack_into("<Q",obj,WRAPPER+16,OBJ+INNER)
             struct.pack_into("<QQ",obj,INNER+32,initial.s0,initial.s1)
             r,after=execute(windows,START,bytes(obj),(0,0,0),extra_registers=live,
-                stop_before=END,trace_sites=(BOUNDED,))
+                stop_before=(END,ALTERNATE_END),trace_sites=(BOUNDED,33897476))
             iv=list(struct.unpack_from("<6h",after,ARRAY+32))
             state=list(struct.unpack_from("<QQ",after,INNER+32))
-            bounds=[x["x1"]&0xffffffff for x in r["selected_trace"]]
-            ok=r["status"]=="reached_boundary" and iv==expected["iv"] and state==expected["state"] and bounds==expected["draw_bounds"]
-            rows.append(dict(seed=hex(seed),count=count,status=r["status"],matched=ok,
+            bounds=[x["x1"]&0xffffffff for x in r["selected_trace"] if x["site"]==BOUNDED]
+            successful=sum(x["site"]==33897476 for x in r["selected_trace"])
+            ok=r["status"]=="reached_boundary" and iv==expected["iv"] and state==expected["state"] and bounds==expected["draw_bounds"] and successful==count
+            rows.append(dict(seed=hex(seed),count=count,initial_iv=initial_iv,status=r["status"],matched=ok,
+                boundary_rva=r["boundary_rva"],successful_selections=successful,
                 expected_iv=expected["iv"],actual_iv=iv,expected_draws=expected["draw_bounds"],actual_draws=bounds,
                 expected_state=list(map(hex,expected["state"])),actual_state=list(map(hex,state)),
                 duplicate_draws=expected["duplicate_draws"],last_rva=r["last_rva"]))
@@ -125,12 +138,12 @@ def main():
         rows=replay(windows,live)
     except ValueError as exc:
         error=str(exc)
-    result=dict(samples=rows,matched=sum(r["matched"] for r in rows),expected=96,
+    result=dict(samples=rows,matched=sum(r["matched"] for r in rows),expected=192,
         matched_duplicate_cases=sum(r["matched"] and r["duplicate_draws"]>0 for r in rows),
         live_in_evidence=evidence,error=error,full_generator_verified=False,
         count_six_verified=False,unseeded_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps(result,sort_keys=True),flush=True)
-    if result["matched"]!=96 or not result["matched_duplicate_cases"]:
+    if result["matched"]!=192 or not result["matched_duplicate_cases"]:
         raise ValueError("native IV subregion differential not accepted")
 if __name__=="__main__":main()
