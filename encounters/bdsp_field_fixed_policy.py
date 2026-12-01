@@ -26,11 +26,11 @@ def slot(s,f,lo,hi):
 def area(loc,t,slots):
     return dict(location=loc,slot_type=t,reserved=0,slots=slots)
 
-def base_areas(r):
+def base_areas(r,unown=UNOWN):
     loc=r["zoneID"]
-    if loc in UNOWN:
+    if loc in unown:
         return [area(loc,1,[slot(s,f,lo,hi) for s,lo,hi in native_slots(r,("ground_mons",),False)
-                           for f in UNOWN[loc]])]
+                           for f in unown[loc]])]
     ground=[slot(s,int(s in EAST.get(loc,())),lo,hi) for s,lo,hi in native_slots(r,GROUND)]
     return [area(loc,1,ground)]+[area(loc,t,[slot(s,0,lo,hi) for s,lo,hi in native_slots(r,(field,))])
                                   for t,field in METHODS.items()]
@@ -52,19 +52,37 @@ def additional(loc,row,data,honey_zones):
         result.append(area(loc,8,[slot(s,0,5,15) for s in species]))
     return result
 
+def native_unown_policy(data):
+    # Original zui.zoneID is zero in every pinned row. Pair ordered vector
+    # rows with ascending native Unown-only zone IDs; this is a calibrated
+    # association, not a recovered native runtime lookup function.
+    zones=sorted({r["zoneID"] for r in data["table"] if r["zoneID"]>=0
+                  and {s["monsNo"] for s in r["ground_mons"] if s["monsNo"]>0}=={201}})
+    vectors=data["zui"]
+    if len(zones)!=18 or len(vectors)!=18:
+        raise ValueError("unexpected Unown source coverage")
+    result={}
+    for loc,row in zip(zones,vectors):
+        values=row["form"]
+        if row["zoneID"]!=0 or len(values)!=28 or any(v not in (0,1) for v in values) or not any(values):
+            raise ValueError("unexpected zui vector")
+        result[loc]=tuple(i for i,v in enumerate(values) if v)
+    return result
+
 def generate(data,master):
     rows=defaultdict(list)
     for r in data["table"]:
         if r["zoneID"]>=0:
             rows[r["zoneID"]].append(r)
     honey_zones={r["ZoneID"] for r in master["HoneyTreeIndex"]}
+    unown=native_unown_policy(data)
     zones=set(rows)|honey_zones
     areas=[]
     conflicts=[]
     for loc in sorted(zones):
         r=rows[loc][0] if rows[loc] else None
         if r is not None:
-            candidates=[base_areas(x) for x in rows[loc]]
+            candidates=[base_areas(x,unown) for x in rows[loc]]
             if any(x!=candidates[0] for x in candidates[1:]):
                 conflicts.append(dict(zone=loc,rows=len(candidates)))
             areas.extend(candidates[0])

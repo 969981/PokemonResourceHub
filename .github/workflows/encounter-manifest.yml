@@ -48,3 +48,8 @@ jobs:
         run: python encounters/bdsp_field_reconstruction_audit.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --master "$RUNNER_TEMP/bdsp-masterdatas.json" --output "$RUNNER_TEMP/bdsp-field-reconstruction-audit.json"
       - name: BDSP field fixed policy candidate generation
         run: python encounters/bdsp_field_fixed_policy.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --master "$RUNNER_TEMP/bdsp-masterdatas.json" --output "$RUNNER_TEMP/bdsp-field-fixed.json" --audit-reference
+      - name: BDSP four-file strict release gate and generated SQLite roundtrip
+        run: |
+          python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-release-source"
+          python encounters/bdsp_release_gate.py --ug-source "$RUNNER_TEMP/bdsp-release-source" --output "$RUNNER_TEMP/bdsp-release"
+          rm -rf "$RUNNER_TEMP/bdsp-release-source" "$RUNNER_TEMP/bdsp-release"
