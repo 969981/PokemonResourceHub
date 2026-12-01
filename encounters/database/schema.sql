@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=6;
+PRAGMA user_version=7;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
  layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog','native_generated')),
@@ -140,3 +140,50 @@ CREATE VIEW reference_encounter_index AS
 
 CREATE VIEW reference_species_index AS
  SELECT * FROM reference_encounter_index WHERE species_national>0;
+
+-- BDSP native-only tables: no reference location or interpreted runtime probability.
+CREATE TABLE bdsp_ug_asset (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ name TEXT NOT NULL, path TEXT NOT NULL, path_id TEXT NOT NULL,
+ kind TEXT NOT NULL CHECK(kind IN ('region','position','special','randmark','pokemon','level')),
+ object_offset INTEGER NOT NULL CHECK(object_offset>=0),
+ object_bytes INTEGER NOT NULL CHECK(object_bytes>0),
+ type_index INTEGER NOT NULL,
+ metadata_json TEXT NOT NULL CHECK(json_valid(metadata_json)),
+ UNIQUE(source_id,path), UNIQUE(source_id,path_id), UNIQUE(source_id,name)
+);
+CREATE TABLE bdsp_ug_row (
+ id INTEGER PRIMARY KEY, asset_id INTEGER NOT NULL REFERENCES bdsp_ug_asset(id),
+ source_index INTEGER NOT NULL CHECK(source_index>=0),
+ species_raw INTEGER, version_raw INTEGER, zukanflag_raw INTEGER,
+ zone_raw INTEGER, group_raw INTEGER, target_name TEXT,
+ level_min INTEGER, level_max INTEGER,
+ properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ UNIQUE(asset_id,source_index)
+);
+CREATE INDEX bdsp_ug_species ON bdsp_ug_row(species_raw);
+CREATE INDEX bdsp_ug_target ON bdsp_ug_row(target_name);
+CREATE VIEW bdsp_ug_region_species AS
+ SELECT a.source_id,a.name AS region_name,r.id AS region_row_id,
+ r.source_index,r.species_raw,r.version_raw,r.zukanflag_raw,
+ p.id AS pokemon_row_id,json_extract(p.properties_json,'$.flagrate') AS flagrate_raw,
+ json_extract(p.properties_json,'$.rateup') AS rateup_raw
+ FROM bdsp_ug_asset a JOIN bdsp_ug_row r ON r.asset_id=a.id
+ JOIN bdsp_ug_asset pa ON pa.source_id=a.source_id AND pa.kind='pokemon'
+ JOIN bdsp_ug_row p ON p.asset_id=pa.id AND p.species_raw=r.species_raw
+ JOIN source s ON s.id=a.source_id AND s.layer='native'
+ WHERE a.kind='region';
+CREATE VIEW bdsp_ug_randmark_region AS
+ SELECT a.source_id,r.id AS randmark_row_id,r.group_raw,r.target_name,
+ target.id AS region_asset_id
+ FROM bdsp_ug_asset a JOIN bdsp_ug_row r ON r.asset_id=a.id
+ JOIN bdsp_ug_asset target ON target.source_id=a.source_id AND target.kind='region' AND target.name=r.target_name
+ JOIN source s ON s.id=a.source_id AND s.layer='native'
+ WHERE a.kind='randmark';
+CREATE VIEW bdsp_ug_position_vector AS
+ SELECT a.source_id,r.id AS position_row_id,r.zone_raw,CAST(v.key AS INTEGER) AS locator_index,
+ json_extract(v.value,'$[0]') AS x,json_extract(v.value,'$[1]') AS y,json_extract(v.value,'$[2]') AS z
+ FROM bdsp_ug_asset a JOIN bdsp_ug_row r ON r.asset_id=a.id
+ JOIN json_each(r.properties_json,'$.Locator') v
+ JOIN source s ON s.id=a.source_id AND s.layer='native'
+ WHERE a.kind='position';

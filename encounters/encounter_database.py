@@ -16,7 +16,7 @@ from verify_reference_pkl import FILES,PIN
 import lgpe_pkl
 import bdsp_pkl
 
-TABLES=("source","area","encounter_group","slot","event","catalog_record","za_spawner","za_transform","za_target","za_dimension_ref","pkl_record","generation_evidence")
+TABLES=("source","area","encounter_group","slot","event","catalog_record","za_spawner","za_transform","za_target","za_dimension_ref","pkl_record","generation_evidence","bdsp_ug_asset","bdsp_ug_row")
 MEDIA=("Ground","Water","OldRod","GoodRod","SuperRod","Sky")
 TEXT_PATH="PKHeX.Core/Resources/text/locations/gen7/text_gg_00000_en.txt"
 
@@ -175,8 +175,9 @@ def export_and_verify(db,out):
         counts[table]=len(rows)
     return counts
 
-def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=False,sv_native=None,sv_sources=None,sv_collisions=None,pla_native=None,pla_source=None):
+def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=False,sv_native=None,sv_sources=None,sv_collisions=None,pla_native=None,pla_source=None,bdsp_source=None):
     output=Path(output).resolve()
+    bdsp_source=Path(bdsp_source).resolve() if bdsp_source is not None else None
     lgpe=Path(lgpe).resolve() if lgpe is not None else None
     pkhex=Path(pkhex).resolve() if pkhex is not None else None
     za=Path(za).resolve() if za is not None else None
@@ -186,7 +187,7 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=Fals
         raise ValueError("incomplete native generation inputs")
     if public == (pkhex is not None):
         raise ValueError("choose exactly one reference input")
-    if output.exists() or any(r in (output,*output.parents) for r in (HERE.parent,lgpe,pkhex,za,swsh,sv_native,pla_native,pla_source) if r is not None):
+    if output.exists() or any(r in (output,*output.parents) for r in (HERE.parent,lgpe,pkhex,za,swsh,sv_native,pla_native,pla_source,bdsp_source) if r is not None):
         raise ValueError("output must be new and outside Hub/input")
     output.parent.mkdir(parents=True,exist_ok=True)
     tmp=Path(tempfile.mkdtemp(prefix=".encounter-",dir=output.parent))
@@ -197,6 +198,9 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=Fals
                 populate(db,lgpe,pkhex,public)
                 from modern_catalog_adapter import add_za,add_swsh
                 manifest=json.loads((HERE/"manifest.json").read_text(encoding="utf-8"))
+                if bdsp_source is not None:
+                    from bdsp_database_adapter import add_bdsp
+                    add_bdsp(db,bdsp_source,manifest,source,insert,j,safe_read)
                 if za is not None:
                     add_za(db,za,manifest,source,insert,j,safe_read)
                     from za_relationship_adapter import add_relationships
@@ -227,7 +231,12 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=Fals
             ext_count=db.execute("SELECT count(*) FROM pkl_record p JOIN source s ON s.id=p.source_id WHERE s.layer='reference'").fetchone()[0]
             if ext_count!=(134293 if extended else 0):
                 raise ValueError("extended reference count mismatch")
-            receipt={"schema":6,"extended_reference_rows":ext_count,"reference_total":refcounts[1]+ext_count,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            receipt={"schema":7,"bdsp_native_loaded":bdsp_source is not None,"extended_reference_rows":ext_count,"reference_total":refcounts[1]+ext_count,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            bdsp_counts = dict(db.execute("SELECT a.kind,count(*) FROM bdsp_ug_row r JOIN bdsp_ug_asset a ON a.id=r.asset_id GROUP BY a.kind"))
+            expected_bdsp={"region":491,"position":75,"special":77,"randmark":20,"pokemon":493,"level":9} if bdsp_source is not None else {}
+            if bdsp_counts!=expected_bdsp:
+                raise ValueError("BDSP native count mismatch")
+            receipt["bdsp_native_counts"]=bdsp_counts
             if db.execute("SELECT count(*) FROM reference_encounter_index").fetchone()[0]!=receipt["reference_total"]:
                 raise ValueError("reference index count mismatch")
             special_counts = dict(db.execute("SELECT p.kind,count(*) FROM pkl_record p JOIN source s ON s.id=p.source_id WHERE s.layer='reference' AND p.kind IN ('pcny_gift','pokewalker') GROUP BY p.kind"))
@@ -258,6 +267,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output",required=True,type=Path)
     p.add_argument("--lgpe-source",type=Path)
+    p.add_argument("--bdsp-source",type=Path)
     p.add_argument("--za-source",type=Path)
     p.add_argument("--swsh-source",type=Path)
     p.add_argument("--extended-reference",action="store_true")
@@ -270,4 +280,4 @@ if __name__=="__main__":
     g.add_argument("--pkhex",type=Path)
     g.add_argument("--public-reference",action="store_true")
     a=p.parse_args()
-    print(json.dumps(run(a.output,a.lgpe_source,a.pkhex,a.public_reference,a.za_source,a.swsh_source,a.extended_reference,a.sv_native_output,a.sv_source_manifest,a.sv_collision_manifest,a.pla_native_output,a.pla_source),sort_keys=True))
+    print(json.dumps(run(a.output,a.lgpe_source,a.pkhex,a.public_reference,a.za_source,a.swsh_source,a.extended_reference,a.sv_native_output,a.sv_source_manifest,a.sv_collision_manifest,a.pla_native_output,a.pla_source,a.bdsp_source),sort_keys=True))
