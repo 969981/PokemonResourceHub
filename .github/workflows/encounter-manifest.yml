@@ -57,6 +57,10 @@ jobs:
         run: |
           python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-v8-source" --full
           python encounters/encounter_database.py --public-reference --extended-reference --bdsp-source "$RUNNER_TEMP/bdsp-v8-source" --bdsp-full --output "$RUNNER_TEMP/encounter-db-v8"
+      - name: BDSP roaming and legendary specialist SQLite replay
+        run: |
+          python encounters/bdsp_static_database.py --db "$RUNNER_TEMP/encounter-db-v8/encounters.sqlite" --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --output "$RUNNER_TEMP/bdsp-static.sqlite"
+          rm -f "$RUNNER_TEMP/bdsp-static.sqlite"
       - name: BDSP Schema8 provenance and PKHeX consumer fixture
         run: python encounters/bdsp_pkhex_consumer_fixture.py --db "$RUNNER_TEMP/encounter-db-v8/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-consumer"
       - uses: actions/setup-dotnet@v4
@@ -77,3 +81,7 @@ jobs:
         run: |
           python encounters/bdsp_static_inventory.py --public-pinned --output "$RUNNER_TEMP/bdsp-static-inventory.json"
           rm -f "$RUNNER_TEMP/bdsp-static-inventory.json"
+      - name: BDSP v24 actual metadata method definition recovery
+        run: |
+          python encounters/bdsp_metadata_methods.py --public-pinned --output "$RUNNER_TEMP/bdsp-metadata-methods.json"
+          rm -f "$RUNNER_TEMP/bdsp-metadata-methods.json"
