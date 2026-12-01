@@ -32,4 +32,5 @@ jobs:
           python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-source"
           python encounters/encounter_database.py --public-reference --extended-reference --bdsp-source "$RUNNER_TEMP/bdsp-source" --output "$RUNNER_TEMP/encounter-db-bdsp-v32"
           python encounters/bdsp_progression_audit.py --db "$RUNNER_TEMP/encounter-db-bdsp-v32/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-progression-audit.json"
-          rm -rf "$RUNNER_TEMP/bdsp-source" "$RUNNER_TEMP/encounter-db-bdsp-v32" "$RUNNER_TEMP/bdsp-progression-audit.json"
+          python encounters/bdsp_room_audit.py --db "$RUNNER_TEMP/encounter-db-bdsp-v32/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-room-audit.json"
+          rm -rf "$RUNNER_TEMP/bdsp-source" "$RUNNER_TEMP/encounter-db-bdsp-v32" "$RUNNER_TEMP/bdsp-progression-audit.json" "$RUNNER_TEMP/bdsp-room-audit.json"
