@@ -41,4 +41,13 @@ class NativeRngAuditTests(unittest.TestCase):
         self.assertEqual(r["comparisons"][0]["following_branch"],"b.eq")
         self.assertFalse(r["array_deduplication_verified"])
 
+    def test_pinned_callsite_contract(self):
+        from bdsp_native_rng_audit import verify_rng_call_sites
+        seeded=(33897436,33897616,33897672,33897732,33897792,33897852,33897912,33898656)
+        rows=[dict(site=s,target=38405168,bound_argument=6 if s==33897436 else 25 if s==33898656 else 32) for s in seeded]
+        rows.extend([dict(site=33897512,target=38404624,bound_argument=6),dict(site=33898672,target=38404624,bound_argument=25)])
+        self.assertEqual(len(verify_rng_call_sites(rows)),10)
+        rows[0]["site"]+=4
+        with self.assertRaises(ValueError):verify_rng_call_sites(rows)
+
 if __name__=="__main__":unittest.main()
