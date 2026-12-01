@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=5;
+PRAGMA user_version=6;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
  layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog','native_generated')),
@@ -137,3 +137,6 @@ CREATE VIEW reference_encounter_index AS
  p.species_national,p.form_raw,p.level_min,p.level_max
  FROM pkl_record p JOIN source src ON src.id=p.source_id
  WHERE src.layer='reference';
+
+CREATE VIEW reference_species_index AS
+ SELECT * FROM reference_encounter_index WHERE species_national>0;
