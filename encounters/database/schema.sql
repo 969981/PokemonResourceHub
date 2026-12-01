@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=2;
+PRAGMA user_version=3;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
  layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog')),
@@ -72,3 +72,39 @@ CREATE TABLE catalog_record (
 );
 CREATE INDEX catalog_dev ON catalog_record(native_dev_no,native_form);
 CREATE INDEX catalog_species_candidate ON catalog_record(national_species_candidate,native_form);
+
+CREATE TABLE za_spawner (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ source_group INTEGER NOT NULL, source_index INTEGER NOT NULL, native_id TEXT NOT NULL,
+ condition_count INTEGER NOT NULL, ui_condition_count INTEGER NOT NULL,
+ properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ UNIQUE(source_id,source_group,source_index), UNIQUE(source_id,native_id)
+);
+CREATE TABLE za_transform (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ source_group INTEGER NOT NULL, source_index INTEGER NOT NULL, native_name TEXT NOT NULL,
+ position_hex TEXT, rotation_hex TEXT, attach_enabled INTEGER NOT NULL,
+ UNIQUE(source_id,source_group,source_index)
+);
+CREATE TABLE za_target (
+ id INTEGER PRIMARY KEY, spawner_id INTEGER NOT NULL REFERENCES za_spawner(id),
+ target_index INTEGER NOT NULL, encounter_native_id TEXT NOT NULL,
+ encounter_record_id INTEGER REFERENCES catalog_record(id),
+ weight INTEGER NOT NULL, max_count INTEGER NOT NULL, additional_level INTEGER NOT NULL,
+ time_raw INTEGER NOT NULL, weather_raw INTEGER NOT NULL,
+ condition_count INTEGER NOT NULL, ui_condition_count INTEGER NOT NULL,
+ properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ UNIQUE(spawner_id,target_index)
+);
+CREATE TABLE za_dimension_ref (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ source_group INTEGER NOT NULL, source_index INTEGER NOT NULL,
+ rank_index INTEGER NOT NULL, pattern_index INTEGER NOT NULL, target_index INTEGER NOT NULL,
+ dimension_type INTEGER NOT NULL, rank_raw INTEGER NOT NULL, pattern_raw INTEGER NOT NULL,
+ pattern_weight INTEGER NOT NULL, weight INTEGER NOT NULL,
+ spawner_native_id TEXT NOT NULL, spawner_id INTEGER REFERENCES za_spawner(id),
+ UNIQUE(source_id,source_group,source_index,rank_index,pattern_index,target_index)
+);
+CREATE INDEX za_target_encounter ON za_target(encounter_record_id);
+CREATE INDEX za_dimension_spawner ON za_dimension_ref(spawner_id);
+CREATE INDEX za_transform_name ON za_transform(native_name);

@@ -16,7 +16,7 @@ from verify_reference_pkl import FILES,PIN
 import lgpe_pkl
 import bdsp_pkl
 
-TABLES=("source","area","encounter_group","slot","event","catalog_record")
+TABLES=("source","area","encounter_group","slot","event","catalog_record","za_spawner","za_transform","za_target","za_dimension_ref")
 MEDIA=("Ground","Water","OldRod","GoodRod","SuperRod","Sky")
 TEXT_PATH="PKHeX.Core/Resources/text/locations/gen7/text_gg_00000_en.txt"
 
@@ -196,6 +196,8 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None):
                 manifest=json.loads((HERE/"manifest.json").read_text(encoding="utf-8"))
                 if za is not None:
                     add_za(db,za,manifest,source,insert,j,safe_read)
+                    from za_relationship_adapter import add_relationships
+                    add_relationships(db,za,manifest,source,insert,j,safe_read)
                 if swsh is not None:
                     add_swsh(db,swsh,manifest,source,insert,j,safe_read)
             counts=export_and_verify(db,tmp)
@@ -204,7 +206,7 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None):
             refcounts=[db.execute("SELECT count(*) FROM "+t+" "+clause).fetchone()[0] for t,clause in (("area","WHERE reference_location IS NOT NULL"),("slot","WHERE reference_species IS NOT NULL"))]
             if refcounts!=[1714,59298]:
                 raise ValueError("reference counts mismatch")
-            receipt={"schema":2,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            receipt={"schema":3,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
         finally:
             db.close()
         (tmp/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
