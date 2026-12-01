@@ -26,5 +26,18 @@ class GeneratorContractTests(unittest.TestCase):
         self.assertEqual(report["entry_stack_load_candidates"][0]["parameter"],"talentVNum")
         self.assertEqual(report["calls"][0]["argument_origins"]["x0"],"talentVNum")
 
+    @unittest.skipUnless(importlib.util.find_spec("capstone"),"capstone not installed")
+    def test_allocation_field_origin(self):
+        from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+        from bdsp_roaming_generator_audit import origin_trace
+        start=2817104-0x100
+        # mov w19,w5; bl candidate allocator; mov x20,x0;
+        # strb w19,[x20,#16]; mov x1,x20; bl next; ret
+        words=[0x2a0503f3,0x9400003f,0xaa0003f4,0x39004293,0xaa1403e1,0x94000001,0xd65f03c0]
+        md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=True
+        report=origin_trace(list(md.disasm(struct.pack("<7I",*words),start)),start)
+        self.assertEqual(report["object_store_candidates"],[dict(site=start+12,allocation_site=start+4,offset=16,width=1,origin=("arg","sex"))])
+        self.assertEqual(report["calls"][1]["allocation_argument_candidates"]["x1"],start+4)
+
 if __name__=="__main__":
     unittest.main()
