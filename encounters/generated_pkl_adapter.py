@@ -24,6 +24,8 @@ REFS=[
  ("SWSH","dist","Gen8","sw_dist",SV_PIN,"0930b24650067c1a04c4e615c01b9fa96319ae72",18736,1171),
  ("SWSH","dist","Gen8","sh_dist",SV_PIN,"d3bead9dd7797cf1578b1a415a8a5ee7a69af255",18864,1179),
  ("SWSH","max_lair","Gen8","swsh_underground",SV_PIN,"4026654b95032f01c058e5300240befe6c5268fe",3822,273),
+ ("ZA","wild","Gen9","za",PLA_PIN,"60949ce26a6803037118258ac615ff1a5da2338e",9568,1121),
+ ("ZA","hyperspace","Gen9","hyperspace_za",PLA_PIN,"06ff1f35a863f6bed5aa2ba8c53a6dff9f6ab244",9996,1248),
 ]
 PLA_INPUTS=("bin/archive/field/resident_release.gfpak","bin/field/encount/new_huge_outbreak_group.bin","bin/field/encount/new_huge_outbreak_group_lottery.bin","bin/field/encount/new_huge_outbreak_lottery.bin","bin/field/encount/new_huge_outbreak_time_limit.bin","bin/field/encount/huge_outbreak.bin","bin/pokemon/data/poke_misc.bin","bin/message/English/script/place_name.tbl")
 
@@ -43,6 +45,14 @@ def decode(game,kind,raw):
         if not rows:
             raise ValueError("empty or unsupported SV table")
         return [(r.get("area_index"),r.get("slot_index"),r["species_national"],r["form_raw"],r["level_min"] if kind=="wild" else r["level"],r["level_max"] if kind=="wild" else r["level"],r) for r in rows]
+    if game=="ZA":
+        if kind not in ("wild","hyperspace"):
+            raise ValueError("unsupported ZA type")
+        m=module("za_codec","upstream/ZA/scripts/encounters/za_pkl_codec.py")
+        areas=m.read_pkl(raw)
+        if m.write_pkl(areas)!=raw:
+            raise ValueError("ZA byte roundtrip mismatch")
+        return [(ai,si,r["Species"],r["Form"],r["LevelMin"],r["LevelMax"],{**r,"location_id":a["Location"],"shiny_raw":m.SHINY_CODES[r["Shiny"]]}) for ai,a in enumerate(areas) for si,r in enumerate(a["Slots"])]
     if game=="SWSH":
         from swsh_database_adapter import decode_swsh
         return decode_swsh(kind,raw)

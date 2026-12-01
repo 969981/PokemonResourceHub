@@ -220,9 +220,16 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=Fals
             if refcounts!=[1714,59298]:
                 raise ValueError("reference counts mismatch")
             ext_count=db.execute("SELECT count(*) FROM pkl_record p JOIN source s ON s.id=p.source_id WHERE s.layer='reference'").fetchone()[0]
-            if ext_count!=(46425 if extended else 0):
+            if ext_count!=(48794 if extended else 0):
                 raise ValueError("extended reference count mismatch")
-            receipt={"schema":4,"extended_reference_rows":ext_count,"reference_total":refcounts[1]+ext_count,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            receipt={"schema":5,"extended_reference_rows":ext_count,"reference_total":refcounts[1]+ext_count,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            if db.execute("SELECT count(*) FROM reference_encounter_index").fetchone()[0]!=receipt["reference_total"]:
+                raise ValueError("reference index count mismatch")
+            if za is not None and extended:
+                from za_reference_coverage import from_db
+                coverage=from_db(db)
+                (tmp/"za_reference_coverage.json").write_text(json.dumps(coverage,indent=2)+"\n",encoding="utf-8")
+                receipt["za_species_form_coverage"]={k:v for k,v in coverage.items() if k not in ("derived_only","reference_only")}
         finally:
             db.close()
         (tmp/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")

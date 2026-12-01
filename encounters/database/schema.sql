@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=4;
+PRAGMA user_version=5;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
  layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog','native_generated')),
@@ -122,3 +122,18 @@ CREATE TABLE generation_evidence (
  proof_scope TEXT NOT NULL, proof_json TEXT NOT NULL CHECK(json_valid(proof_json))
 );
 CREATE INDEX pkl_species ON pkl_record(species_national,form_raw);
+
+-- Only the explicit reference namespace is eligible for this national-ID view.
+-- No native or generated layer is promoted to verified legality.
+CREATE VIEW reference_encounter_index AS
+ SELECT 'slot' AS record_table, sl.id AS record_id, src.id AS source_id,
+ src.game, src.edition, g.method AS kind, sl.reference_species AS species_national,
+ sl.reference_form AS form_raw, sl.level_min, sl.level_max
+ FROM slot sl JOIN encounter_group g ON g.id=sl.group_id
+ JOIN area a ON a.id=g.area_id JOIN source src ON src.id=a.source_id
+ WHERE src.layer='reference' AND sl.reference_species IS NOT NULL
+ UNION ALL
+ SELECT 'pkl_record', p.id, src.id, src.game, src.edition, p.kind,
+ p.species_national,p.form_raw,p.level_min,p.level_max
+ FROM pkl_record p JOIN source src ON src.id=p.source_id
+ WHERE src.layer='reference';
