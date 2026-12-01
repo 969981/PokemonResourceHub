@@ -66,27 +66,37 @@ def solve(ins,start):
         except Exception:
             incomplete=True
             return {}
-        # Stack facts are keyed by current SP-relative offset. Invalidate on
-        # every unmodelled memory write or change of SP, including paired stores.
+        # AAPCS64 outgoing argument slots are SP-relative. Track exact
+        # widths and invalidate overlapping stores; never infer missing bytes.
         if m.startswith(("st","cas","swp")):
             s={k:v for k,v in s.items() if not k.startswith("stack:")}
-            if m in ("str","stur") and len(ops)==2 and ops[1].type==ARM64_OP_MEM and not i.writeback:
-                mem=ops[1].mem
-                if i.reg_name(mem.base)=="sp" and not mem.index and ops[0].type==ARM64_OP_REG:
-                    n=i.reg_name(ops[0].reg)
-                    if re.fullmatch(r"[wx][0-9]+|[wx]zr",n):
-                        v=values(old,ops[0],i)
-                        # Retain earlier disjoint aligned slots for plain stack stores.
-                        width=4 if n.startswith("w") else 8
+            pair=m in ("stp","stnp") and len(ops)==3
+            single=m in ("str","stur","strb","sturb","strh","sturh") and len(ops)==2
+            if (pair or single) and ops[-1].type==ARM64_OP_MEM and not i.writeback:
+                mem=ops[-1].mem
+                if i.reg_name(mem.base)=="sp" and not mem.index:
+                    stores=[]
+                    for op in ops[:-1]:
+                        if op.type!=ARM64_OP_REG:
+                            break
+                        n=i.reg_name(op.reg)
+                        if not re.fullmatch(r"[wx][0-9]+|[wx]zr",n):
+                            break
+                        width=1 if m in ("strb","sturb") else 2 if m in ("strh","sturh") else 4 if n.startswith("w") else 8
+                        stores.append((width,values(old,op,i)))
+                    if len(stores)==len(ops)-1:
                         offset=mem.disp
+                        total=sum(w for w,_ in stores)
                         for k,b in old.items():
                             if k.startswith("stack:"):
                                 _,at,sz=k.split(":")
                                 at,sz=int(at),int(sz)
-                                if offset+width<=at or at+sz<=offset:
+                                if offset+total<=at or at+sz<=offset:
                                     s[k]=b
-                        if v is not None:
-                            s[f"stack:{offset}:{width}"]=v
+                        for width,v in stores:
+                            if v is not None:
+                                s[f"stack:{offset}:{width}"]=frozenset(x&((1<<(8*width))-1) for x in v)
+                            offset+=width
             return s
         if len(ops)<2 or ops[0].type!=ARM64_OP_REG:
             return s
@@ -156,6 +166,55 @@ def solve(ins,start):
     return dict(reachable_instructions=len(states),iterations=iterations,observations=observations,
         unsupported_register_access=incomplete,correlation_verified=False,complete_function_verified=False)
 
+PKHEX_REV="a5311f9f55a84376fd2e2499b25d9fb9640d9f2d"
+PKHEX_BLOB="2b9ed426ff66cfb696d79514bef1b62b5324d824"
+PKHEX_PATH="PKHeX.Core/Legality/Encounters/Data/Gen8/Encounters8b.cs"
+def read_reference(raw):
+    if hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()!=PKHEX_BLOB:
+        raise ValueError("PKHeX pinned roaming source blob mismatch")
+    rows=[]
+    for line in raw.decode("utf-8-sig").splitlines():
+        if "IsRoaming = true" not in line:
+            continue
+        match=re.search(r"new\(BDSP\)\s*\{\s*Species = (\d+), Level = (\d+), Location = (\d+), FlawlessIVCount = (\d+), IsRoaming = true\s*\}",line)
+        if not match:
+            raise ValueError("unexpected roaming reference declaration")
+        species,level,location,iv=map(int,match.groups())
+        rows.append(dict(species=species,level=level,location=location,flawless_iv_count=iv,roaming=True))
+    if sorted(r["species"] for r in rows)!=[481,488]:
+        raise ValueError("roaming reference coverage")
+    return rows
+
+def compare_reference(rows,reference):
+    # Candidate evidence is not path-correlated or a complete native generator.
+    reports=[]
+    for row in rows:
+        if row["method"] not in ("EvCmdAddMovePoke","FukkatuMvPoke"):
+            continue
+        for call in row["observations"]:
+            if call["target"]!=CREATE:
+                continue
+            regs=call["register_candidates"]
+            stack=call["stack_candidates"]
+            slots={}
+            for name,offset in (("seikaku1",0),("form0",8),("form1",16),("talentVNum",24)):
+                slots[name]=[dict(key=k,values=v) for k,v in sorted(stack.items()) if int(k.split(":")[1])==offset]
+            for ref in reference:
+                # Do not cross-product independent candidate sets.
+                species_match=ref["species"] in regs.get("x0",[])
+                level_match=regs.get("x1")==[ref["level"]]
+                reports.append(dict(method=row["method"],site=call["site"],reference=ref,
+                    species_candidate_match=species_match,level_singleton_match=level_match,
+                    sex_raw_candidates=regs.get("x5",[]),nature_raw_candidates=regs.get("x6",[]),
+                    stack_argument_candidates=slots,location_native_verified=False,
+                    path_correlation_verified=False,full_generator_verified=False))
+    if len(reports)!=4:
+        raise ValueError("roaming comparison call coverage")
+    if not all(r["species_candidate_match"] and r["level_singleton_match"] for r in reports):
+        raise ValueError("roaming native candidate/reference mismatch")
+    return dict(reference_commit=PKHEX_REV,reference_blob=PKHEX_BLOB,comparisons=reports,
+        reference_rows=len(reference),native_generation_verified=False)
+
 def main():
     from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
     from bdsp_nso_codegen import NSO,load
@@ -164,6 +223,7 @@ def main():
     g.add_argument("--source",type=Path)
     g.add_argument("--public-pinned",action="store_true")
     p.add_argument("--windows",type=Path,required=True)
+    p.add_argument("--output",type=Path)
     a=p.parse_args()
     nso=NSO(load(a.source.resolve() if a.source else None))
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM)
@@ -181,6 +241,15 @@ def main():
         rows.append(dict(method=w["name"],rva=w["rva"],**solve(ins,w["rva"])))
     if len(rows)!=4:
         raise ValueError("focus coverage")
-    print(json.dumps(dict(native_constant_flow=rows,semantic_probability_verified=False),sort_keys=True),flush=True)
+    report=dict(native_constant_flow=rows,semantic_probability_verified=False)
+    if a.public_pinned:
+        from urllib.request import urlopen
+        url=f"https://raw.githubusercontent.com/kwsch/PKHeX/{PKHEX_REV}/{PKHEX_PATH}"
+        with urlopen(url,timeout=60) as response:
+            raw=response.read()
+        report["roaming_core_v1"]=compare_reference(rows,read_reference(raw))
+    if a.output:
+        a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    print(json.dumps(report,sort_keys=True),flush=True)
 if __name__=="__main__":
     main()
