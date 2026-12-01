@@ -94,6 +94,7 @@ jobs:
           python encounters/bdsp_nso_codegen.py --public-pinned --metadata "$RUNNER_TEMP/bdsp-metadata-images.json" --output "$RUNNER_TEMP/bdsp-nso-codegen.json"
           python encounters/bdsp_event_enum_audit.py --public-pinned --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --output "$RUNNER_TEMP/bdsp-event-enums.json"
           python -m pip install capstone==5.0.6
+          python -m unittest discover -s encounters -p 'test_bdsp_roaming_constant_flow.py' -v
           python encounters/bdsp_native_call_windows.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-call-windows.json"
           python encounters/bdsp_opcode_crosswalk.py --public-pinned --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-opcode.sqlite" --report "$RUNNER_TEMP/bdsp-opcode-crosswalk.json"
           python encounters/bdsp_native_cfg.py --input "$RUNNER_TEMP/bdsp-native-call-windows.json"
@@ -105,7 +106,13 @@ jobs:
           python encounters/bdsp_field_common_inventory.py --public-pinned --output "$RUNNER_TEMP/bdsp-field-common.json"
           python encounters/bdsp_field_common_database.py --config "$RUNNER_TEMP/bdsp-field-common.json" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --output "$RUNNER_TEMP/bdsp-field-common.sqlite"
           python encounters/bdsp_roaming_signature_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --windows "$RUNNER_TEMP/bdsp-native-call-windows.json"
-          python encounters/bdsp_roaming_constant_flow.py --public-pinned --windows "$RUNNER_TEMP/bdsp-native-call-windows.json"
+          python encounters/bdsp_roaming_constant_flow.py --public-pinned --windows "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-core-v1.json"
           rm -f "$RUNNER_TEMP/bdsp-field-common.json" "$RUNNER_TEMP/bdsp-field-common.sqlite"
           rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json" "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
           rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json" "$RUNNER_TEMP/bdsp-event-index.sqlite" "$RUNNER_TEMP/bdsp-nso-codegen.json" "$RUNNER_TEMP/bdsp-native-call-windows.json" "$RUNNER_TEMP/bdsp-event-enums.json" "$RUNNER_TEMP/bdsp-opcode.sqlite" "$RUNNER_TEMP/bdsp-opcode-crosswalk.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-RoamingEncounterCore-V1-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-core-v1.json
+          if-no-files-found: warn
