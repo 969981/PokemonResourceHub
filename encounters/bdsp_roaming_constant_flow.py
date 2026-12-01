@@ -215,6 +215,27 @@ def compare_reference(rows,reference):
     return dict(reference_commit=PKHEX_REV,reference_blob=PKHEX_BLOB,comparisons=reports,
         reference_rows=len(reference),native_generation_verified=False)
 
+def verify_raw_call_contract(rows,reference):
+    """Require exact observed raw caller constants, not callee semantics."""
+    expected_regs={"x0":[481,488],"x1":[50],"x2":[0],"x3":[1],"x4":[0],"x5":[255],"x6":[65535],"x7":[255]}
+    expected_stack={"stack:0:2":[65535],"stack:8:2":[0],"stack:16:2":[0],"stack:24:1":[3]}
+    expected_sites={"EvCmdAddMovePoke":46654380,"FukkatuMvPoke":32545780}
+    checks=[]
+    for method,site in expected_sites.items():
+        row,=[r for r in rows if r["method"]==method]
+        call,=[c for c in row["observations"] if c["target"]==CREATE]
+        if call["site"]!=site or call["register_candidates"]!=expected_regs:
+            raise ValueError("native roaming register contract drift: "+method)
+        for key,val in expected_stack.items():
+            if call["stack_candidates"].get(key)!=val:
+                raise ValueError("native roaming stack contract drift: "+method+" "+key)
+        for ref in reference:
+            if ref["flawless_iv_count"]!=call["stack_candidates"]["stack:24:1"][0]:
+                raise ValueError("reference IV count mismatch")
+        checks.append(dict(method=method,site=site,raw_parameter_coverage=12,iv_argument_reference_match=True,
+            sentinel_semantics_verified=False,iv_generation_verified=False))
+    return checks
+
 def main():
     from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
     from bdsp_nso_codegen import NSO,load
@@ -247,7 +268,9 @@ def main():
         url=f"https://raw.githubusercontent.com/kwsch/PKHeX/{PKHEX_REV}/{PKHEX_PATH}"
         with urlopen(url,timeout=60) as response:
             raw=response.read()
-        report["roaming_core_v1"]=compare_reference(rows,read_reference(raw))
+        reference=read_reference(raw)
+        report["roaming_core_v1"]=compare_reference(rows,reference)
+        report["raw_call_contract"]=verify_raw_call_contract(rows,reference)
     if a.output:
         a.output.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(report,sort_keys=True),flush=True)
