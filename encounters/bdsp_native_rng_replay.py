@@ -31,7 +31,7 @@ def candidate_step(a,b,rotations):
 def classify(rows):
     """Only successful native returns can discriminate recurrence/output."""
     complete=[r for r in rows if r["status"]=="returned"]
-    if not complete:return []
+    if not complete or len(complete)!=len(rows):return []
     matches=[]
     for off in (16,24,32):
         for rotations in ((24,16,37),(55,14,36)):
@@ -48,7 +48,7 @@ def classify(rows):
     return matches
 
 def execute(windows,entry,object_bytes,registers):
-    from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_PROT_ALL, UcError
+    from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE,UC_PROT_ALL, UcError
     from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
     uc=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
     pages=set()
@@ -77,6 +77,11 @@ def execute(windows,entry,object_bytes,registers):
             reason.append("instruction_limit");machine.emu_stop();return
         trace.append(address)
     uc.hook_add(UC_HOOK_CODE,hook)
+    def data_hook(machine,access,address,size,value,user):
+        # Do not let uninitialized NSO padding or unrelated mapped bytes supply data.
+        if not (OBJ<=address and address+size<=OBJ+len(object_bytes) or STACK<=address and address+size<=STACK+4*PAGE):
+            reason.append("outside_synthetic_data");machine.emu_stop()
+    uc.hook_add(UC_HOOK_MEM_READ|UC_HOOK_MEM_WRITE,data_hook)
     try:
         uc.emu_start(entry,STOP+4,count=2050)
     except UcError as e:
