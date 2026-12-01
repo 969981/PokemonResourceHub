@@ -26,6 +26,16 @@ def main(root):
     p.parent.mkdir(parents=True,exist_ok=True)
     with p.open("xb") as f:
         f.write(raw)
+    if "--full" in sys.argv[2:]:
+        from bdsp_masterdata_inventory import read_input
+        for kind in ("masterdatas","gamesettings"):
+            data,meta=read_input(kind)
+            target=(root/meta["path"]).resolve()
+            if root not in target.parents:
+                raise ValueError("unsafe path")
+            target.parent.mkdir(parents=True,exist_ok=True)
+            with target.open("xb") as f:
+                f.write(data)
     print("Pinned BDSP source verified; no payload published.")
 
 if __name__=="__main__":

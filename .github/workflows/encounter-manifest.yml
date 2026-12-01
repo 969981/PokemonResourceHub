@@ -53,3 +53,8 @@ jobs:
           python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-release-source"
           python encounters/bdsp_release_gate.py --ug-source "$RUNNER_TEMP/bdsp-release-source" --output "$RUNNER_TEMP/bdsp-release"
           rm -rf "$RUNNER_TEMP/bdsp-release-source" "$RUNNER_TEMP/bdsp-release"
+      - name: BDSP full Hub schema8 native and generated integration
+        run: |
+          python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-v8-source" --full
+          python encounters/encounter_database.py --public-reference --extended-reference --bdsp-source "$RUNNER_TEMP/bdsp-v8-source" --bdsp-full --output "$RUNNER_TEMP/encounter-db-v8"
+          rm -rf "$RUNNER_TEMP/bdsp-v8-source" "$RUNNER_TEMP/encounter-db-v8"

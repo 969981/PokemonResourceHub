@@ -1,5 +1,5 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=7;
+PRAGMA user_version=8;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
  layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog','native_generated')),
@@ -187,3 +187,43 @@ CREATE VIEW bdsp_ug_position_vector AS
  JOIN json_each(r.properties_json,'$.Locator') v
  JOIN source s ON s.id=a.source_id AND s.layer='native'
  WHERE a.kind='position';
+
+-- Schema 8: separate native objects and generated output from reference rows.
+CREATE TABLE bdsp_native_object (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ name TEXT NOT NULL, path_id TEXT NOT NULL, edition TEXT NOT NULL,
+ object_offset INTEGER NOT NULL, object_bytes INTEGER NOT NULL,
+ metadata_json TEXT NOT NULL CHECK(json_valid(metadata_json)),
+ UNIQUE(source_id,path_id)
+);
+CREATE TABLE bdsp_native_sheet_row (
+ id INTEGER PRIMARY KEY, object_id INTEGER NOT NULL REFERENCES bdsp_native_object(id),
+ sheet TEXT NOT NULL, source_index INTEGER NOT NULL,
+ zone_raw INTEGER, properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ UNIQUE(object_id,sheet,source_index)
+);
+CREATE TABLE bdsp_field_slot (
+ id INTEGER PRIMARY KEY, region_row_id INTEGER NOT NULL REFERENCES bdsp_native_sheet_row(id),
+ field TEXT NOT NULL, slot_index INTEGER NOT NULL, species_raw INTEGER NOT NULL,
+ level_min INTEGER NOT NULL, level_max INTEGER NOT NULL, rate_raw INTEGER,
+ UNIQUE(region_row_id,field,slot_index)
+);
+CREATE TABLE bdsp_generated_area (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ area_index INTEGER NOT NULL, zone_id INTEGER NOT NULL, slot_type INTEGER NOT NULL,
+ reserved INTEGER NOT NULL, UNIQUE(source_id,area_index)
+);
+CREATE TABLE bdsp_generation_input (
+ id INTEGER PRIMARY KEY, output_source_id INTEGER NOT NULL REFERENCES source(id),
+ input_source_id INTEGER NOT NULL REFERENCES source(id),
+ UNIQUE(output_source_id,input_source_id)
+);
+CREATE INDEX bdsp_field_species ON bdsp_field_slot(species_raw);
+CREATE INDEX bdsp_native_zone ON bdsp_native_sheet_row(zone_raw);
+CREATE INDEX bdsp_generated_zone ON bdsp_generated_area(zone_id,slot_type);
+CREATE VIEW bdsp_generated_encounter AS
+ SELECT s.edition,p.kind,a.zone_id,a.slot_type,p.source_id,p.area_index,p.slot_index,
+ p.species_national,p.form_raw,p.level_min,p.level_max,p.properties_json
+ FROM pkl_record p JOIN source s ON s.id=p.source_id
+ JOIN bdsp_generated_area a ON a.source_id=p.source_id AND a.area_index=p.area_index
+ WHERE s.game='BDSP' AND s.layer='native_generated';

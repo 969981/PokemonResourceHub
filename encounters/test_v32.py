@@ -20,7 +20,7 @@ class TestBDSPDatabase(unittest.TestCase):
             self.assertEqual(db.execute("SELECT count(*) FROM bdsp_ug_randmark_region").fetchone()[0],1)
             self.assertEqual(db.execute("SELECT count(*) FROM bdsp_ug_position_vector").fetchone()[0],2)
             self.assertEqual(db.execute("SELECT count(*) FROM reference_encounter_index").fetchone()[0],0)
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],7)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],8)
             self.assertIsNone(db.execute("PRAGMA foreign_key_check").fetchone())
         finally:
             db.close()
