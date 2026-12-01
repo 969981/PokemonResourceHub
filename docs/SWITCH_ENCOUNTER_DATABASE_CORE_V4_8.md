@@ -1,0 +1,7 @@
+# Switch EncounterDatabaseCore V4.8 — NSO structural mapping and event index
+
+Observed V4.7 run 46582731769 succeeded. 1384 MonoBehaviours fully consumed (856 scripts, 526 camera objects, one table, one curve table). Script schema: Scripts[]{Label,Commands[]{Arg[]{argType:int32,data:int32}}}, StrList[]. Metadata image ownership: 45 images, five focus methods Assembly-CSharp.dll. RIDs 322 GetLegendPokeEncountInfo, 323 GetFieldEncountTableLegendPoke, 3129 MovePoke_NextZone, 35139 CheckMovePokeEnc, 36581 EvCmdAddMovePoke. Roaming table identical BD/SP: 29 unique zones, 76 prefix links, 69 tail slots all -1 per version, 2 nonreciprocal links, no self/nonlocal links, prefix rule still not runtime verified.
+
+New NSO structural parser pins the existing BDSP 1.3.0 main source identity, verifies segment sizes and flagged hashes, resolves MOD0/dynamic RELA relative relocations, finds Assembly-CSharp.dll name references and checks candidate CodeGenModule method pointer tables against executable ranges and metadata RID. Candidate uniqueness alone is not runtime proof; unresolved mapping is explicitly reported. No NSO or extracted payload is committed or published. New script index preserves all labels, commands, argument order and strings in temporary SQLite and verifies lossless row replay. No opcode semantics assigned. New real CI pending.
+
+Next: validate codegen registration and actual target instruction bytes, recover event dispatch and argument interpretation.

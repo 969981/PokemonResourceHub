@@ -90,4 +90,6 @@ jobs:
           python encounters/bdsp_event_objects.py --public-pinned --output "$RUNNER_TEMP/bdsp-event-objects.json"
           python encounters/bdsp_metadata_images.py --public-pinned --output "$RUNNER_TEMP/bdsp-metadata-images.json"
           python encounters/bdsp_roaming_graph_audit.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json"
-          rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json"
+          python encounters/bdsp_event_index.py --input "$RUNNER_TEMP/bdsp-event-objects.json" --output "$RUNNER_TEMP/bdsp-event-index.sqlite"
+          python encounters/bdsp_nso_codegen.py --public-pinned --metadata "$RUNNER_TEMP/bdsp-metadata-images.json" --output "$RUNNER_TEMP/bdsp-nso-codegen.json"
+          rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json" "$RUNNER_TEMP/bdsp-event-index.sqlite" "$RUNNER_TEMP/bdsp-nso-codegen.json"
