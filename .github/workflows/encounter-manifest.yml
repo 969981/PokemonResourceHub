@@ -26,4 +26,4 @@ jobs:
       - run: python -m unittest discover -s encounters -p 'test_*.py' -v
       - run: python -m py_compile encounters/lgpe_native.py encounters/bdsp_object_inventory.py encounters/lgpe_zone_crosswalk.py encounters/bdsp_pkl.py encounters/lgpe_location_audit.py encounters/lgpe_difference_audit.py encounters/lgpe_special_spawn_audit.py encounters/lgpe_sky_signature.py encounters/lgpe_appearance_audit.py encounters/lgpe_form_audit.py encounters/modern_catalog_adapter.py encounters/encounter_database.py encounters/za_relationship_adapter.py
       - run: python encounters/verify_reference_pkl.py
-      - run: python encounters/encounter_database.py --public-reference --output "$RUNNER_TEMP/encounter-db-v20"
+      - run: python encounters/encounter_database.py --public-reference --extended-reference --output "$RUNNER_TEMP/encounter-db-v20"

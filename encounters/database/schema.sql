@@ -1,8 +1,8 @@
 PRAGMA foreign_keys=ON;
-PRAGMA user_version=3;
+PRAGMA user_version=4;
 CREATE TABLE source (
  id INTEGER PRIMARY KEY, game TEXT NOT NULL, edition TEXT NOT NULL,
- layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog')),
+ layer TEXT NOT NULL CHECK(layer IN ('native','reference','mapping_evidence','derived_catalog','native_generated')),
  repository TEXT NOT NULL, revision TEXT NOT NULL, path TEXT NOT NULL,
  git_blob TEXT NOT NULL, bytes INTEGER NOT NULL CHECK(bytes>=0),
  sha256 TEXT NOT NULL, UNIQUE(repository,revision,path)
@@ -108,3 +108,17 @@ CREATE TABLE za_dimension_ref (
 CREATE INDEX za_target_encounter ON za_target(encounter_record_id);
 CREATE INDEX za_dimension_spawner ON za_dimension_ref(spawner_id);
 CREATE INDEX za_transform_name ON za_transform(native_name);
+
+CREATE TABLE pkl_record (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES source(id),
+ kind TEXT NOT NULL, area_index INTEGER, slot_index INTEGER, record_index INTEGER NOT NULL,
+ species_national INTEGER NOT NULL, form_raw INTEGER NOT NULL,
+ level_min INTEGER NOT NULL, level_max INTEGER NOT NULL,
+ properties_json TEXT NOT NULL CHECK(json_valid(properties_json)),
+ UNIQUE(source_id,record_index)
+);
+CREATE TABLE generation_evidence (
+ id INTEGER PRIMARY KEY, source_id INTEGER NOT NULL UNIQUE REFERENCES source(id),
+ proof_scope TEXT NOT NULL, proof_json TEXT NOT NULL CHECK(json_valid(proof_json))
+);
+CREATE INDEX pkl_species ON pkl_record(species_national,form_raw);

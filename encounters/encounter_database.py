@@ -16,7 +16,7 @@ from verify_reference_pkl import FILES,PIN
 import lgpe_pkl
 import bdsp_pkl
 
-TABLES=("source","area","encounter_group","slot","event","catalog_record","za_spawner","za_transform","za_target","za_dimension_ref")
+TABLES=("source","area","encounter_group","slot","event","catalog_record","za_spawner","za_transform","za_target","za_dimension_ref","pkl_record","generation_evidence")
 MEDIA=("Ground","Water","OldRod","GoodRod","SuperRod","Sky")
 TEXT_PATH="PKHeX.Core/Resources/text/locations/gen7/text_gg_00000_en.txt"
 
@@ -175,15 +175,18 @@ def export_and_verify(db,out):
         counts[table]=len(rows)
     return counts
 
-def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None):
+def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None,extended=False,sv_native=None,sv_sources=None,sv_collisions=None,pla_native=None,pla_source=None):
     output=Path(output).resolve()
     lgpe=Path(lgpe).resolve() if lgpe is not None else None
     pkhex=Path(pkhex).resolve() if pkhex is not None else None
     za=Path(za).resolve() if za is not None else None
     swsh=Path(swsh).resolve() if swsh is not None else None
+    sv_native,sv_sources,sv_collisions,pla_native,pla_source=(Path(p).resolve() if p is not None else None for p in (sv_native,sv_sources,sv_collisions,pla_native,pla_source))
+    if sum(p is not None for p in (sv_native,sv_sources,sv_collisions)) not in (0,3) or (pla_native is None)!=(pla_source is None):
+        raise ValueError("incomplete native generation inputs")
     if public == (pkhex is not None):
         raise ValueError("choose exactly one reference input")
-    if output.exists() or any(r in (output,*output.parents) for r in (HERE.parent,lgpe,pkhex,za,swsh) if r is not None):
+    if output.exists() or any(r in (output,*output.parents) for r in (HERE.parent,lgpe,pkhex,za,swsh,sv_native,pla_native,pla_source) if r is not None):
         raise ValueError("output must be new and outside Hub/input")
     output.parent.mkdir(parents=True,exist_ok=True)
     tmp=Path(tempfile.mkdtemp(prefix=".encounter-",dir=output.parent))
@@ -200,13 +203,20 @@ def run(output,lgpe=None,pkhex=None,public=False,za=None,swsh=None):
                     add_relationships(db,za,manifest,source,insert,j,safe_read)
                 if swsh is not None:
                     add_swsh(db,swsh,manifest,source,insert,j,safe_read)
+                from generated_pkl_adapter import add_references,add_sv,add_pla
+                if extended:
+                    add_references(db,pkhex,public,source,insert,j,safe_read)
+                if sv_native is not None:
+                    add_sv(db,sv_native,sv_sources,sv_collisions,source,insert,j)
+                if pla_native is not None:
+                    add_pla(db,pla_native,pla_source,manifest,source,insert,j,safe_read)
             counts=export_and_verify(db,tmp)
             if counts["slot"]<59298:
                 raise ValueError("incomplete reference import")
             refcounts=[db.execute("SELECT count(*) FROM "+t+" "+clause).fetchone()[0] for t,clause in (("area","WHERE reference_location IS NOT NULL"),("slot","WHERE reference_species IS NOT NULL"))]
             if refcounts!=[1714,59298]:
                 raise ValueError("reference counts mismatch")
-            receipt={"schema":3,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
+            receipt={"schema":4,"extended_reference":extended,"sv_generated_loaded":sv_native is not None,"pla_generated_loaded":pla_native is not None,"za_loaded":za is not None,"swsh_derived_loaded":swsh is not None,"counts":counts,"reference_areas":refcounts[0],"reference_slots":refcounts[1],"native_loaded":lgpe is not None,"sqlite_integrity":"ok","json_csv_parity":"ok","runtime_legality_verified":False}
         finally:
             db.close()
         (tmp/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8")
@@ -224,8 +234,14 @@ if __name__=="__main__":
     p.add_argument("--lgpe-source",type=Path)
     p.add_argument("--za-source",type=Path)
     p.add_argument("--swsh-source",type=Path)
+    p.add_argument("--extended-reference",action="store_true")
+    p.add_argument("--sv-native-output",type=Path)
+    p.add_argument("--sv-source-manifest",type=Path)
+    p.add_argument("--sv-collision-manifest",type=Path)
+    p.add_argument("--pla-native-output",type=Path)
+    p.add_argument("--pla-source",type=Path)
     g=p.add_mutually_exclusive_group(required=True)
     g.add_argument("--pkhex",type=Path)
     g.add_argument("--public-reference",action="store_true")
     a=p.parse_args()
-    print(json.dumps(run(a.output,a.lgpe_source,a.pkhex,a.public_reference,a.za_source,a.swsh_source),sort_keys=True))
+    print(json.dumps(run(a.output,a.lgpe_source,a.pkhex,a.public_reference,a.za_source,a.swsh_source,a.extended_reference,a.sv_native_output,a.sv_source_manifest,a.sv_collision_manifest,a.pla_native_output,a.pla_source),sort_keys=True))
