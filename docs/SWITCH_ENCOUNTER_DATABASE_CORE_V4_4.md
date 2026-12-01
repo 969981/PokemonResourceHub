@@ -1,0 +1,7 @@
+# Switch EncounterDatabaseCore V4.4 — actual PKHeX consumer gate
+
+Baseline cb4304e: all seven workflows successful. Encounter manifest run 46566234180, job 142365768411, full Schema8 native + generated integration succeeded. Actual DB: 83 native objects, 2819 native sheet rows, 19032 native field slots, 1644 generated areas, 57922 generated slots, 6 input links, 4 evidence rows, 192215 total pkl_record rows. This is not native runtime proof.
+
+New gate exports four temporary PKL files by replaying the real Hub database, checks source fingerprints, six native input edges and evidence scope, then compares independent DB row projections to the pinned actual PKHeX.Core EncounterArea8b consumer. EncounterSlot8b exact matching checks lower/upper and out-of-range levels on every slot, preserving honey-tree trainer restrictions. Four representative PB8 conversions receive LegalityAnalysis, not an exhaustive legality proof. No game payload is committed or published as an artifact.
+
+Pinned PKHeX a5311f9f55a84376fd2e2499b25d9fb9640d9f2d (.NET 10). New CI is pending until actually observed. Static/roaming/legendary source recovery remains open: pinned BDSP repo tree lists Dpr/ev_script and Dpr/scriptableobjects/gamesettings but no standalone paths named mvpoke/legendpoke/fixedpoke. Names may occur inside serialized objects or script/IL2CPP metadata; do not infer native mapping from PKHeX Encounters8b.cs static entries. Next: inventory Unity TypeTrees and event script labels, recover native encounter IDs and runtime consumers before adding static records.

@@ -57,4 +57,19 @@ jobs:
         run: |
           python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-v8-source" --full
           python encounters/encounter_database.py --public-reference --extended-reference --bdsp-source "$RUNNER_TEMP/bdsp-v8-source" --bdsp-full --output "$RUNNER_TEMP/encounter-db-v8"
-          rm -rf "$RUNNER_TEMP/bdsp-v8-source" "$RUNNER_TEMP/encounter-db-v8"
+      - name: BDSP Schema8 provenance and PKHeX consumer fixture
+        run: python encounters/bdsp_pkhex_consumer_fixture.py --db "$RUNNER_TEMP/encounter-db-v8/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-consumer"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: BDSP actual pinned PKHeX consumer
+        run: |
+          git init "$RUNNER_TEMP/pkhex-consumer"
+          git -C "$RUNNER_TEMP/pkhex-consumer" remote add origin https://github.com/kwsch/PKHeX.git
+          git -C "$RUNNER_TEMP/pkhex-consumer" fetch --depth 1 origin a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          git -C "$RUNNER_TEMP/pkhex-consumer" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" rev-parse HEAD)" = a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          dotnet run --configuration Release --project encounters/pkhex_consumer/Consumer.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-consumer"
+      - name: Remove temporary BDSP consumer payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/bdsp-v8-source" "$RUNNER_TEMP/encounter-db-v8" "$RUNNER_TEMP/bdsp-consumer" "$RUNNER_TEMP/pkhex-consumer"
