@@ -37,14 +37,21 @@ def origin_trace(ins,start):
     iterations=0
     def value(i,o,s):
         if o.type==ARM64_OP_REG:
-            return s.get(reg(i.reg_name(o.reg)))
+            n=i.reg_name(o.reg)
+            if n in ("wzr","xzr"):
+                return ("imm",0)
+            return s.get(reg(n))
         if o.type==ARM64_OP_IMM:
             return ("imm",o.imm<<o.shift.value)
         return None
     def transfer(i,old):
         m,ops=i.mnemonic,i.operands
         if m in ("bl","blr"):
-            return {k:v for k,v in old.items() if k=="sp" or re.fullmatch(r"x(19|2[0-9])",k)}
+            s={k:v for k,v in old.items() if k=="sp" or re.fullmatch(r"x(19|2[0-9])",k)}
+            if m=="bl" and ops and ops[0].type==ARM64_OP_IMM and ops[0].imm==2817104:
+                # Candidate allocator: returned value tagged by callsite, not a proven type.
+                s["x0"]=("allocation_candidate",i.address)
+            return s
         s=old.copy()
         try:
             _,writes=i.regs_access()
@@ -108,11 +115,11 @@ def origin_trace(ins,start):
             if dst not in states or states[dst]!=nxt:
                 states[dst]=nxt
                 q.append(dst)
-    calls=[];comparisons=[];stack_loads=[]
+    calls=[];comparisons=[];stack_loads=[];object_stores=[]
     for pc,s in sorted(states.items()):
         i=bypc[pc];ops=i.operands
         if i.mnemonic=="bl" and ops and ops[0].type==ARM64_OP_IMM:
-            calls.append(dict(site=pc,target=ops[0].imm,argument_origins={k:v[1] for k,v in s.items() if re.fullmatch(r"x[0-7]",k) and v[0]=="arg"}))
+            calls.append(dict(site=pc,target=ops[0].imm,argument_origins={k:v[1] for k,v in s.items() if re.fullmatch(r"x[0-7]",k) and v[0]=="arg"},allocation_argument_candidates={k:v[1] for k,v in s.items() if re.fullmatch(r"x[0-7]",k) and v[0]=="allocation_candidate"}))
         if i.mnemonic in ("cmp","cmn","tst","subs","ands","cbz","cbnz","tbz","tbnz"):
             vals=[value(i,o,s) for o in ops]
             if any(v and v[0]=="arg" for v in vals):
@@ -124,7 +131,21 @@ def origin_trace(ins,start):
             if base and base[0]=="sp" and not mem.index and not i.writeback and base[1]+mem.disp in SLOTS:
                 off=base[1]+mem.disp
                 stack_loads.append(dict(site=pc,parameter=SLOTS[off],entry_sp_offset=off,operation=i.mnemonic))
-    return dict(calls=calls,comparisons=comparisons,entry_stack_load_candidates=stack_loads,reachable_instructions=len(states),iterations=iterations)
+        if i.mnemonic in ("str","stur","strb","sturb","strh","sturh","stp","stnp") and len(ops)>=2 and ops[-1].type==ARM64_OP_MEM and not i.writeback:
+            mem=ops[-1].mem
+            base=s.get(reg(i.reg_name(mem.base)))
+            if base and base[0]=="allocation_candidate" and not mem.index:
+                offset=mem.disp
+                for op in ops[:-1]:
+                    if op.type!=ARM64_OP_REG:
+                        break
+                    name=i.reg_name(op.reg)
+                    if not re.fullmatch(r"[wx][0-9]+|[wx]zr",name):
+                        break
+                    width=1 if i.mnemonic in ("strb","sturb") else 2 if i.mnemonic in ("strh","sturh") else 4 if name.startswith("w") else 8
+                    object_stores.append(dict(site=pc,allocation_site=base[1],offset=offset,width=width,origin=value(i,op,s)))
+                    offset+=width
+    return dict(calls=calls,comparisons=comparisons,entry_stack_load_candidates=stack_loads,object_store_candidates=object_stores,reachable_instructions=len(states),iterations=iterations)
 
 def inspect(nso,raw,mapping):
     module,=mapping["candidates"]
@@ -162,7 +183,7 @@ def inspect(nso,raw,mapping):
     children=[]
     for rva in sorted({c["target"] for c in trace["calls"]}):
         aliases=targets.get(rva,[])
-        if not any(re.search(r"Pokemon|PokePara|CoreParam|Talent|Seikaku|Sex|Random|Create|Form",m["type_name"]+"."+m["name"],re.I) for m in aliases):
+        if not any(re.search(r"InitialSpec|Pokemon|PokePara|CoreParam|Talent|Seikaku|Sex|Random|Create|Form",m["type_name"]+"."+m["name"],re.I) for m in aliases):
             continue
         child,info=window(rva)
         calls=[]
