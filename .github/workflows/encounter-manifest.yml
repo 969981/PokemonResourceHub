@@ -44,3 +44,5 @@ jobs:
         run: python encounters/bdsp_gamesettings_native.py --public-pinned --output "$RUNNER_TEMP/bdsp-gamesettings-native.json"
       - name: BDSP native field SQLite and pinned comparison
         run: python encounters/bdsp_field_database.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --db "$RUNNER_TEMP/bdsp-field.sqlite" --output "$RUNNER_TEMP/bdsp-field-audit.json"
+      - name: BDSP field ordered reconstruction candidate audit
+        run: python encounters/bdsp_field_reconstruction_audit.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --master "$RUNNER_TEMP/bdsp-masterdatas.json" --output "$RUNNER_TEMP/bdsp-field-reconstruction-audit.json"
