@@ -18,6 +18,7 @@ from bdsp_metadata_images import bind
 
 FOCUS={32541536:"SetMovePokeData",32542000:"GetMovePokeData",32542224:"GetMovePokeData",
        47130688:"get_Enc_SV_Data",46377280:"CreateSimpleParty",
+       46389568:"CreateFixPokeParam",
        33859216:"GetPersonalRnd",32545424:"FukkatuMvPoke",
        46654096:"EvCmdAddMovePoke",26952960:"CheckMovePokeEnc",
        38459456:"CorrectColorRndForNormal",38459808:"CorrectColorRndForRare"}
@@ -97,7 +98,7 @@ def inspect(nso,raw,meta,mapping,prior):
     owners={r["owner_candidate"]["entry"] for r in refs if r["owner_candidate"]
         and r["target"] in focus-{47130688,46377280,33859216,38459456,38459808}}
     # Preserve the full reference list, but only disassemble selected owner windows.
-    selected=focus|owners
+    selected=focus|owners|{33890768,33902912,33896384,38405008}
     if len(selected)>400:raise ValueError("owner window budget")
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=False;windows=[]
     for start in sorted(selected):
@@ -126,8 +127,39 @@ def inspect(nso,raw,meta,mapping,prior):
     return dict(text_bytes=text["size"],method_entries=len(starts),focus_count=len(focus),
         reference_counts=dict(Counter(str(r["target"]) for r in refs)),references=refs,
         windows=windows,metadata_field_candidates=fields,seed_provenance_verified=False,
-        save_layout_verified=False,capture_pid_verified=False)
+        save_layout_verified=False,capture_pid_verified=False,
+        fix_parameter_chain=fix_parameter_chain(windows))
 
+def fix_parameter_chain(windows):
+    """Require exact caller anchors; report original callee stores and signatures."""
+    by={w["rva"]:w for w in windows}
+    root=by[46389568]
+    signature,=[a for a in root["aliases"] if a["name"]=="CreateFixPokeParam" and a["type_name"]=="EncountTools"]
+    if not signature["is_static"] or len(signature["parameters"])<8:
+        raise ValueError("CreateFixPokeParam signature drift")
+    callers=[]
+    for entry,setup,read,seed,guarantee,call,buf,load in (
+        (24761616,24763656,24763672,24764140,24764204,24764208,"x1, sp, #0xd0","x28, [sp, #0xd4]"),
+        (24786208,24787496,24787512,24787688,24787748,24787752,"x1, x29, #0xa0","x28, [x29, #-0x9c]")):
+        window=by[entry];instructions={r["site"]:r for r in window["operands"]}
+        checks=[(setup, "add" if entry==24761616 else "sub",buf),
+            (seed,"ldur",load),(call-8,"mov","x6, x28"),(guarantee,"mov","w7, #3")]
+        for site,op,args in checks:
+            row=instructions.get(site,{})
+            if (row.get("operation"),row.get("operands"))!=(op,args):
+                raise ValueError("roaming seed caller anchor drift")
+        refs={(r["site"],r["target"]) for r in window["direct_calls"]}
+        if not {(read,32542224),(call,46389568)}<=refs:
+            raise ValueError("roaming caller call target drift")
+        callers.append(dict(owner=entry,read_site=read,seed_load_site=seed,seed_record_offset=4,
+            seed_width=8,seed_argument_ordinal=6,constant_argument_ordinal=7,
+            constant_value=3,call_site=call,anchors=[instructions[s] for s,_,_ in checks]))
+    stores=[r for r in root["operands"] if r["operation"].startswith(("str","stur","stp"))]
+    return dict(signature=signature,callers=callers,callee_rva=root["rva"],
+        callee_window_sha256=root["sha256"],callee_window_bytes=root["window_bytes"],
+        callee_stores=stores,callee_calls=root["direct_calls"],
+        caller_argument_anchors_verified=True,callee_seed_forwarding_verified=False,
+        full_generator_verified=False)
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mapping",type=Path,required=True);p.add_argument("--fields",type=Path,required=True)
@@ -142,7 +174,8 @@ def main():
     print(json.dumps({k:v for k,v in report.items() if k not in ("references","windows","metadata_field_candidates")}|
         {"windows":[dict(rva=w["rva"],aliases=[m["type_name"]+"."+m["name"] for m in w["aliases"]],calls=len(w["direct_calls"])) for w in report["windows"]],
          "save_types":[dict(type_name=t["type_name"],namespace=t["namespace"],fields=t["fields"]) for t in report["metadata_field_candidates"] if t["selection"]=="save_or_roaming_name"]},sort_keys=True),flush=True)
-    required={(32545800,32541536),(46654428,32541536),(32541700,33859216)}
+    required={(32545800,32541536),(46654428,32541536),(32541700,33859216),
+        (24764208,46389568),(24787752,46389568)}
     if not required<={(r["site"],r["target"]) for r in report["references"]}:
         raise ValueError("known native roaming anchors absent")
 if __name__=="__main__":main()
