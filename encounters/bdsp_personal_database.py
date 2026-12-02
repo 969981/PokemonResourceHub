@@ -109,6 +109,9 @@ class PersonalDataCore:
         row=self.db.execute("SELECT p.*,f.evidence FROM form_candidate f JOIN personal p ON p.ordinal=f.ordinal WHERE f.species=? AND f.form=?",(species,form)).fetchone()
         if row is None:raise LookupError("unresolved species/form")
         return dict(row)
+    def get_param(self,species,form,param):
+        from bdsp_personal_param_reference import get_param
+        return get_param(self.get_candidate(species,form),param)
     def additional(self,species,form):
         return [dict(r) for r in self.db.execute("SELECT * FROM additional WHERE monsno=? AND formno=? ORDER BY ordinal",(species,form))]
 
