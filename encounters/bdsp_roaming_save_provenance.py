@@ -119,7 +119,12 @@ def inspect(nso,raw,meta,mapping,prior):
     identity_owners={r["owner_candidate"]["entry"] for r in identity_refs if r["owner_candidate"]
         and any(re.search(r"capture|catch|trainer|owner|parent|battle|setmy|changeid",m["name"],re.I)
             for m in r["owner_candidate"]["aliases"])}
-    selected=focus|owners|capture_windows|identity_roots|identity_owners|{33890768,33902912,33896384,38405008}
+    status_root=45796768
+    status_refs=list(direct_refs(text["data"],text["rva"],{status_root}))
+    for r in status_refs:r["owner_candidate"]=owner_of(r["site"],starts,targets)
+    status_owners={r["owner_candidate"]["entry"] for r in status_refs if r["owner_candidate"]}
+    if len(status_owners)>64:raise ValueError("SetMyStatus caller budget")
+    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|{status_root,38460176,33890768,33902912,33896384,38405008}
     if len(selected)>400:raise ValueError("owner window budget")
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=False;windows=[]
     for start in sorted(selected):
@@ -159,7 +164,32 @@ def inspect(nso,raw,meta,mapping,prior):
                     for m in aliases)],
             runtime_capture_verified=False),
         identity_write_chain=dict(roots=sorted(identity_roots),references=identity_refs,
-            decoded_owners=sorted(identity_owners),runtime_capture_verified=False))
+            decoded_owners=sorted(identity_owners),runtime_capture_verified=False),
+        status_chain=verify_status_chain(windows,status_refs))
+
+def verify_status_chain(windows,refs):
+    w,=[w for w in windows if w["rva"]==45796768]
+    if w["sha256"]!="5630b7ac3eadcfcfb225f427f20f20f170e20df01b697f2a9d4d2938f5772a07":
+        raise ValueError("SetMyStatus window identity drift")
+    sig,=[a for a in w["aliases"] if a["name"]=="SetMyStatus"]
+    if [p["name"] for p in sig["parameters"]]!=["pParam","pMystatus"]:
+        raise ValueError("SetMyStatus signature drift")
+    expected_calls={45796820:33868048,45796836:33858976,45796860:33859248,
+        45796872:33858976,45796896:33859872,45796912:33860608,
+        45796928:33860640,45796964:33868128}
+    calls={r["site"]:r["target"] for r in w["direct_calls"]}
+    if any(calls.get(k)!=v for k,v in expected_calls.items()):
+        raise ValueError("SetMyStatus call sequence drift")
+    anchors={45796808:("ldr","x21, [x1]"),45796812:("ldr","w24, [x1, #8]"),
+        45796840:("mov","w23, w0"),45796844:("and","w25, w0, #0xff"),
+        45796852:("mov","w1, w24"),45796876:("cmp","w25, w0, uxtb"),
+        45796880:("b.eq","#0x2bace24"),45796888:("mov","w1, w23")}
+    ins={r["site"]:(r["operation"],r["operands"]) for r in w["operands"]}
+    if any(ins.get(k)!=v for k,v in anchors.items()):
+        raise ValueError("SetMyStatus identity operand drift")
+    return dict(signature=sig,window_sha256=w["sha256"],call_anchors=len(expected_calls),
+        operand_anchors=len(anchors),old_type_preservation_static_verified=True,
+        reverse_refs=refs,runtime_capture_verified=False)
 
 def fix_parameter_chain(windows):
     """Require exact caller anchors; report original callee stores and signatures."""
