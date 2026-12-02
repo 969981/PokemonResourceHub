@@ -116,6 +116,45 @@ def probe(nso,windows,layout):
             field_candidates=candidates,unique_field=len({r["field"] for r in candidates})==1))
     return rows
 
+def data_id_reference(species,form,valid,form_index,form_count):
+    if not 1<=species<=493:return 0
+    if not form or not valid or not form_index or form>=form_count:return species
+    return form_index+form-1
+
+def data_id_replay(windows):
+    # Begin after class initialization. All pointers and record bytes below
+    # are synthetic live-ins; no actual game save or runtime is accessed.
+    start=38407848
+    stops=(38407976,38407996,38408028)
+    entry=38407760
+    if hashlib.sha256(windows[entry]).hexdigest()!="e4a5f7cbff8e715ba70dae5a26bb9369368d70fb73c9be40e7e250217655c33a":
+        raise ValueError("GetDataID window drift")
+    array=0x200000000
+    rows=[]
+    for species in (0,1,25,481,488,493,494,65535):
+        for form in (0,1,2,3,255,65535):
+            for valid,index,count in ((0,500,3),(1,0,3),(1,500,1),(1,500,3)):
+                obj=bytearray(1024)
+                struct.pack_into("<Q",obj,0,OBJ+0x40)
+                struct.pack_into("<Q",obj,0x40+0xb8,OBJ+0x200)
+                struct.pack_into("<Q",obj,0x200,OBJ+0x220)
+                struct.pack_into("<Q",obj,0x220+0x18,array)
+                struct.pack_into("<B",obj,0x310,valid)
+                struct.pack_into("<H",obj,0x316,index)
+                struct.pack_into("<B",obj,0x318,count)
+                arr=bytearray(0x20+494*8)
+                struct.pack_into("<I",arr,0x18,494)
+                if species<494:struct.pack_into("<Q",arr,0x20+species*8,OBJ+0x300)
+                result,_=execute(windows,start,bytes(obj),(0,0,0),
+                    extra_registers={"x19":species,"x20":form,"x21":OBJ},
+                    stop_before=stops,extra_data={array:bytes(arr)})
+                expected=data_id_reference(species,form,valid,index,count)
+                rows.append(dict(species=species,form=form,valid=valid,index=index,count=count,
+                    expected=expected,actual=result["return_u32"],status=result["status"],
+                    matched=result["status"]=="reached_boundary" and result["return_u32"]==expected))
+    return dict(samples=rows,matches=sum(r["matched"] for r in rows),expected=len(rows),
+        synthetic_live_ins=True,runtime_verified=False)
+
 def main():
     from bdsp_nso_codegen import NSO,load
     from bdsp_static_inventory import fetch
@@ -132,12 +171,14 @@ def main():
     index=index_evidence(rows,add)
     probes=[dict(type_name=l["type_name"],type_index=l["type_index"],rows=probe(nso,windows,l)) for l in layout]
     result=dict(source=SOURCE,personal_object=p,additional_object=q,index=index,layouts=layout,
-        getters=getters,probes=probes,expected_fields=FIELDS,
+        getters=getters,probes=probes,expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
         runtime_lookup_verified=False,parameter_mapping_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps(dict(row_count=len(index["rows"]),additional_count=len(index["additional"]),
+        data_id_matches=result["data_id_replay"]["matches"],data_id_expected=result["data_id_replay"]["expected"],
         unique_species=index["unique_species"],id_equals_ordinal=index["id_equals_ordinal"],
         species_equals_ordinal=index["species_equals_ordinal"],layout_count=len(layout),
         parameter_candidates=[dict(type_name=x["type_name"],rows=[r for r in x["rows"] if r["param"] in FIELDS]) for x in probes]),sort_keys=True),flush=True)
     if not layout:raise ValueError("personal metadata layout unavailable")
+    if result["data_id_replay"]["matches"]!=192:raise ValueError("GetDataID arithmetic differential mismatch")
 if __name__=="__main__":main()
