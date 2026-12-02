@@ -154,6 +154,65 @@ def inspect(nso,raw,meta,mapping,prior):
             operands=[dict(site=x.address,operation=x.mnemonic,operands=x.op_str) for x in ins],
             direct_calls=[r|dict(aliases=targets.get(r["target"],[])) for r in direct_refs(code,start,targets)],
             function_boundary_verified=False))
+    random_entry=40452576
+    # Resolve the common tail target independently of Assembly-CSharp.
+    helper_windows={w["rva"]:w for w in windows}
+    for root,site in ((26840240,26840252),(26866704,26866708)):
+        instruction,=[i for i in helper_windows[root]["operands"] if i["site"]==site]
+        if instruction["operation"]!="b" or int(instruction["operands"][1:],0)!=random_entry:
+            raise ValueError("random common tail target drift")
+    if not nso.in_text(random_entry):raise ValueError("random entry outside text")
+    code=nso.read(random_entry,256)
+    random_entry_evidence=dict(rva=random_entry,window_bytes=len(code),
+        sha256=hashlib.sha256(code).hexdigest(),operands=[
+            dict(site=x.address,operation=x.mnemonic,operands=x.op_str)
+            for x in md.disasm(code,random_entry)],function_boundary_verified=False)
+    # Search UnityEngine.CoreModule's actual CodeGenModule by relocated name
+    # pointer, then check RID count against the metadata image and exact entry.
+    from bdsp_native_call_windows import all_method_names
+    image_name="UnityEngine.CoreModule.dll"
+    image_rows=[i for i in meta["images"] if i["name"]==image_name]
+    candidates=[]
+    if image_rows:
+        so,ss=struct.unpack_from("<II",raw,24);strings=raw[so:so+ss]
+        to,ts=struct.unpack_from("<II",raw,160);mo,ms=struct.unpack_from("<II",raw,48)
+        im=image_rows[0];names_by_rid={}
+        def sname(index):
+            if not 0<=index<len(strings):raise ValueError("module method name index")
+            end=strings.find(b"\0",index)
+            if end<0:raise ValueError("module method name terminator")
+            return strings[index:end].decode("utf-8")
+        for ti in range(im["type_start"],im["type_start"]+im["type_count"]):
+            p=to+92*ti
+            tn,ns=map(sname,struct.unpack_from("<II",raw,p))
+            start=struct.unpack_from("<i",raw,p+40)[0];count=struct.unpack_from("<H",raw,p+68)[0]
+            for mi in range(start,start+count):
+                q=mo+32*mi
+                ni,owner=struct.unpack_from("<Ii",raw,q)
+                token=struct.unpack_from("<I",raw,q+20)[0]
+                if owner!=ti or token>>24!=6:raise ValueError("module metadata ownership")
+                names_by_rid[token&0xffffff]=dict(index=mi,token=token,name=sname(ni),type_name=tn,namespace=ns)
+        needle=image_name.encode()+b"\0";name_rvas=set()
+        for seg in nso.segments[1:]:
+            start=0
+            while True:
+                off=seg["data"].find(needle,start)
+                if off<0:break
+                name_rvas.add(seg["rva"]+off);start=off+len(needle)
+        for addr,addend in sorted(nso.reloc.items()):
+            if addend not in name_rvas:continue
+            try:
+                count=nso.u64(addr+8);table=nso.ptr(addr+16)
+                if set(names_by_rid)!=set(range(1,count+1)) or not 0<count<=100000:continue
+                nso.read(table,count*8)
+                entries=[nso.ptr(table+8*i) for i in range(count)]
+                if any(v and not nso.in_text(v) for v in entries):continue
+                aliases=[names_by_rid[i] for i,v in enumerate(entries,1) if v==random_entry]
+                candidates.append(dict(module_rva=addr,method_table_rva=table,method_count=count,
+                    exact_entry_aliases=aliases))
+            except (ValueError,struct.error):continue
+    random_entry_evidence["module_candidates"]=candidates
+    random_entry_evidence["exact_metadata_identity_verified"]=len(candidates)==1 and bool(candidates[0]["exact_entry_aliases"])
     fields=save_fields(raw,meta)
     registration,=prior["field_offset_candidates"]
     if registration["anchor_matches"]!=6:raise ValueError("registration evidence")
@@ -186,6 +245,7 @@ def inspect(nso,raw,meta,mapping,prior):
         capture_entry_chain=verify_capture_entry(windows,capture_refs,capture_upstream),
         capture_coroutine=coroutine_evidence(raw,meta,windows,capture_upstream),
         random_helper_roots=sorted(random_roots),random_helper_callees=sorted(random_callees),
+        random_common_entry=random_entry_evidence,
         random_value_interval_verified=False)
 
 def nested_type_chain(raw,method_index,type_count):
