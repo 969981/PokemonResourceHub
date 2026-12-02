@@ -47,10 +47,11 @@ def classify(rows):
                 if ok:matches.append(dict(state_offset=off,rotations=rotations,output=output))
     return matches
 
-def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None,trace_sites=(),extra_data=None,capture_registers=()):
+def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None,trace_sites=(),extra_data=None,capture_registers=(),instruction_budget=2048):
     from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE,UC_PROT_ALL,UC_PROT_READ,UC_MEM_READ, UcError
     from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
     from unicorn import arm64_const
+    if not 1<=instruction_budget<=32768:raise ValueError("invalid native instruction budget")
     uc=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
     pages=set()
     ranges=[]
@@ -91,7 +92,7 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
             reason.append("returned");machine.emu_stop();return
         if not any(a<=address and address+size<=b for a,b in ranges):
             reason.append("outside_allowed_window");machine.emu_stop();return
-        if len(trace)>=2048:
+        if len(trace)>=instruction_budget:
             reason.append("instruction_limit");machine.emu_stop();return
         trace.append(address)
         if address in trace_sites:
@@ -103,7 +104,7 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
             reason.append("outside_synthetic_data");machine.emu_stop()
     uc.hook_add(UC_HOOK_MEM_READ|UC_HOOK_MEM_WRITE,data_hook)
     try:
-        uc.emu_start(entry,STOP+4,count=2050)
+        uc.emu_start(entry,STOP+4,count=instruction_budget+2)
     except UcError as e:
         reason.append("emulator_error:"+str(e))
     status=reason[0] if reason else ("returned" if uc.reg_read(UC_ARM64_REG_PC)==STOP else "instruction_limit")
