@@ -260,11 +260,12 @@ def main():
                 if t in targets and t not in seen:pending.append((t,depth+1))
     result=dict(initial_spec_offsets=offsets,initial_spec_runtime_verified=False,
         rng_bound_arguments=limits,rng_callsite_contract=call_contract,iv_loop_candidates=loop_candidates(iv,array_evidence,limits),iv_region=identity|dict(start=IV_START,end_exclusive=IV_END,**iv),
+        fix_init_spec_operand_evidence=[dict(site=i.address,operation=i.mnemonic,operands=i.op_str) for i in ins],
         rng_primitives=primitives,rng_downstream=downstream,unresolved_windows=unresolved_windows,frontier_pending=len(pending),iv_array_provenance=array_evidence,exclusive_bounds_verified=False,iv_deduplication_verified=False,
         rng_algorithm_verified=False,fixed_seed_replay_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     # Full operands stay in the derived artifact; concise log keeps all loop and array facts.
     def compact(p):
         return {k:v for k,v in p.items() if k not in ("operand_evidence","memory")} | {"memory_access_count":len(p["memory"])}
-    print(json.dumps(result|dict(iv_region=compact(result["iv_region"]),rng_primitives=[compact(p) for p in primitives],rng_downstream=[compact(p) for p in downstream]),sort_keys=True),flush=True)
+    print(json.dumps({k:v for k,v in result.items() if k!="fix_init_spec_operand_evidence"}|dict(iv_region=compact(result["iv_region"]),rng_primitives=[compact(p) for p in primitives],rng_downstream=[compact(p) for p in downstream]),sort_keys=True),flush=True)
 if __name__=="__main__":main()
