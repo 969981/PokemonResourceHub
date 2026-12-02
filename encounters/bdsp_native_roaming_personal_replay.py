@@ -75,17 +75,23 @@ def prefix_inputs(config):
     return dict(ec=MASK64,tid=0x12345678,pid=PID_RANDOM,retries=1,
         level=50,guarantees=3,iv=[-1]*6,ability=(0,255)[config])
 
-def segmented_replay(windows,table,dispatch,personal):
+def segmented_replay(windows,table,dispatch,personal,*,fixed_roaming=False):
     rows=[]
     for species,(traits,provenance) in sorted(personal.items()):
-        for seed in (0,1,2,3,4,5,0x12345678,MASK64):
-            for config in (0,1):
+        for seed in ((0,1,2,3,4,5,0x12345678,0xffffffff) if fixed_roaming else (0,1,2,3,4,5,0x12345678,MASK64)):
+            for config in (range(26) if fixed_roaming else (0,1)):
                 rng=NativeSeededRng(seed);ref=NativeSeededRng(seed)
-                p=prefix_inputs(config)
+                if fixed_roaming:
+                    from bdsp_native_fixed_roaming_replay import fixed_spec
+                    nature=-1 if config==25 else config
+                    p=fixed_spec(species,50,255,nature&0xffff,seed,3)
+                else:
+                    nature=-1
+                    p=prefix_inputs(config)
                 prefix=generate_prefix(ref,**p)
                 middle=resolve_personal_traits(ref,form=0,sex=255,friendship=65535,
                     ability=prefix["ability"],personal=traits)
-                tail=generate_tail(ref,nature=-1,friendship=middle["friendship"],
+                tail=generate_tail(ref,nature=nature,friendship=middle["friendship"],
                     height=256,weight=256,dispatch=dispatch)
                 obj=bytearray(1024);extra=initialized_metadata(obj)
                 for offset,v in ((32,p["ec"]),(40,p["pid"]),(48,p["tid"]),
@@ -115,7 +121,7 @@ def segmented_replay(windows,table,dispatch,personal):
                 g_ok=(r2["status"]=="reached_boundary" and actual_sex==middle["sex"] and
                     gender_bounds==middle["bounds"] and list(struct.unpack_from("<QQ",after,INNER+32))==middle["state"])
                 obj=bytearray(after)
-                struct.pack_into("<h",obj,66,-1)
+                struct.pack_into("<h",obj,66,nature)
                 struct.pack_into("<I",obj,80,middle["friendship"])
                 struct.pack_into("<HH",obj,86,256,256)
                 r3,after=execute(windows,NATURE_START,bytes(obj),(0,0,0),extra_registers=live,
@@ -126,7 +132,7 @@ def segmented_replay(windows,table,dispatch,personal):
                     bounds=[t["x1"]&MASK32 for t in r3["selected_trace"]],
                     state=list(struct.unpack_from("<QQ",after,INNER+32)))
                 t_ok=r3["status"]=="reached_boundary" and actual_tail==tail
-                rows.append(dict(species=species,seed=hex(seed),config=config,provenance=provenance,
+                rows.append(dict(species=species,seed=hex(seed),config=config,nature_input=nature,provenance=provenance,
                     prefix=actual_prefix,sex=actual_sex,ability_id=middle["ability_id"],tail=actual_tail,
                     prefix_match=p_ok,gender_match=g_ok,tail_match=t_ok,matched=p_ok and g_ok and t_ok,
                     statuses=[r1["status"],r2["status"],r3["status"]]))
@@ -138,6 +144,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--rng",type=Path,required=True);p.add_argument("--mapping",type=Path,required=True)
     p.add_argument("--personal-db",type=Path)
+    p.add_argument("--fixed-roaming",action="store_true")
     p.add_argument("--personal",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
     g=p.add_mutually_exclusive_group(required=True)
     g.add_argument("--source",type=Path);g.add_argument("--public-pinned",action="store_true")
@@ -159,13 +166,14 @@ def main():
         with sqlite3.connect(a.personal_db.resolve().as_uri()+"?mode=ro",uri=True) as db:
             personal=load_personal_sqlite(db,personal)
     table=nso.read(TABLE,6);dispatch,_=size_dispatch(table)
-    rows=segmented_replay(windows,table,dispatch,personal)
-    result=dict(getter_evidence=getters,samples=rows,expected=32,matched=sum(r["matched"] for r in rows),
+    rows=segmented_replay(windows,table,dispatch,personal,fixed_roaming=a.fixed_roaming)
+    expected=416 if a.fixed_roaming else 32
+    result=dict(getter_evidence=getters,samples=rows,expected=expected,fixed_roaming=a.fixed_roaming,matched=sum(r["matched"] for r in rows),
         source_rows_verified=True,sqlite_readback_verified=a.personal_db is not None,synthetic_caller_inputs=True,segmented_native_execution=True,
         native_lookup_verified=False,full_generator_verified=False,roaming_save_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps({k:v for k,v in result.items() if k not in ("samples","getter_evidence")}|
         {"getter_windows":[{k:v for k,v in g.items() if k!="operands"} for g in getters],
          "failures":[r for r in rows if not r["matched"]][:3]},sort_keys=True),flush=True)
-    if result["matched"]!=32:raise ValueError("real personal-row segmented differential failed")
+    if result["matched"]!=expected:raise ValueError("real personal-row segmented differential failed")
 if __name__=="__main__":main()
