@@ -47,11 +47,13 @@ def classify(rows):
                 if ok:matches.append(dict(state_offset=off,rotations=rotations,output=output))
     return matches
 
-def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None,trace_sites=(),extra_data=None,capture_registers=(),instruction_budget=2048,capture_object_reads=False):
+def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None,trace_sites=(),extra_data=None,capture_registers=(),instruction_budget=2048,capture_object_reads=False,entry_stack_bytes=0):
     from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE,UC_PROT_ALL,UC_PROT_READ,UC_MEM_READ, UcError
     from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
     from unicorn import arm64_const
     if not 1<=instruction_budget<=32768:raise ValueError("invalid native instruction budget")
+    if not 0<=entry_stack_bytes<=PAGE or entry_stack_bytes%16:
+        raise ValueError("invalid synthetic entry stack reservation")
     uc=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
     pages=set()
     ranges=[]
@@ -72,7 +74,7 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
                 uc.mem_map(page,PAGE,UC_PROT_READ);pages.add(page)
         uc.mem_write(address,data)
         data_ranges.append((address,address+len(data)))
-    uc.reg_write(UC_ARM64_REG_SP,STACK+4*PAGE-16)
+    uc.reg_write(UC_ARM64_REG_SP,STACK+4*PAGE-16-entry_stack_bytes)
     uc.reg_write(UC_ARM64_REG_X30,STOP)
     for r,v in zip((UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2),registers):
         uc.reg_write(r,v&MASK)
