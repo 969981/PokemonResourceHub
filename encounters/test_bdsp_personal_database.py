@@ -17,7 +17,7 @@ class PersonalDatabaseTests(unittest.TestCase):
         offsets={r["field"]:r["offset_candidate"] for r in layout_candidates()}
         self.assertEqual(len(offsets),43)
         self.assertEqual((offsets["valid_flag"],offsets["exp_value"],offsets["sex"],offsets["give_exp"],offsets["hiden_machine"]),(16,38,46,58,84))
-        self.assertEqual(ev_yield(0b110010010011),dict(hp=3,atk=0,def=1,spe=2,spa=0,spd=3))
+        self.assertEqual(ev_yield(0b110010010011),{"hp":3,"atk":0,"def":1,"spe":2,"spa":0,"spd":3})
     def test_query_and_form(self):
         rows,add=fixtures()
         with sqlite3.connect(":memory:") as db:
