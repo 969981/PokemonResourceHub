@@ -143,7 +143,11 @@ def fix_parameter_chain(windows):
         (24786208,24787496,24787512,24787688,24787748,24787752,"x1, x29, #0xa0","x28, [x29, #-0x9c]")):
         window=by[entry];instructions={r["site"]:r for r in window["operands"]}
         checks=[(setup, "add" if entry==24761616 else "sub",buf),
-            (seed,"ldur",load),(call-8,"mov","x6, x28"),(guarantee,"mov","w7, #3")]
+            (seed,"ldur",load),(call-8,"mov","x6, x28"),(guarantee,"mov","w7, #3"),
+            (call-20 if entry==24761616 else call-24,"mov","w2, w27"),
+            (call-12,"mov","w5, w26"),
+            (seed-8,"ldr" if entry==24761616 else "ldur","w27, [sp, #0xe0]" if entry==24761616 else "w27, [x29, #-0x90]"),
+            (seed-12,"ldr" if entry==24761616 else "ldur","w26, [sp, #0xe8]" if entry==24761616 else "w26, [x29, #-0x88]")]
         for site,op,args in checks:
             row=instructions.get(site,{})
             if (row.get("operation"),row.get("operands"))!=(op,args):
@@ -152,7 +156,8 @@ def fix_parameter_chain(windows):
         if not {(read,32542224),(call,46389568)}<=refs:
             raise ValueError("roaming caller call target drift")
         callers.append(dict(owner=entry,read_site=read,seed_load_site=seed,seed_record_offset=4,
-            seed_width=8,seed_argument_ordinal=6,constant_argument_ordinal=7,
+            seed_width=8,seed_argument_ordinal=6,hp_record_offset=16,hp_argument_ordinal=2,
+            status_record_offset=24,status_argument_ordinal=5,constant_argument_ordinal=7,
             constant_value=3,call_site=call,anchors=[instructions[s] for s,_,_ in checks]))
     stores=[r for r in root["operands"] if r["operation"].startswith(("str","stur","stp"))]
     return dict(signature=signature,callers=callers,callee_rva=root["rva"],
