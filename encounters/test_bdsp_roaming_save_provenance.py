@@ -1,6 +1,6 @@
 import struct
 import unittest
-from bdsp_roaming_save_provenance import direct_refs,owner_of,fix_parameter_chain
+from bdsp_roaming_save_provenance import direct_refs,owner_of,fix_parameter_chain,nested_type_chain
 
 class RoamingSaveProvenanceTests(unittest.TestCase):
     def test_forward_and_backward_branches(self):
@@ -37,6 +37,23 @@ class RoamingSaveProvenanceTests(unittest.TestCase):
         self.assertFalse(result["callee_seed_forwarding_verified"])
         sweet["operands"][-1]["operands"]="w7, #2"
         with self.assertRaises(ValueError):fix_parameter_chain([normal,sweet,root])
+    def test_nested_type_chain_and_duplicate_rejection(self):
+        raw=bytearray(1024)
+        strings=b"\0Outer\0Coroutine\0Inner\0"
+        raw[200:200+len(strings)]=strings
+        for header,offset,size in ((24,200,len(strings)),(48,256,32),(128,300,8),(160,400,276)):
+            struct.pack_into("<II",raw,header,offset,size)
+        struct.pack_into("<i",raw,260,2)
+        for i,name in enumerate((1,7,17)):
+            p=400+92*i
+            struct.pack_into("<II",raw,p,name,0)
+            struct.pack_into("<i",raw,p+52,i if i<2 else -1)
+            struct.pack_into("<H",raw,p+76,int(i<2))
+        struct.pack_into("<ii",raw,300,1,2)
+        chain=nested_type_chain(raw,0,3)
+        self.assertEqual([t["name"] for t in chain],["Inner","Coroutine","Outer"])
+        struct.pack_into("<i",raw,304,1)
+        with self.assertRaises(ValueError):nested_type_chain(raw,0,3)
     def test_unaligned_text_rejected(self):
         with self.assertRaises(ValueError):list(direct_refs(bytes(3),0,set()))
 if __name__=="__main__":unittest.main()
