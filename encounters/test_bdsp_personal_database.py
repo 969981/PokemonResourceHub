@@ -1,6 +1,6 @@
 import sqlite3
 import unittest
-from bdsp_personal_database import FIELDS,ADD,SOURCE_BLOB,build,PersonalDataCore,layout_candidates,ev_yield
+from bdsp_personal_database import FIELDS,ADD,SOURCE_BLOB,build,PersonalDataCore,layout_candidates,ev_yield,verify_roundtrip
 
 def fixtures():
     rows=[dict.fromkeys((k for k,w in FIELDS),0) for _ in range(560)]
@@ -31,6 +31,14 @@ class PersonalDatabaseTests(unittest.TestCase):
             self.assertEqual(core.get_candidate(25,1)["evidence"],"static_candidate")
             with self.assertRaises(LookupError):core.get_candidate(25,2)
             self.assertFalse(result["native_runtime_lookup_verified"])
+    def test_full_value_roundtrip(self):
+        rows,add=fixtures()
+        with sqlite3.connect(":memory:") as db:
+            build(db,rows,add,dict(git_blob=SOURCE_BLOB))
+            self.assertEqual(verify_roundtrip(db,"personal",FIELDS,rows),24080)
+            self.assertEqual(verify_roundtrip(db,"additional",ADD,add),3906)
+            db.execute("UPDATE personal SET sex=0 WHERE ordinal=481")
+            with self.assertRaises(ValueError):verify_roundtrip(db,"personal",FIELDS,rows)
     def test_schema_and_source_rejection(self):
         rows,add=fixtures()
         with sqlite3.connect(":memory:") as db:
