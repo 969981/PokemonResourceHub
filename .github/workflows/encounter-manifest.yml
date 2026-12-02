@@ -74,6 +74,10 @@ jobs:
           git -C "$RUNNER_TEMP/pkhex-consumer" checkout --detach FETCH_HEAD
           test "$(git -C "$RUNNER_TEMP/pkhex-consumer" rev-parse HEAD)" = a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
           dotnet run --configuration Release --project encounters/pkhex_consumer/Consumer.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-consumer"
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/Legality/RNG/Algorithms/Xoroshiro128Plus8b.cs)" = 27c10331408ef5f6fd019c0e32bf5cd0148a04b5
+          dotnet run --configuration Release --project encounters/pkhex_rng_probe/RngProbe.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-pkhex-rng-vectors.json"
+          python encounters/bdsp_pkhex_rng_diff.py --input "$RUNNER_TEMP/bdsp-pkhex-rng-vectors.json" --output "$RUNNER_TEMP/bdsp-pkhex-rng-diff.json"
+
       - name: Remove temporary BDSP consumer payloads
         if: always()
         run: rm -rf "$RUNNER_TEMP/bdsp-v8-source" "$RUNNER_TEMP/encounter-db-v8" "$RUNNER_TEMP/bdsp-consumer" "$RUNNER_TEMP/pkhex-consumer"
@@ -251,4 +255,12 @@ jobs:
         with:
           name: BDSP-NativePokemonGenerator-V1-personal-pkhex-diff
           path: ${{ runner.temp }}/bdsp-personal-pkhex-diff.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-PKHeX-RNG-differential
+          path: |
+            ${{ runner.temp }}/bdsp-pkhex-rng-vectors.json
+            ${{ runner.temp }}/bdsp-pkhex-rng-diff.json
           if-no-files-found: warn
