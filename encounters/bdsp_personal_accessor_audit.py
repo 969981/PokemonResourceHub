@@ -121,6 +121,34 @@ def data_id_reference(species,form,valid,form_index,form_count):
     if not form or not valid or not form_index or form>=form_count:return species
     return form_index+form-1
 
+def full_form_index_evidence(rows):
+    """Apply the recovered formula to actual decoded rows; audit all identities.
+    This is a static data/model comparison, separate from native replay.
+    """
+    if len(rows)!=560:raise ValueError("personal row count")
+    results=[];unresolved=[]
+    for species in range(1,494):
+        base=rows[species]
+        if base["monsno"]!=species:
+            unresolved.append(dict(species=species,reason="base ordinal species mismatch"))
+            continue
+        valid,index,count=base["valid_flag"],base["form_index"],base["form_max"]
+        if not 0<=count<=255 or not 0<=index<=65535:
+            raise ValueError("unexpected native form fields")
+        for form in range(max(1,count)):
+            result=data_id_reference(species,form,valid,index,count)
+            target=rows[result] if 0<=result<len(rows) else None
+            results.append(dict(species=species,form=form,data_id_candidate=result,
+                target_id=target["id"] if target else None,
+                target_species=target["monsno"] if target else None,
+                explicit_species_match=target is not None and target["monsno"]==species,
+                id_ordinal_match=target is not None and target["id"]==result))
+    reached={r["data_id_candidate"] for r in results if r["explicit_species_match"]}
+    return dict(rows=results,unresolved=unresolved,query_count=len(results),
+        species_matches=sum(r["explicit_species_match"] for r in results),
+        covered_ordinals=sorted(reached),uncovered_ordinals=sorted(set(range(len(rows)))-reached),
+        native_runtime_lookup_verified=False)
+
 def data_id_replay(windows):
     # Begin after class initialization. All pointers and record bytes below
     # are synthetic live-ins; no actual game save or runtime is accessed.
@@ -173,12 +201,14 @@ def main():
     index=index_evidence(rows,add)
     probes=[dict(type_name=l["type_name"],type_index=l["type_index"],rows=probe(nso,windows,l)) for l in layout]
     result=dict(source=SOURCE,personal_object=p,additional_object=q,index=index,layouts=layout,
-        getters=getters,probes=probes,dispatch=dispatch_report,expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
+        getters=getters,probes=probes,dispatch=dispatch_report,full_form_index=full_form_index_evidence(rows),expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
         runtime_lookup_verified=False,parameter_mapping_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps(dict(row_count=len(index["rows"]),additional_count=len(index["additional"]),
         dispatch_classified=dispatch_report["classified"],dispatch_verified=dispatch_report["verified"],
         dispatch_unique_targets=dispatch_report["unique_targets"],
+        form_query_count=result["full_form_index"]["query_count"],form_species_matches=result["full_form_index"]["species_matches"],
+        form_covered_ordinals=len(result["full_form_index"]["covered_ordinals"]),
         data_id_matches=result["data_id_replay"]["matches"],data_id_expected=result["data_id_replay"]["expected"],
         unique_species=index["unique_species"],id_equals_ordinal=index["id_equals_ordinal"],
         species_equals_ordinal=index["species_equals_ordinal"],layout_count=len(layout),
