@@ -131,7 +131,7 @@ def inspect(nso,raw,meta,mapping,prior):
     capture_upstream=list(direct_refs(text["data"],text["rva"],capture_entries-{capture_root}))
     for r in capture_upstream:r["owner_candidate"]=owner_of(r["site"],starts,targets)
     capture_upstream_entries={r["owner_candidate"]["entry"] for r in capture_upstream if r["owner_candidate"]
-        and any(re.search(r"capture|catch|battle|result|poke",m["name"],re.I)
+        and any(re.search(r"capture|catch|battle|result|poke",m["name"],re.I) or m["name"]=="MoveNext"
                 for m in r["owner_candidate"]["aliases"])}
     if len(capture_entries|capture_upstream_entries)>128:raise ValueError("capture upstream budget")
     selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|capture_entries|capture_upstream_entries|{status_root,capture_root,38460176,33890768,33902912,33896384,38405008}
@@ -176,7 +176,60 @@ def inspect(nso,raw,meta,mapping,prior):
         identity_write_chain=dict(roots=sorted(identity_roots),references=identity_refs,
             decoded_owners=sorted(identity_owners),runtime_capture_verified=False),
         status_chain=verify_status_chain(windows,status_refs),
-        capture_entry_chain=verify_capture_entry(windows,capture_refs,capture_upstream))
+        capture_entry_chain=verify_capture_entry(windows,capture_refs,capture_upstream),
+        capture_coroutine=coroutine_evidence(raw,meta,windows,capture_upstream))
+
+def nested_type_chain(raw,method_index,type_count):
+    """Resolve compiler-generated types through the metadata nested-index table."""
+    so,ss=struct.unpack_from("<II",raw,24);strings=raw[so:so+ss]
+    to,ts=struct.unpack_from("<II",raw,160)
+    mo,ms=struct.unpack_from("<II",raw,48)
+    no,ns=struct.unpack_from("<II",raw,128)
+    if ts!=type_count*92 or ns%4 or no+ns>len(raw) or not 0<=method_index<ms//32:
+        raise ValueError("nested metadata layout")
+    owner=struct.unpack_from("<i",raw,mo+32*method_index+4)[0]
+    parents={}
+    for ti in range(type_count):
+        p=to+92*ti
+        start=struct.unpack_from("<i",raw,p+52)[0]
+        count=struct.unpack_from("<H",raw,p+76)[0]
+        if not count:continue
+        if not 0<=start<=ns//4-count:raise ValueError("nested type range")
+        for i in range(start,start+count):
+            child=struct.unpack_from("<i",raw,no+4*i)[0]
+            if not 0<=child<type_count or child==ti or child in parents:
+                raise ValueError("invalid nested type ownership")
+            parents[child]=ti
+    def name(i):
+        if not 0<=i<len(strings):raise ValueError("type name range")
+        end=strings.find(b"\0",i)
+        if end<0:raise ValueError("type name terminator")
+        return strings[i:end].decode("utf-8")
+    chain=[]
+    while True:
+        if not 0<=owner<type_count or any(t["type_index"]==owner for t in chain):
+            raise ValueError("nested type cycle")
+        p=to+92*owner
+        n,namespace=struct.unpack_from("<II",raw,p)
+        chain.append(dict(type_index=owner,name=name(n),namespace=name(namespace)))
+        if owner not in parents:break
+        owner=parents[owner]
+    return chain
+
+def coroutine_evidence(raw,meta,windows,upstream):
+    w,=[w for w in windows if w["rva"]==25682320]
+    sig,=[s for s in w["aliases"] if s["name"]=="MoveNext" and s["type_name"]=="<FinalizeCoroutine>d__34"]
+    chain=nested_type_chain(raw,sig["index"],meta["type_count"])
+    if len(chain)<2 or chain[0]["name"]!=sig["type_name"]:
+        raise ValueError("coroutine nested type identity mismatch")
+    site=25684448
+    refs=[r for r in upstream if r["site"]==site and r["target"]==45797168]
+    if len(refs)!=1 or not any(r["site"]==site and r["target"]==45797168 for r in w["direct_calls"]):
+        raise ValueError("coroutine capture call anchor missing")
+    return dict(signature=sig,declaring_type_chain=chain,window_sha256=w["sha256"],
+        window_bytes=w["window_bytes"],capture_call_site=site,
+        call_context=[r for r in w["operands"] if site-128<=r["site"]<=site+64],
+        direct_calls=w["direct_calls"],roaming_capture_runtime_verified=False)
 
 def verify_capture_entry(windows,refs,upstream):
     w,=[w for w in windows if w["rva"]==45796112]
