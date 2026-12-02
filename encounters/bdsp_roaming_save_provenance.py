@@ -21,7 +21,8 @@ FOCUS={32541536:"SetMovePokeData",32542000:"GetMovePokeData",32542224:"GetMovePo
        46389568:"CreateFixPokeParam",
        33859216:"GetPersonalRnd",32545424:"FukkatuMvPoke",
        46654096:"EvCmdAddMovePoke",26952960:"CheckMovePokeEnc",
-       38459456:"CorrectColorRndForNormal",38459808:"CorrectColorRndForRare"}
+       38459456:"CorrectColorRndForNormal",38459808:"CorrectColorRndForRare",
+       38460640:"CorrectColorRndForRareType",33859264:"SetRare",33859568:"SetNotRare"}
 ROAM=re.compile(r"move.?poke|mv.?poke|roam",re.I)
 SAVE=re.compile(r"enc.?sv.?data|encount.?save|mvpoke|movepoke|roam",re.I)
 SEED=re.compile(r"personalrnd|randomseed|fakernd|faketid|colorrnd|rarernd",re.I)
@@ -98,7 +99,19 @@ def inspect(nso,raw,meta,mapping,prior):
     owners={r["owner_candidate"]["entry"] for r in refs if r["owner_candidate"]
         and r["target"] in focus-{47130688,46377280,33859216,38459456,38459808}}
     # Preserve the full reference list, but only disassemble selected owner windows.
-    selected=focus|owners|{33890768,33902912,33896384,38405008}
+    capture_roots={38460640,33859264,33859568}
+    capture_first=[r for r in refs if r["target"] in capture_roots]
+    first_entries={r["owner_candidate"]["entry"] for r in capture_first if r["owner_candidate"]}
+    if len(first_entries)>128:raise ValueError("capture first-hop budget")
+    capture_second=list(direct_refs(text["data"],text["rva"],first_entries-capture_roots))
+    for r in capture_second:r["owner_candidate"]=owner_of(r["site"],starts,targets)
+    second_entries={r["owner_candidate"]["entry"] for r in capture_second if r["owner_candidate"]}
+    # Bound reverse expansion; retain all refs even if their windows are not decoded.
+    capture_windows=first_entries|{e for e in second_entries if any(
+        re.search(r"capture|catch|rare|color|trainer|owner|battle|id",m["name"],re.I)
+        for m in targets[e])}
+    if len(capture_windows)>256:raise ValueError("capture window budget")
+    selected=focus|owners|capture_windows|{33890768,33902912,33896384,38405008}
     if len(selected)>400:raise ValueError("owner window budget")
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=False;windows=[]
     for start in sorted(selected):
@@ -128,7 +141,15 @@ def inspect(nso,raw,meta,mapping,prior):
         reference_counts=dict(Counter(str(r["target"]) for r in refs)),references=refs,
         windows=windows,metadata_field_candidates=fields,seed_provenance_verified=False,
         save_layout_verified=False,capture_pid_verified=False,
-        fix_parameter_chain=fix_parameter_chain(windows))
+        fix_parameter_chain=fix_parameter_chain(windows),
+        capture_color_chain=dict(roots=sorted(capture_roots),first_hop=capture_first,
+            second_hop=capture_second,decoded_owner_entries=sorted(capture_windows),
+            metadata_identity_candidates=[
+                dict(rva=e,aliases=aliases) for e,aliases in sorted(targets.items())
+                if any(m["type_name"] in ("CoreParam","PokemonParam","CalcTool")
+                    and re.search(r"^(Get|Set|Change|Correct|Update|Is).*(ID|Rare|Color|Trainer|Owner|Parent)",m["name"],re.I)
+                    for m in aliases)],
+            runtime_capture_verified=False))
 
 def fix_parameter_chain(windows):
     """Require exact caller anchors; report original callee stores and signatures."""
