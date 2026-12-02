@@ -16,6 +16,8 @@ HASH="b4b64d5022a6f21d399e000368a01c0e37b460342716dd681a6595cff443131b"
 BFI_END=38460752
 NORMAL_TAIL=38460876
 FLAG=0x4cc2564
+CLASSIFIER=38460352
+CLASSIFIER_HASH="29141d45d3585398e2ca36f417e771719755c333afcfc355b0560cc04fefb7d1"
 
 def rare_type(xor):
     if xor==0:return 2
@@ -66,6 +68,20 @@ def replay(windows):
             status=r["status"],boundary=r["boundary_rva"],matched=matched))
     return rows
 
+def classifier_replay(windows):
+    rows=[]
+    # Check every XOR boundary in the same 80 TID/PID pairs as force_type.
+    for tid,pid,kind in vectors():
+        if kind!=0:continue
+        obj=bytearray(1024);extra=initialized_metadata(obj)
+        extra[0x4cc2591]=b"\x01"
+        r,_=execute(windows,CLASSIFIER,bytes(obj),(tid,pid,0),extra_data=extra)
+        expected=rare_type(shiny_xor(tid,pid))
+        rows.append(dict(tid=tid,pid=pid,xor=shiny_xor(tid,pid),expected=expected,
+            actual=r["return_u32"],status=r["status"],
+            matched=r["status"]=="returned" and r["return_u32"]==expected))
+    return rows
+
 def main():
     from bdsp_nso_codegen import NSO,load
     p=argparse.ArgumentParser(description=__doc__)
@@ -77,14 +93,21 @@ def main():
     code=nso.read(ROOT,w["window_bytes"])
     if len(code)!=240 or hashlib.sha256(code).hexdigest()!=HASH or w["sha256"]!=HASH:
         raise ValueError("RareType original window identity")
+    classifier,=[w for w in save["windows"] if w["rva"]==CLASSIFIER]
+    classifier_code=nso.read(CLASSIFIER,classifier["window_bytes"])
+    if classifier["sha256"]!=CLASSIFIER_HASH or hashlib.sha256(classifier_code).hexdigest()!=CLASSIFIER_HASH:
+        raise ValueError("RareType classifier identity drift")
+    classifications=classifier_replay({CLASSIFIER:classifier_code})
     rows=replay({ROOT:code})
-    report=dict(samples=rows,expected=240,matched=sum(r["matched"] for r in rows),
+    report=dict(samples=rows,classifier_samples=classifications,classifier_expected=80,
+        classifier_matches=sum(r["matched"] for r in classifications),expected=240,matched=sum(r["matched"] for r in rows),
         normal_tail_matches=sum(r["matched"] and r["type"]==0 for r in rows),
         bfi_matches=sum(r["matched"] and r["type"]!=0 for r in rows),
         native_assertion_return_verified=False,native_capture_pid_verified=False,
         synthetic_initialized_metadata=True)
     with a.output.open("x",encoding="utf-8") as f:json.dump(report,f,indent=2,sort_keys=True)
-    print(json.dumps({k:v for k,v in report.items() if k!="samples"}|
+    print(json.dumps({k:v for k,v in report.items() if k not in ("samples","classifier_samples")}|
         {"failures":[r for r in rows if not r["matched"]][:5]},sort_keys=True),flush=True)
     if report["matched"]!=240:raise ValueError("RareType arithmetic differential")
+    if report["classifier_matches"]!=80:raise ValueError("RareType classifier differential")
 if __name__=="__main__":main()
