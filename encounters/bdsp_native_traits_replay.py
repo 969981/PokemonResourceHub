@@ -42,7 +42,7 @@ def nature_replay(windows):
                 actual_state=list(map(hex,state)),status=r["status"],boundary_rva=r["boundary_rva"],matched=ok))
     return rows
 
-def audit_helpers(nso,raw,mapping):
+def audit_helpers(nso,raw,mapping,helper_names=None):
     from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
     from bdsp_metadata_images import bind
     from bdsp_native_call_windows import all_method_names
@@ -56,7 +56,7 @@ def audit_helpers(nso,raw,mapping):
         if ptr:targets[ptr].append(m)
     starts=sorted(targets);md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=True
     evidence=[];windows={}
-    for rva,name in HELPERS.items():
+    for rva,name in (HELPERS if helper_names is None else helper_names).items():
         aliases=targets.get(rva,[])
         if not any(m["name"]==name for m in aliases):raise ValueError("attribute helper identity drift")
         end=starts[bisect_right(starts,rva)]
