@@ -47,8 +47,8 @@ def classify(rows):
                 if ok:matches.append(dict(state_offset=off,rotations=rotations,output=output))
     return matches
 
-def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None,trace_sites=()):
-    from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE,UC_PROT_ALL, UcError
+def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_before=None,trace_sites=(),extra_data=None,capture_registers=()):
+    from unicorn import Uc,UC_ARCH_ARM64,UC_MODE_ARM,UC_HOOK_CODE,UC_HOOK_MEM_READ,UC_HOOK_MEM_WRITE,UC_PROT_ALL,UC_PROT_READ,UC_MEM_READ, UcError
     from unicorn.arm64_const import UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2,UC_ARM64_REG_X30,UC_ARM64_REG_SP,UC_ARM64_REG_PC
     from unicorn import arm64_const
     uc=Uc(UC_ARCH_ARM64,UC_MODE_ARM)
@@ -63,6 +63,14 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
     uc.mem_map(STACK,4*PAGE,UC_PROT_ALL)
     uc.mem_map(STOP,PAGE,UC_PROT_ALL)
     uc.mem_write(OBJ,object_bytes)
+    data_ranges=[]
+    for address,data in (extra_data or {}).items():
+        if not data:raise ValueError("empty data range")
+        for page in range(address//PAGE*PAGE,(address+len(data)+PAGE-1)//PAGE*PAGE,PAGE):
+            if page not in pages:
+                uc.mem_map(page,PAGE,UC_PROT_READ);pages.add(page)
+        uc.mem_write(address,data)
+        data_ranges.append((address,address+len(data)))
     uc.reg_write(UC_ARM64_REG_SP,STACK+4*PAGE-16)
     uc.reg_write(UC_ARM64_REG_X30,STOP)
     for r,v in zip((UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2),registers):
@@ -91,7 +99,7 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
     uc.hook_add(UC_HOOK_CODE,hook)
     def data_hook(machine,access,address,size,value,user):
         # Do not let uninitialized NSO padding or unrelated mapped bytes supply data.
-        if not (OBJ<=address and address+size<=OBJ+len(object_bytes) or STACK<=address and address+size<=STACK+4*PAGE):
+        if not (OBJ<=address and address+size<=OBJ+len(object_bytes) or STACK<=address and address+size<=STACK+4*PAGE or access==UC_MEM_READ and any(a<=address and address+size<=b for a,b in data_ranges)):
             reason.append("outside_synthetic_data");machine.emu_stop()
     uc.hook_add(UC_HOOK_MEM_READ|UC_HOOK_MEM_WRITE,data_hook)
     try:
@@ -99,10 +107,14 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
     except UcError as e:
         reason.append("emulator_error:"+str(e))
     status=reason[0] if reason else ("returned" if uc.reg_read(UC_ARM64_REG_PC)==STOP else "instruction_limit")
+    captured={}
+    for key in capture_registers:
+        if key not in {"x"+str(i) for i in range(31)}:raise ValueError("unsupported capture register")
+        captured[key]=uc.reg_read(getattr(arm64_const,"UC_ARM64_REG_"+key.upper()))
     after=bytes(uc.mem_read(OBJ,len(object_bytes)))
     return dict(status=status,return_u32=uc.reg_read(UC_ARM64_REG_X0)&0xffffffff,
         return_u64=uc.reg_read(UC_ARM64_REG_X0),executed=len(trace),last_rva=trace[-1] if trace else None,
-        changed_bytes=[i for i,(a,b) in enumerate(zip(object_bytes,after)) if a!=b],selected_trace=selected_trace,boundary_rva=uc.reg_read(UC_ARM64_REG_PC) if status=="reached_boundary" else None),after
+        changed_bytes=[i for i,(a,b) in enumerate(zip(object_bytes,after)) if a!=b],selected_trace=selected_trace,captured_registers=captured,boundary_rva=uc.reg_read(UC_ARM64_REG_PC) if status=="reached_boundary" else None),after
 
 def checked_windows(nso,report):
     rows=report["rng_primitives"]+report["rng_downstream"]
