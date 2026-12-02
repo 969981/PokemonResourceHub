@@ -12,7 +12,6 @@ from bdsp_underground_native import serialized,object_reader
 from bdsp_gamesettings_native import decode_object
 from bdsp_native_roaming_personal_replay import SOURCE_BLOB,GETTERS
 from bdsp_native_traits_replay import audit_helpers
-from bdsp_roaming_generator_audit import field_inventory
 from bdsp_native_rng_replay import OBJ,execute
 from bdsp_metadata_images import bind
 
@@ -55,6 +54,7 @@ def index_evidence(rows,add):
         runtime_data_id_verified=False)
 
 def layouts(nso,raw,prior):
+    from bdsp_roaming_generator_audit import field_inventory
     types=field_inventory(raw,bind(raw),required_fields=set(FIELDS.values())|{"monsno","form_index"})
     registration,=prior["field_offset_candidates"]
     if registration["anchor_matches"]!=6:raise ValueError("registration anchors")
