@@ -197,11 +197,14 @@ def main():
     from bdsp_personal_param_dispatch import audit as audit_dispatch
     dispatch_report=audit_dispatch(nso,windows,getters)
     layout=layouts(nso,raw,json.loads(a.fields.read_text(encoding="utf-8")))
+    from bdsp_personal_param_reference import verify_dispatch
+    if len(layout)!=1:raise ValueError("ambiguous SheetPersonal layout")
+    logical_reference=verify_dispatch(dispatch_report,layout[0])
     tables=read_rows(root);rows,p=tables["PersonalTable"];add,q=tables["AddPersonalTable"]
     index=index_evidence(rows,add)
     probes=[dict(type_name=l["type_name"],type_index=l["type_index"],rows=probe(nso,windows,l)) for l in layout]
     result=dict(source=SOURCE,personal_object=p,additional_object=q,index=index,layouts=layout,
-        getters=getters,probes=probes,dispatch=dispatch_report,full_form_index=full_form_index_evidence(rows),expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
+        getters=getters,probes=probes,dispatch=dispatch_report,logical_reference=logical_reference,full_form_index=full_form_index_evidence(rows),expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
         runtime_lookup_verified=False,parameter_mapping_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps(dict(row_count=len(index["rows"]),additional_count=len(index["additional"]),
