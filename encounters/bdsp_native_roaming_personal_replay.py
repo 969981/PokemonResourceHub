@@ -168,6 +168,13 @@ def main():
     table=nso.read(TABLE,6);dispatch,_=size_dispatch(table)
     rows=segmented_replay(windows,table,dispatch,personal,fixed_roaming=a.fixed_roaming)
     expected=416 if a.fixed_roaming else 32
+    if a.fixed_roaming:
+        if len(rows)!=416 or len({(r["species"],r["seed"],r["nature_input"]) for r in rows})!=416:
+            raise ValueError("fixed roaming test matrix coverage")
+        for r in rows:
+            if r["matched"] and (r["prefix"]["raw_draws"]!=2 or r["prefix"]["ec"]!=int(r["seed"],16)
+                or r["tail"]["bounds"]!=([25] if r["nature_input"]==-1 else [])+[129,128,129,128]):
+                raise ValueError("fixed roaming RNG consumption drift")
     result=dict(getter_evidence=getters,samples=rows,expected=expected,fixed_roaming=a.fixed_roaming,matched=sum(r["matched"] for r in rows),
         source_rows_verified=True,sqlite_readback_verified=a.personal_db is not None,synthetic_caller_inputs=True,segmented_native_execution=True,
         native_lookup_verified=False,full_generator_verified=False,roaming_save_verified=False)
