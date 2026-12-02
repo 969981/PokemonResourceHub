@@ -104,6 +104,7 @@ jobs:
           python -m unittest discover -s encounters -p 'test_bdsp_native_size_gender_replay.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_generator_core.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_generator_tail.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_personal_native_inventory.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_constant_flow.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_generator_audit.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_generator_fields.py' -v
@@ -132,6 +133,7 @@ jobs:
           python encounters/bdsp_native_generator_core.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-generator-prefix.json"
           python encounters/bdsp_native_size_gender_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-size-gender-replay.json"
           python encounters/bdsp_native_generator_tail.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-generator-tail.json"
+          python encounters/bdsp_personal_native_inventory.py --output "$RUNNER_TEMP/bdsp-personal-native-inventory.json"
           python encounters/bdsp_native_ability_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-ability-replay.json"
           rm -f "$RUNNER_TEMP/bdsp-field-common.json" "$RUNNER_TEMP/bdsp-field-common.sqlite"
           rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json" "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
@@ -219,4 +221,10 @@ jobs:
         with:
           name: BDSP-NativePokemonGenerator-V1-tail
           path: ${{ runner.temp }}/bdsp-native-generator-tail.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-personal-inventory
+          path: ${{ runner.temp }}/bdsp-personal-native-inventory.json
           if-no-files-found: warn
