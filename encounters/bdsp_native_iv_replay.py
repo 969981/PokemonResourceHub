@@ -22,10 +22,12 @@ WRAPPER=256
 INNER=320
 
 def reference(seed,count,initial_iv=None):
+    return generate_iv(NativeSeededRng(seed),count,initial_iv)
+
+def generate_iv(rng,count,initial_iv=None):
     # Candidate semantics: reset slots when count is positive, draw positions
     # until count distinct slots are marked, then fill remaining sentinels.
     if not 0<=count<=5:raise ValueError("supported count 0..5; native 6 branch unresolved")
-    rng=NativeSeededRng(seed)
     initial_iv=[-1]*6 if initial_iv is None else list(initial_iv)
     if len(initial_iv)!=6 or any(v not in range(-1,32) for v in initial_iv):
         raise ValueError("invalid IV input")
