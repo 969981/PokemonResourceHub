@@ -196,6 +196,8 @@ def main():
     nso=NSO(load(root));nso.dynamic();raw,_=fetch("metadata",root)
     report=inspect(nso,raw,bind(raw),json.loads(a.mapping.read_text(encoding="utf-8")),
         json.loads(a.fields.read_text(encoding="utf-8")))
+    from bdsp_roaming_caller_traits import verify_anchors
+    report["caller_traits"]=verify_anchors(report)
     with a.output.open("x",encoding="utf-8") as f:json.dump(report,f,indent=2,sort_keys=True)
     print(json.dumps({k:v for k,v in report.items() if k not in ("references","windows","metadata_field_candidates")}|
         {"windows":[dict(rva=w["rva"],aliases=[m["type_name"]+"."+m["name"] for m in w["aliases"]],calls=len(w["direct_calls"])) for w in report["windows"]],
