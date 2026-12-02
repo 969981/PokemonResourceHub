@@ -86,7 +86,42 @@ def verify_lifecycle(report):
         native_state_enum_verified=False,complete_battle_dispatch_verified=False,
         full_runtime_lifecycle_verified=False)
 
+def replay_predicates(report):
+    from bdsp_nso_codegen import NSO,load
+    from bdsp_native_rng_replay import OBJ,execute
+    import hashlib
+    nso=NSO(load(None))
+    windows={}
+    for w in report["windows"]:
+        if w["rva"] not in (32543168,32545424,24743104):continue
+        code=nso.read(w["rva"],w["window_bytes"])
+        if hashlib.sha256(code).hexdigest()!=w["sha256"]:raise ValueError("original predicate window drift")
+        windows[w["rva"]]=code
+    counts={"event_add":0,"league":0,"walk":0}
+    for state in range(256):
+        obj=bytearray(128);obj[0x3c]=state
+        r,_=execute(windows,32543296,bytes(obj),(0,0,0),extra_registers={"x8":OBJ},
+            stop_before=32543312,entry_stack_bytes=0x70)
+        if r["status"]!="reached_boundary" or r["return_u32"]!=int(event_add_permitted(state)):
+            raise ValueError(f"native event add predicate mismatch at {state}: {r}")
+        counts["event_add"]+=1
+        r,_=execute(windows,32545668,bytes(obj),(0,0,0),extra_registers={"x8":OBJ,"x23":0x3c},
+            stop_before=(32545556,32545680))
+        if r["status"]!="reached_boundary" or r["boundary_rva"]!=(32545680 if league_regenerates(state) else 32545556):
+            raise ValueError(f"native league predicate mismatch at {state}: {r}")
+        counts["league"]+=1
+    for walk in (False,True):
+        r,_=execute(windows,24746204,bytes(128),(0,0,0),extra_registers={"x20":int(walk)},
+            stop_before=(24746208,24746288))
+        if r["status"]!="reached_boundary" or r["boundary_rva"]!=(24746208 if walk else 24746288):
+            raise ValueError("native walk predicate mismatch")
+        counts["walk"]+=1
+    return dict(predicate_matches=counts,total=sum(counts.values()),synthetic_inputs=True,
+        native_lifecycle_runtime_verified=False)
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--save",type=Path,required=True);a=p.parse_args()
-    print(json.dumps(verify_lifecycle(json.loads(a.save.read_text())),sort_keys=True))
+    report=json.loads(a.save.read_text())
+    print(json.dumps(verify_lifecycle(report),sort_keys=True),flush=True)
+    print(json.dumps(replay_predicates(report),sort_keys=True),flush=True)
