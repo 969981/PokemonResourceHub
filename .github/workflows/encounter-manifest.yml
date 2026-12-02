@@ -149,6 +149,7 @@ jobs:
           python encounters/bdsp_personal_pkhex_diff.py --output "$RUNNER_TEMP/bdsp-personal-pkhex-diff.json"
           python encounters/bdsp_native_roaming_personal_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --personal "$RUNNER_TEMP/bdsp-personal-native-inventory.json" --personal-db "$RUNNER_TEMP/bdsp-personal.sqlite" --output "$RUNNER_TEMP/bdsp-native-roaming-personal-replay.json"
           python encounters/bdsp_native_roaming_personal_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --personal "$RUNNER_TEMP/bdsp-personal-native-inventory.json" --personal-db "$RUNNER_TEMP/bdsp-personal.sqlite" --fixed-roaming --output "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json"
+          python encounters/bdsp_roaming_core_v1.py --matrix "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json"
           python encounters/bdsp_personal_accessor_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-personal-accessor-audit.json"
           python encounters/bdsp_native_ability_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-ability-replay.json"
           rm -f "$RUNNER_TEMP/bdsp-field-common.json" "$RUNNER_TEMP/bdsp-field-common.sqlite"
