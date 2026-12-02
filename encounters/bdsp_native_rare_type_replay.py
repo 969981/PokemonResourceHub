@@ -45,7 +45,7 @@ def wrapper_replay(windows):
                 # Stop before RET: synthetic wrapper stack is not a real caller.
                 r,_=execute(windows,38460280,bytes(obj),(0,0,0),
                     extra_registers={"x19":int(event),"x20":version,"x21":pid,"x22":tid},
-                    extra_data=extra,stop_before=38460340)
+                    extra_data=extra,stop_before=38460340,entry_stack_bytes=0x40)
                 expected=versioned_rare_type(tid,pid,version,event)
                 rows.append(dict(tid=tid,pid=pid,version=version,event=event,expected=expected,
                     actual=r["return_u32"],status=r["status"],
