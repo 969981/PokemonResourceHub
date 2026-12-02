@@ -1,0 +1,13 @@
+# Switch EncounterDatabaseCore V8.6 — CI repair and original roaming Seed provenance
+
+## CI failures and fixes
+V8.2 run 46803434947 failed on the historical Capstone eager import (already fixed e9beda1). V8.3 run 46804847755 reached native save audit, then failed HTTP 403 Git tree rate limit. V8.4/8.5 runs 46806962267/46807854617 failed syntax import because a test used Python reserved word def as a keyword. Fix 34c80dd uses a dictionary literal; b798a45 uses the already discovered pinned PersonalData path, exact size and Git blob by default, optional --discover retains tree traversal. No validation weakened.
+
+## Actual native evidence
+Artifact 15570917624 from run 46804847755 (job 143200162125), read back: 47,417 method entries, 30 focus RVAs, 177 direct refs, 44 bounded windows. Parent run failed later; artifact itself was successfully generated.
+
+SetMovePokeData 32541536 selects species 481 -> slot 0, 488 -> slot 1. 32541700 BL GetPersonalRnd, 32541716 ADD x9,x23,x21,LSL #5, 32541720 MOV w8,w0, 32541728 STUR x8,[x9,#0x24]. W register write zero extends. Actual array element starts +0x20, stride 0x20. Thus record-relative +4 contains zero-extended EC (8 bytes). Other stores: species 32541772 +0x0c (4), HP 32541832 +0x10 (4; branch can set 999), level 32541904 +0x14 (1), sick 32541952 +0x18 (4). SetMovePokeData_ZoneID 32542744 +0x00 (4), status 32542928/32543124 +0x1c (1). All seven offsets agree with independent PKHeX serialized record reference. This proves original array-element accesses; does not prove whole save serialization.
+GetMovePokeData overloads 32542000 and 32542224 copy all 32 bytes at array +0x20+slot*32 to output (LDP/STP 32542160..32542176 and 32542360..32542372). DPData.ENC_SV_DATA MovePokeData metadata offset candidate +0x50, get_Enc_SV_Data copies 80 bytes from object +0x260..+0x2af into hidden return buffer; array pointer at return +0x40 (observed 32542332). Managed layout must not be equated to serialized block.
+Direct reverse calls identify FieldManager.CheckEncount 24763672 -> GetMovePokeData and 24764208 -> CreateFixPokeParam (46389568); StartSweetEncount 24787512 -> GetMovePokeData and 24787752 -> CreateFixPokeParam. Normal caller loads X28 from SP+0xd4 (24764140) after GetMovePokeData output starts SP+0xd0; passes X6 at 24764200. Sweet caller loads X28 from FP-0x9c (24787688), output starts FP-0xa0; passes X6 at 24787744. Both pass W7=3. Need confirm callee metadata signature and internal seed initialization; no full generation proof yet. OnPostBattle 46386404 calls SetMovePokeData and 46386444 JumpMovePokeAffterBattle; status calls at 46385032 and 46386060. PID correction and serialization still open.
+
+No raw game binaries committed. No main merge. Latest CI pending.
