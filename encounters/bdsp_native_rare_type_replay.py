@@ -19,10 +19,39 @@ FLAG=0x4cc2564
 CLASSIFIER=38460352
 CLASSIFIER_HASH="29141d45d3585398e2ca36f417e771719755c333afcfc355b0560cc04fefb7d1"
 
+WRAPPER=38460176
+WRAPPER_HASH="73160f0513de3919c02fa0626be17945456d11c0a4411d6e9a7493b3830f8a23"
+
 def rare_type(xor):
     if xor==0:return 2
     if xor<16:return 1
     return 0
+
+def versioned_rare_type(tid,pid,version,event):
+    if type(event) is not bool:raise ValueError("event flag must be boolean")
+    kind=rare_type(shiny_xor(tid,pid))
+    return 2 if kind and (version==34 or event) else kind
+
+def wrapper_replay(windows):
+    rows=[]
+    for tid,pid,kind in vectors():
+        if kind!=0:continue
+        for version in (0,33,34,35,48,49):
+            for event in (False,True):
+                obj=bytearray(1024);extra=initialized_metadata(obj)
+                extra[0x4cc2591]=b"\x01"
+                # Enter after the wrapper's metadata initialization with
+                # preserved arguments in the original callee-saved registers.
+                # Stop before RET: synthetic wrapper stack is not a real caller.
+                r,_=execute(windows,38460280,bytes(obj),(0,0,0),
+                    extra_registers={"x19":int(event),"x20":version,"x21":pid,"x22":tid},
+                    extra_data=extra,stop_before=38460340)
+                expected=versioned_rare_type(tid,pid,version,event)
+                rows.append(dict(tid=tid,pid=pid,version=version,event=event,expected=expected,
+                    actual=r["return_u32"],status=r["status"],
+                    matched=r["status"]=="reached_boundary" and r["boundary_rva"]==38460340
+                    and r["return_u32"]==expected))
+    return rows
 
 def force_type(tid,pid,kind):
     if kind not in (0,1,2):raise ValueError("unsupported original type")
@@ -97,17 +126,24 @@ def main():
     classifier_code=nso.read(CLASSIFIER,classifier["window_bytes"])
     if classifier["sha256"]!=CLASSIFIER_HASH or hashlib.sha256(classifier_code).hexdigest()!=CLASSIFIER_HASH:
         raise ValueError("RareType classifier identity drift")
+    wrapper,=[w for w in save["windows"] if w["rva"]==WRAPPER]
+    wrapper_code=nso.read(WRAPPER,wrapper["window_bytes"])
+    if wrapper["sha256"]!=WRAPPER_HASH or hashlib.sha256(wrapper_code).hexdigest()!=WRAPPER_HASH:
+        raise ValueError("RareType wrapper identity drift")
+    wrapped=wrapper_replay({WRAPPER:wrapper_code,CLASSIFIER:classifier_code})
     classifications=classifier_replay({CLASSIFIER:classifier_code})
     rows=replay({ROOT:code})
     report=dict(samples=rows,classifier_samples=classifications,classifier_expected=80,
+        wrapper_samples=wrapped,wrapper_expected=960,wrapper_matches=sum(r["matched"] for r in wrapped),
         classifier_matches=sum(r["matched"] for r in classifications),expected=240,matched=sum(r["matched"] for r in rows),
         normal_tail_matches=sum(r["matched"] and r["type"]==0 for r in rows),
         bfi_matches=sum(r["matched"] and r["type"]!=0 for r in rows),
         native_assertion_return_verified=False,native_capture_pid_verified=False,
         synthetic_initialized_metadata=True)
     with a.output.open("x",encoding="utf-8") as f:json.dump(report,f,indent=2,sort_keys=True)
-    print(json.dumps({k:v for k,v in report.items() if k not in ("samples","classifier_samples")}|
+    print(json.dumps({k:v for k,v in report.items() if k not in ("samples","classifier_samples","wrapper_samples")}|
         {"failures":[r for r in rows if not r["matched"]][:5]},sort_keys=True),flush=True)
     if report["matched"]!=240:raise ValueError("RareType arithmetic differential")
     if report["classifier_matches"]!=80:raise ValueError("RareType classifier differential")
+    if report["wrapper_matches"]!=960:raise ValueError("RareType version/event wrapper differential")
 if __name__=="__main__":main()
