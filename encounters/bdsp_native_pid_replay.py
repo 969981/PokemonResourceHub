@@ -96,7 +96,7 @@ def identity_replay(windows):
                 struct.pack_into("<QQ",obj,352,rng.s0,rng.s1)
                 r,after=execute(windows,START,bytes(obj),(0,0,0),
                     extra_registers={"x19":OBJ,"x20":OBJ+256},stop_before=PID_END,
-                    extra_data=extra,trace_sites=(RAW,33896864,RARE))
+                    extra_data=extra,trace_sites=(RAW,33896864,RARE),instruction_budget=32768)
                 actual=tuple(struct.unpack_from("<Q",after,k)[0] for k in (32,48,40))
                 state=struct.unpack_from("<QQ",after,352)
                 calls=sum(t["site"]==RAW for t in r["selected_trace"])
