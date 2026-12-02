@@ -134,7 +134,14 @@ def inspect(nso,raw,meta,mapping,prior):
         and any(re.search(r"capture|catch|battle|result|poke",m["name"],re.I) or m["name"]=="MoveNext"
                 for m in r["owner_candidate"]["aliases"])}
     if len(capture_entries|capture_upstream_entries)>128:raise ValueError("capture upstream budget")
-    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|capture_entries|capture_upstream_entries|{status_root,capture_root,38460176,33890768,33902912,33896384,38405008}
+    random_roots={26840240:"RandomValue",26866704:"RandomRange"}
+    for rva,name in random_roots.items():
+        if not any(m["name"]==name and m["type_name"]=="RandomGroupWork" for m in targets.get(rva,[])):
+            raise ValueError("random helper identity drift: "+name)
+    random_callees={r["target"] for root in random_roots
+        for r in direct_refs(nso.read(root,min(4096,starts[bisect_right(starts,root)]-root)),root,targets)}
+    if len(random_callees)>64:raise ValueError("random helper callee budget")
+    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|capture_entries|capture_upstream_entries|{status_root,capture_root,38460176,33890768,33902912,33896384,38405008}|set(random_roots)|random_callees
     if len(selected)>400:raise ValueError("owner window budget")
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=False;windows=[]
     for start in sorted(selected):
@@ -177,7 +184,9 @@ def inspect(nso,raw,meta,mapping,prior):
             decoded_owners=sorted(identity_owners),runtime_capture_verified=False),
         status_chain=verify_status_chain(windows,status_refs),
         capture_entry_chain=verify_capture_entry(windows,capture_refs,capture_upstream),
-        capture_coroutine=coroutine_evidence(raw,meta,windows,capture_upstream))
+        capture_coroutine=coroutine_evidence(raw,meta,windows,capture_upstream),
+        random_helper_roots=sorted(random_roots),random_helper_callees=sorted(random_callees),
+        random_value_interval_verified=False)
 
 def nested_type_chain(raw,method_index,type_count):
     """Resolve compiler-generated types through the metadata nested-index table."""
