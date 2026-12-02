@@ -43,7 +43,7 @@ def index_evidence(rows,add):
     for ordinal,r in enumerate(rows):
         entry=dict(ordinal=ordinal,id=r["id"],monsno=r["monsno"],form_index=r["form_index"],
             form_max=r["form_max"],valid_flag=r["valid_flag"])
-        if any(type(v) is not int for v in entry.values()):raise ValueError("noninteger row identity")
+        if any(type(v) is not int for k,v in entry.items() if k!="valid_flag") or type(entry["valid_flag"]) not in (int,bool):raise ValueError("noninteger row identity")
         identities.append(entry);by_species.setdefault(r["monsno"],[]).append(ordinal)
     additional=[dict(ordinal=i,monsno=r["monsno"],formno=r["formno"],valid_flag=r["valid_flag"]) for i,r in enumerate(add)]
     return dict(rows=identities,additional=additional,unique_species=len(by_species),
@@ -55,7 +55,14 @@ def index_evidence(rows,add):
 
 def layouts(nso,raw,prior):
     from bdsp_roaming_generator_audit import field_inventory
-    types=field_inventory(raw,bind(raw),required_fields=set(FIELDS.values())|{"monsno","form_index"})
+    to,ts=struct.unpack_from("<II",raw,160)
+    meta=bind(raw)
+    if ts!=meta["type_count"]*92:raise ValueError("type table stride")
+    # GetPersonalData returns type index 16410; GetParam takes the same type.
+    # Byval index identifies the managed data type, not the serialized class.
+    indices={i for i in range(meta["type_count"]) if struct.unpack_from("<i",raw,to+92*i+8)[0]==16410}
+    if not indices:raise ValueError("GetParam data type identity missing")
+    types=field_inventory(raw,meta,type_indices=indices)
     registration,=prior["field_offset_candidates"]
     if registration["anchor_matches"]!=6:raise ValueError("registration anchors")
     result=[]
@@ -97,7 +104,7 @@ def probe(nso,windows,layout):
     code=windows[PARAM];extra=readonly_pages(nso,code,PARAM);rows=[]
     size=layout["instance_size_candidate"]
     if not 16<size<=4096:raise ValueError("unsupported personal object size")
-    for param in range(64):
+    for param in range(110):
         samples=[]
         for salt in (17,143):
             obj=bytes((i*37+salt)&255 for i in range(size))
