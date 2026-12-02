@@ -166,19 +166,25 @@ def main():
     a=p.parse_args();root=a.source.resolve() if a.source else None
     nso=NSO(load(root));nso.dynamic();raw,_=fetch("metadata",root)
     windows,getters=audit_helpers(nso,raw,json.loads(a.mapping.read_text(encoding="utf-8")),GETTERS)
+    from bdsp_personal_param_dispatch import audit as audit_dispatch
+    dispatch_report=audit_dispatch(nso,windows,getters)
     layout=layouts(nso,raw,json.loads(a.fields.read_text(encoding="utf-8")))
     tables=read_rows(root);rows,p=tables["PersonalTable"];add,q=tables["AddPersonalTable"]
     index=index_evidence(rows,add)
     probes=[dict(type_name=l["type_name"],type_index=l["type_index"],rows=probe(nso,windows,l)) for l in layout]
     result=dict(source=SOURCE,personal_object=p,additional_object=q,index=index,layouts=layout,
-        getters=getters,probes=probes,expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
+        getters=getters,probes=probes,dispatch=dispatch_report,expected_fields=FIELDS,data_id_replay=data_id_replay(windows),
         runtime_lookup_verified=False,parameter_mapping_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps(dict(row_count=len(index["rows"]),additional_count=len(index["additional"]),
+        dispatch_classified=dispatch_report["classified"],dispatch_verified=dispatch_report["verified"],
+        dispatch_unique_targets=dispatch_report["unique_targets"],
         data_id_matches=result["data_id_replay"]["matches"],data_id_expected=result["data_id_replay"]["expected"],
         unique_species=index["unique_species"],id_equals_ordinal=index["id_equals_ordinal"],
         species_equals_ordinal=index["species_equals_ordinal"],layout_count=len(layout),
         parameter_candidates=[dict(type_name=x["type_name"],rows=[r for r in x["rows"] if r["param"] in FIELDS]) for x in probes]),sort_keys=True),flush=True)
+    if dispatch_report["verified"]!=dispatch_report["classified"] or not dispatch_report["classified"]:
+        raise ValueError("GetParam leaf differential mismatch")
     if not layout:raise ValueError("personal metadata layout unavailable")
     if result["data_id_replay"]["matches"]!=192:raise ValueError("GetDataID arithmetic differential mismatch")
 if __name__=="__main__":main()
