@@ -46,6 +46,31 @@ def load_personal(report):
             object_sha256=obj["object_sha256"],row_ordinal=row["ordinal"],values=v))
     return result
 
+def load_personal_sqlite(db,reference):
+    """Use independently decoded SQLite rows only after source/row parity."""
+    from bdsp_personal_database import PersonalDataCore
+    core=PersonalDataCore(db)
+    meta={r[0]:json.loads(r[1]) for r in db.execute("SELECT key,value FROM provenance")}
+    source=meta["source"]
+    if meta["scope"]!="decoded_serialized_data" or source["git_blob"]!=SOURCE_BLOB:
+        raise ValueError("personal database provenance mismatch")
+    result={}
+    for species,(expected,origin) in sorted(reference.items()):
+        if any(source[k]!=origin["source"][k] for k in ("path","git_blob","bytes")):
+            raise ValueError("personal source mismatch")
+        obj=source["personal_object"]
+        if obj["path_id"]!=origin["path_id"] or obj["sha256"]!=origin["object_sha256"]:
+            raise ValueError("personal object mismatch")
+        rows=core.by_species(species)
+        row,=[r for r in rows if r["ordinal"]==origin["row_ordinal"]]
+        if any(row[k]!=v for k,v in origin["values"].items()):
+            raise ValueError("personal database row mismatch")
+        traits=PersonalTraits(row["form_max"],row["sex"],row["initial_friendship"],
+            tuple(row["tokusei"+str(i)] for i in (1,2,3)))
+        if traits!=expected:raise ValueError("personal trait mismatch")
+        result[species]=(traits,origin|dict(sqlite_readback_verified=True))
+    return result
+
 def prefix_inputs(config):
     return dict(ec=MASK64,tid=0x12345678,pid=PID_RANDOM,retries=1,
         level=50,guarantees=3,iv=[-1]*6,ability=(0,255)[config])
@@ -112,6 +137,7 @@ def main():
     from bdsp_static_inventory import fetch
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--rng",type=Path,required=True);p.add_argument("--mapping",type=Path,required=True)
+    p.add_argument("--personal-db",type=Path)
     p.add_argument("--personal",type=Path,required=True);p.add_argument("--output",type=Path,required=True)
     g=p.add_mutually_exclusive_group(required=True)
     g.add_argument("--source",type=Path);g.add_argument("--public-pinned",action="store_true")
@@ -128,10 +154,14 @@ def main():
     h,_=audit_helpers(nso,raw,mapping);windows.update(h)
     _,getters=audit_helpers(nso,raw,mapping,GETTERS)
     personal=load_personal(json.loads(a.personal.read_text(encoding="utf-8")))
+    if a.personal_db:
+        import sqlite3
+        with sqlite3.connect(a.personal_db.resolve().as_uri()+"?mode=ro",uri=True) as db:
+            personal=load_personal_sqlite(db,personal)
     table=nso.read(TABLE,6);dispatch,_=size_dispatch(table)
     rows=segmented_replay(windows,table,dispatch,personal)
     result=dict(getter_evidence=getters,samples=rows,expected=32,matched=sum(r["matched"] for r in rows),
-        source_rows_verified=True,synthetic_caller_inputs=True,segmented_native_execution=True,
+        source_rows_verified=True,sqlite_readback_verified=a.personal_db is not None,synthetic_caller_inputs=True,segmented_native_execution=True,
         native_lookup_verified=False,full_generator_verified=False,roaming_save_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps({k:v for k,v in result.items() if k not in ("samples","getter_evidence")}|
