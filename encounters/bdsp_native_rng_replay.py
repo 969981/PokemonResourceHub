@@ -79,7 +79,7 @@ def execute(windows,entry,object_bytes,registers,*,extra_registers=None,stop_bef
     for r,v in zip((UC_ARM64_REG_X0,UC_ARM64_REG_X1,UC_ARM64_REG_X2),registers):
         uc.reg_write(r,v&MASK)
     for key,value in (extra_registers or {}).items():
-        if key not in {"x"+str(i) for i in range(19,29)}:
+        if key not in ({"x8"} | {"x"+str(i) for i in range(19,29)}):
             raise ValueError("unsupported explicit live-in register")
         uc.reg_write(getattr(arm64_const,"UC_ARM64_REG_"+key.upper()),value&MASK)
     reason=[]
