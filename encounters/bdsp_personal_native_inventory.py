@@ -22,6 +22,8 @@ PML=PREFIX+"Pml"
 CANDIDATE=re.compile(r"personal|personaltable|personaldata",re.I)
 FIELDS=re.compile(r"monsno|species|form|sex|gender|friendship|tokusei|ability",re.I)
 SOURCE_MAX=32*1024*1024
+# Discovered and decoded in accepted CI 46795255959 (artifact 15563278559).
+PINNED_PERSONAL=dict(path=PML+"/personal_masterdatas",git_blob="edd98fb2f0d84d2b76de0ab0fbdf7da809708871",bytes=125957)
 
 def git_tree(sha):
     url=f"https://api.github.com/repos/{REPO}/git/trees/{sha}"
@@ -121,8 +123,9 @@ def inspect(raw,source):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output",type=Path,required=True);p.add_argument("--source",type=Path)
+    p.add_argument("--discover",action="store_true",help="Optional fresh Git tree audit; normal replay uses accepted pinned blob")
     a=p.parse_args();root=a.source.resolve() if a.source else None
-    files=discover()
+    files=discover() if a.discover else [PINNED_PERSONAL.copy()]
     candidates=[r for r in files if CANDIDATE.search(r["path"].rsplit("/",1)[-1])]
     if len(candidates)>32:raise ValueError("candidate budget exceeded")
     reports=[]
@@ -136,6 +139,7 @@ def main():
             reports.append(dict(source=row,status="failed",error=str(exc)))
     decoded=[o for r in reports for n in r.get("nodes",[]) for o in n["monobehaviours"] if o.get("status")=="fully_consumed"]
     result=dict(repository=REPO,commit=PIN,root=PML,files=files,candidates=candidates,reports=reports,
+        source_selection="fresh_tree_discovery" if a.discover else "accepted_pinned_blob",
         decoded_objects=len(decoded),native_species_form_mapping_verified=False,personal_lookup_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2,sort_keys=True)
     print(json.dumps(dict(file_count=len(files),candidates=candidates,decoded_objects=len(decoded),
