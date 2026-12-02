@@ -85,6 +85,17 @@ def build(db,rows,additional,source):
     return dict(personal_rows=len(rows),additional_rows=len(additional),field_count=len(FIELDS),
         form_candidates=len(candidates),native_runtime_lookup_verified=False)
 
+def verify_roundtrip(db,table,fields,expected):
+    """Compare every original value and ordinal, not merely row counts."""
+    names=[k for k,_ in fields]
+    columns=",".join('"'+k+'"' for k in names)
+    actual=list(db.execute(f"SELECT ordinal,{columns} FROM {table} ORDER BY ordinal"))
+    if len(actual)!=len(expected):raise ValueError("roundtrip row count: "+table)
+    for ordinal,(row,src) in enumerate(zip(actual,expected)):
+        if tuple(row)!=(ordinal,*[src[k] for k in names]):
+            raise ValueError(f"roundtrip data mismatch: {table} ordinal {ordinal}")
+    return len(expected)*len(names)
+
 class PersonalDataCore:
     def __init__(self,db):
         self.db=db;db.row_factory=sqlite3.Row
@@ -122,6 +133,8 @@ def main():
             if (row["monsno"],row["sex"],row["initial_friendship"],row["tokusei1"],row["tokusei2"],row["tokusei3"])!=(species,sex,friendship,26,26,26):
                 raise ValueError("roaming source readback mismatch")
         report["target_readback"]=2
+        report["personal_field_readback"]=verify_roundtrip(db,"personal",FIELDS,rows)
+        report["additional_field_readback"]=verify_roundtrip(db,"additional",ADD,extra)
         report["personal_readback_count"]=db.execute("SELECT COUNT(*) FROM personal").fetchone()[0]
         report["additional_readback_count"]=db.execute("SELECT COUNT(*) FROM additional").fetchone()[0]
     if report["integrity"]!="ok" or report["foreign_key_errors"] or report["personal_readback_count"]!=560 or report["additional_readback_count"]!=651:
