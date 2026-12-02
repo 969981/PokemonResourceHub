@@ -148,7 +148,7 @@ def origin_trace(ins,start):
                     offset+=width
     return dict(calls=calls,comparisons=comparisons,entry_stack_load_candidates=stack_loads,object_store_candidates=object_stores,reachable_instructions=len(states),iterations=iterations)
 
-def field_inventory(raw,meta,*,required_fields=None):
+def field_inventory(raw,meta,*,required_fields=None,type_indices=None):
     """Validate field definition ownership; metadata ordinal is not runtime offset."""
     to,ts=struct.unpack_from("<II",raw,160)
     fo,fs=struct.unpack_from("<II",raw,96)
@@ -181,12 +181,13 @@ def field_inventory(raw,meta,*,required_fields=None):
             if token>>24!=4:
                 raise ValueError("field token")
             fields.append(dict(ordinal=ordinal,index=fi,name=name(ni),type_index=typ,token=token))
-        if (tn in ("InitialSpec","CoreParam","PokemonParam") if required_fields is None else
+        if (ti in type_indices if type_indices is not None else
+                tn in ("InitialSpec","CoreParam","PokemonParam") if required_fields is None else
                 set(required_fields)<= {f["name"] for f in fields}):
             result.append(dict(type_index=ti,type_name=tn,namespace=ns,fields=fields,runtime_offsets_verified=False))
     if any(o is None for o in owners):
         raise ValueError("unowned field definition")
-    if required_fields is None and not any(t["type_name"]=="InitialSpec" for t in result):
+    if type_indices is None and required_fields is None and not any(t["type_name"]=="InitialSpec" for t in result):
         raise ValueError("InitialSpec fields missing")
     return result
 
