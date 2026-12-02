@@ -99,6 +99,7 @@ jobs:
           python -m unittest discover -s encounters -p 'test_bdsp_native_iv_replay.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_ability_replay.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_identity_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_pid_replay.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_constant_flow.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_generator_audit.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_generator_fields.py' -v
@@ -122,6 +123,7 @@ jobs:
           python encounters/bdsp_native_seeded_rng.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-seeded-rng.json"
           python encounters/bdsp_native_iv_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-iv-replay.json"
           python encounters/bdsp_native_identity_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-identity-replay.json"
+          python encounters/bdsp_native_pid_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-pid-replay.json"
           python encounters/bdsp_native_ability_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-ability-replay.json"
           rm -f "$RUNNER_TEMP/bdsp-field-common.json" "$RUNNER_TEMP/bdsp-field-common.sqlite"
           rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json" "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
@@ -179,4 +181,10 @@ jobs:
         with:
           name: BDSP-NativePokemonGenerator-V1-identity-replay
           path: ${{ runner.temp }}/bdsp-native-identity-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-pid-replay
+          path: ${{ runner.temp }}/bdsp-native-pid-replay.json
           if-no-files-found: warn
