@@ -226,7 +226,25 @@ def coroutine_evidence(raw,meta,windows,upstream):
     refs=[r for r in upstream if r["site"]==site and r["target"]==45797168]
     if len(refs)!=1 or not any(r["site"]==site and r["target"]==45797168 for r in w["direct_calls"]):
         raise ValueError("coroutine capture call anchor missing")
+    if [(t["name"],t["namespace"]) for t in chain]!=[("<FinalizeCoroutine>d__34",""),("BattleProc","Dpr.Battle.Logic")]:
+        raise ValueError("BattleProc declaring type drift")
+    if w["sha256"]!="46d55576a51309ab9f4720c0964961ea32f0d787d3fd623f4b20c5c35a14c64d":
+        raise ValueError("BattleProc original window identity drift")
+    calls={r["site"]:r["target"] for r in w["direct_calls"]}
+    expected={25682980:46383280,25684360:47122336,25684404:47122336,
+        25684416:47066400,25684428:47114832,25684448:45797168,
+        25684456:47122336,25684468:24638576}
+    if any(calls.get(k)!=v for k,v in expected.items()):
+        raise ValueError("BattleProc capture call drift")
+    operands={r["site"]:(r["operation"],r["operands"]) for r in w["operands"]}
+    expected_ops={25684364:("cbz","x0, #0x187e6b4"),25684408:("mov","x20, x0"),
+        25684420:("mov","x21, x0"),25684432:("mov","w2, w0"),
+        25684436:("mov","x0, x20"),25684440:("mov","x1, x21"),
+        25684444:("mov","x3, xzr")}
+    if any(operands.get(k)!=v for k,v in expected_ops.items()):
+        raise ValueError("BattleProc capture dataflow drift")
     return dict(signature=sig,declaring_type_chain=chain,window_sha256=w["sha256"],
+        capture_dataflow_static_verified=True,call_anchors=len(expected),operand_anchors=len(expected_ops),
         window_bytes=w["window_bytes"],capture_call_site=site,
         call_context=[r for r in w["operands"] if site-128<=r["site"]<=site+64],
         direct_calls=w["direct_calls"],roaming_capture_runtime_verified=False)
