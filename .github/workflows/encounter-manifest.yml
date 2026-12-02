@@ -143,6 +143,7 @@ jobs:
           python encounters/bdsp_native_generator_tail.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-generator-tail.json"
           python encounters/bdsp_roaming_save_provenance.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-roaming-save-provenance.json"
           python encounters/bdsp_personal_native_inventory.py --output "$RUNNER_TEMP/bdsp-personal-native-inventory.json"
+          python encounters/bdsp_personal_database.py --db "$RUNNER_TEMP/bdsp-personal.sqlite" --output "$RUNNER_TEMP/bdsp-personal-database.json"
           python encounters/bdsp_personal_pkhex_diff.py --output "$RUNNER_TEMP/bdsp-personal-pkhex-diff.json"
           python encounters/bdsp_personal_accessor_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-personal-accessor-audit.json"
           python encounters/bdsp_native_roaming_personal_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --personal "$RUNNER_TEMP/bdsp-personal-native-inventory.json" --output "$RUNNER_TEMP/bdsp-native-roaming-personal-replay.json"
@@ -271,4 +272,10 @@ jobs:
         with:
           name: BDSP-Roaming-save-provenance
           path: ${{ runner.temp }}/bdsp-roaming-save-provenance.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-PersonalDataCore-V1-evidence
+          path: ${{ runner.temp }}/bdsp-personal-database.json
           if-no-files-found: warn
