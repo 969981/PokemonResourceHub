@@ -15,7 +15,6 @@ import struct
 from bdsp_nso_codegen import NSO,load
 from bdsp_static_inventory import fetch
 from bdsp_metadata_images import bind
-from bdsp_native_call_windows import all_method_names
 
 FOCUS={32541536:"SetMovePokeData",32542000:"GetMovePokeData",32542224:"GetMovePokeData",
        47130688:"get_Enc_SV_Data",46377280:"CreateSimpleParty",
@@ -74,6 +73,7 @@ def save_fields(raw,meta):
 
 def inspect(nso,raw,meta,mapping,prior):
     from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
+    from bdsp_native_call_windows import all_method_names
     from bdsp_roaming_signature_audit import signature
     module,=mapping["candidates"]
     names=all_method_names(raw,meta)
