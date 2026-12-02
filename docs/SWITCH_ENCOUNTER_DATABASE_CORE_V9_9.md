@@ -1,0 +1,10 @@
+# Switch EncounterDatabaseCore V9.9 — accepted PB8 consumer and native probability gate
+
+## Accepted V9.8 evidence
+Run 46837514819 job 143309514016 completed success. PB8 consumer report artifact 15583449744: total=1664, roundtrip=1664, rng=1664, legal=1664, negative=1664, failed=0. Pinned PKHeX a5311f9f55a84376fd2e2499b25d9fb9640d9f2d compiled consumer checked both BD and SP, two synthetic trainer IDs per original 416-vector matrix row, serialized/reloaded PB8, checked RNG correlation and LegalityAnalysis, rejected PID XOR 1 mutations. No runtime game capture certification or HOME guarantee. Artifact 15583469662: BattleProc capture dataflow static verified, 8 calls and 7 operand anchors. Reference API is accepted for the tested ordinary roaming scope.
+
+## New original probability evidence
+Read the actual save-provenance artifact 15583469662 locally. CheckMovePokeEnc 26952960, 704 bytes, SHA256 60bbde0a2ae83bd5544b210ef8b81cd70c297cf9e86d3883e7cc0b8863ee3710. Checks both zone equality and record+0x1c == 1 before setting candidate byte flags. RandomValue(100) 26953360, FieldCommonParam.get_Item(45) 26953420, FCMP configured rate against signed random converted to float at 26953432, B.GT reject at 26953436. For finite rates, pass iff roll >= rate. RandomRange(0,2) 26953452; array length checked and flag read 26953456..26953476. Fallback alternates modulo two at 26953480..26953612. First available candidate wins; none returns -1. The all-false synthetic selector case is a boundary test rather than a reachable upstream path. Actual RNG interval is unknown; 50/100 is only a conditional probability if uniform 0..99.
+
+## New changes
+5c78863 adds native segmented floating-point gate (5 rates x 101 synthetic rolls =505) and two-candidate selector (4 boolean masks x2 start indices =8) tests; no external RNG calls emulated or stubbed. a9ff302 adds named RandomGroupWork.RandomValue and RandomRange windows and direct callee windows. a795239 wires the gate and report artifact. New CI pending, not yet accepted. No main merge, no raw original binary or generated PB8 committed.
