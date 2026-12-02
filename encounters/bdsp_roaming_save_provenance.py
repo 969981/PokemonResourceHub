@@ -124,7 +124,17 @@ def inspect(nso,raw,meta,mapping,prior):
     for r in status_refs:r["owner_candidate"]=owner_of(r["site"],starts,targets)
     status_owners={r["owner_candidate"]["entry"] for r in status_refs if r["owner_candidate"]}
     if len(status_owners)>64:raise ValueError("SetMyStatus caller budget")
-    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|{status_root,38460176,33890768,33902912,33896384,38405008}
+    capture_root=45796112
+    capture_refs=list(direct_refs(text["data"],text["rva"],{capture_root}))
+    for r in capture_refs:r["owner_candidate"]=owner_of(r["site"],starts,targets)
+    capture_entries={r["owner_candidate"]["entry"] for r in capture_refs if r["owner_candidate"]}
+    capture_upstream=list(direct_refs(text["data"],text["rva"],capture_entries-{capture_root}))
+    for r in capture_upstream:r["owner_candidate"]=owner_of(r["site"],starts,targets)
+    capture_upstream_entries={r["owner_candidate"]["entry"] for r in capture_upstream if r["owner_candidate"]
+        and any(re.search(r"capture|catch|battle|result|poke",m["name"],re.I)
+                for m in r["owner_candidate"]["aliases"])}
+    if len(capture_entries|capture_upstream_entries)>128:raise ValueError("capture upstream budget")
+    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|capture_entries|capture_upstream_entries|{status_root,capture_root,38460176,33890768,33902912,33896384,38405008}
     if len(selected)>400:raise ValueError("owner window budget")
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=False;windows=[]
     for start in sorted(selected):
@@ -165,7 +175,31 @@ def inspect(nso,raw,meta,mapping,prior):
             runtime_capture_verified=False),
         identity_write_chain=dict(roots=sorted(identity_roots),references=identity_refs,
             decoded_owners=sorted(identity_owners),runtime_capture_verified=False),
-        status_chain=verify_status_chain(windows,status_refs))
+        status_chain=verify_status_chain(windows,status_refs),
+        capture_entry_chain=verify_capture_entry(windows,capture_refs,capture_upstream))
+
+def verify_capture_entry(windows,refs,upstream):
+    w,=[w for w in windows if w["rva"]==45796112]
+    if w["sha256"]!="cd73c6ed5b51887c3fe20362fa1f9aeb2aa11b841cb600ba0bcae3213c44b303":
+        raise ValueError("SetFromCapture identity drift")
+    sig,=[a for a in w["aliases"] if a["name"]=="SetFromCapture"]
+    if [p["name"] for p in sig["parameters"]]!=["pParam","pMystatus","placeNo"]:
+        raise ValueError("SetFromCapture signature drift")
+    calls={r["site"]:r["target"] for r in w["direct_calls"]}
+    expected={45796152:33854320,45796220:33861088,45796240:33861088,
+        45796264:33861088,45796284:33861088,45796300:45796544,
+        45796312:45796768,45796324:33832496,45796344:33861088,
+        45796440:33863712,45796452:33863728,45796476:33863744}
+    if any(calls.get(k)!=v for k,v in expected.items()):
+        raise ValueError("SetFromCapture call drift")
+    ops={r["site"]:(r["operation"],r["operands"]) for r in w["operands"]}
+    anchors={45796132:("mov","w22, w2"),45796136:("mov","x21, x1"),
+        45796148:("mov","x19, x0"),45796304:("mov","x0, x19"),45796308:("mov","x1, x21")}
+    if any(ops.get(k)!=v for k,v in anchors.items()):
+        raise ValueError("SetFromCapture argument drift")
+    return dict(signature=sig,window_sha256=w["sha256"],call_anchors=len(expected),
+        operand_anchors=len(anchors),capture_identity_static_verified=True,
+        reverse_refs=refs,upstream_refs=upstream,roaming_capture_runtime_verified=False)
 
 def verify_status_chain(windows,refs):
     w,=[w for w in windows if w["rva"]==45796768]
