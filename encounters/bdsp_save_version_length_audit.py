@@ -77,7 +77,7 @@ def usage_candidates(nso,raw,reg,meta):
         for s in slots.values():
             rows=[]
             for i in matches.get(s.get("cell"),[]):
-                for source in pairs[i]:
+                for source in sorted(set(pairs[i])):
                     tag=source>>29;typ=source&0x1fffffff
                     r=dict(usage_index=i,source=source,tag=tag,type_index=typ)
                     if tag in (1,2) and typ<tc:
