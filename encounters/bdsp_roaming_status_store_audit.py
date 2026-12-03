@@ -18,6 +18,11 @@ GUARDS={46384920:("#0x2c3c78c",47141728),
         46386360:("#0x2c3cd10",47141728)}
 REGS={0,1,2,8,9,*range(19,29)}
 
+def branch_destination(operand):
+    if not re.fullmatch(r"#0x[0-9a-f]+",operand):
+        raise ValueError("invalid ARM64 branch operand")
+    return int(operand[1:],16)
+
 def store_shape(operand):
     m=re.fullmatch(r"w(\d+), \[x(\d+), (?:#(0x[0-9a-f]+|\d+)|x(\d+))\]",operand)
     if not m:return None
@@ -89,13 +94,16 @@ def audit(nso,report):
     for site,(dest,callee) in GUARDS.items():
         if ops.get(site)!=("tbz",f"w0, #0, {dest}") or calls.get(site-4,{}).get("target")!=callee:
             raise ValueError("guard anchor drift")
+        destination=branch_destination(dest)
         for value in (0,1,2,3):
-            expected=int(dest,0) if value&1==0 else site+4
-            r,_=execute({ROOT:code},site,bytes(128),(value,0,0),stop_before=(int(dest,0),site+4))
+            expected=destination if value&1==0 else site+4
+            r,_=execute({ROOT:code},site,bytes(128),(value,0,0),stop_before=(destination,site+4))
             if r["status"]!="reached_boundary" or r["boundary_rva"]!=expected:
                 raise ValueError("guard replay mismatch")
             guards.append(dict(site=site,producer_call=calls[site-4],value=value,target=expected))
-    producer=windows.get(47141728)
+    producer=windows[47141728]
+    checked_window(nso,producer)
+    if not producer["aliases"]:raise ValueError("guard producer lacks metadata identity")
     return dict(schema="BDSP.RoamingStatusStoreAudit.V1",setters=setters,
                 league_store_matches=league["matched"],guard_matches=len(guards),guards=guards,
                 producer_window=producer,full_runtime_lifecycle_verified=False,
@@ -110,6 +118,7 @@ def main():
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps(dict(league_store_matches=result["league_store_matches"],guard_matches=result["guard_matches"],
           setters=[dict(rva=s["rva"],stores=s["stores"],operands=s["operands"],direct_calls=s["direct_calls"]) for s in result["setters"]],
-          guard_producer=result["guards"][0]["producer_call"],full_setter_execution_verified=False),sort_keys=True),flush=True)
+          guard_producer=result["guards"][0]["producer_call"],
+          producer_window=result["producer_window"],full_setter_execution_verified=False),sort_keys=True),flush=True)
 
 if __name__=="__main__":main()

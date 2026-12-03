@@ -2,7 +2,7 @@ import unittest
 from bdsp_roaming_save_data_core import contract,decode,patch,OFFSETS
 
 def fixture():
-    kinds=[9,11,8,8,5,8,5]
+    kinds=[8,11,9,9,5,9,5]
     fields=[dict(name=n,offset_candidate=o+16,type_index=i) for i,(n,o) in enumerate(OFFSETS.items())]
     return contract(dict(definition_index=5228,name="MV_POKE_DATA",namespace="DPData",
                          size_words=[48,32,0,0],fields=fields),dict(enumerate(kinds)))

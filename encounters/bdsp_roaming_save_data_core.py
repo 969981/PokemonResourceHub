@@ -13,6 +13,7 @@ from collections import defaultdict
 
 OFFSETS={"ZoneIDIndex":0,"RndSeed":4,"MonsNo":12,"Hp":16,"Lv":20,"Sick":24,"EncountStatus":28}
 FORMATS={0x04:"b",0x05:"B",0x06:"h",0x07:"H",0x08:"i",0x09:"I",0x0a:"q",0x0b:"Q"}
+FIELD_KINDS={"ZoneIDIndex":0x08,"RndSeed":0x0b,"MonsNo":0x09,"Hp":0x09,"Lv":0x05,"Sick":0x09,"EncountStatus":0x05}
 STRIDE=32
 ARRAY_HEADER=32
 
@@ -28,6 +29,7 @@ def contract(record,kind_by_index):
         if OFFSETS.get(name)!=off or name in fields:
             raise ValueError("field layout drift")
         kind=kind_by_index[f["type_index"]]
+        if kind!=FIELD_KINDS[name]:raise ValueError("pinned scalar kind drift")
         fmt=FORMATS.get(kind)
         if fmt is None:raise ValueError("unsupported scalar kind")
         width=struct.calcsize("<"+fmt)
@@ -88,20 +90,27 @@ def owner_inventory(nso,raw,registration,names,module,layout,save):
     ordinal,=[i for i in range(count) if struct.unpack_from("<I",raw,fo+(first+i)*12+8)[0]==owner["token"]]
     row=nso.ptr(registration["field_offset_table"]+8*owner["definition_index"])
     offset=struct.unpack("<i",nso.read(row+4*ordinal,4))[0]
+    if offset!=600:raise ValueError("SaveData.enc_sv_data offset drift")
     entries=defaultdict(list)
     for rid,m in names.items():
         ptr=nso.ptr(module["method_table_rva"]+8*(rid-1))
         if ptr and nso.in_text(ptr):entries[ptr].append(m)
-    selected={pc:[m for m in ms if m["type_name"]=="SaveData" and
+    getter_root=47130688
+    getter_aliases=entries[getter_root]
+    if not any(m["name"]=="get_Enc_SV_Data" for m in getter_aliases):raise ValueError("getter identity")
+    getter_owners={(m["namespace"],m["type_name"]) for m in getter_aliases}
+    selected={pc:[m for m in ms if (m["type_name"]=="SaveData" or
+                (m["namespace"],m["type_name"]) in getter_owners or
+                re.search(r"SaveData|SaveManager|SaveSystem|SaveWork|SaveFile",m["type_name"],re.I)) and
                 re.search(r"save|load|serializ|deserializ|read|write|copy|pack|enc_sv_data",m["name"],re.I)]
               for pc,ms in entries.items()}
     selected={pc:ms for pc,ms in selected.items() if ms}
-    if len(selected)>512:raise ValueError("save owner candidate budget")
+    if len(selected)>1024:raise ValueError("save owner candidate budget")
     seg=nso.segments[0];starts=sorted(entries)
     refs=list(direct_refs(seg["data"],seg["rva"],set(selected)))
     for r in refs:r["owner_candidate"]=owner_of(r["site"],starts,entries)
     getter=[w for w in save["windows"] if w["rva"]==47130688]
-    return dict(owner=owner|{"offset_candidate":offset},methods=[dict(rva=pc,aliases=ms) for pc,ms in sorted(selected.items())],
+    return dict(owner=owner|{"offset_candidate":offset},getter_aliases=getter_aliases,methods=[dict(rva=pc,aliases=ms) for pc,ms in sorted(selected.items())],
                 refs=refs,getter_windows=[dict(rva=w["rva"],sha256=w["sha256"],operands=w["operands"]) for w in getter],
                 disk_serialization_verified=False)
 
@@ -133,7 +142,8 @@ def main():
                 disk_serialization_verified=False,actual_save_roundtrip_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps(dict(fields=fields,stride=STRIDE,native_array_replay=replay,
-          owner=owner["owner"],owner_methods=owner["methods"],owner_ref_count=len(owner["refs"]),
+          owner=owner["owner"],getter_aliases=owner["getter_aliases"],
+          owner_method_count=len(owner["methods"]),owner_methods=owner["methods"][:100],owner_ref_count=len(owner["refs"]),
           disk_serialization_verified=False),sort_keys=True),flush=True)
 
 if __name__=="__main__":main()

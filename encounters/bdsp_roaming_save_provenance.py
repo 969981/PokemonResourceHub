@@ -141,7 +141,7 @@ def inspect(nso,raw,meta,mapping,prior):
     random_callees={r["target"] for root in random_roots
         for r in direct_refs(nso.read(root,min(4096,starts[bisect_right(starts,root)]-root)),root,targets)}
     if len(random_callees)>64:raise ValueError("random helper callee budget")
-    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|capture_entries|capture_upstream_entries|{status_root,capture_root,38460176,33890768,33902912,33896384,38405008}|set(random_roots)|random_callees
+    selected=focus|owners|capture_windows|identity_roots|identity_owners|status_owners|capture_entries|capture_upstream_entries|{status_root,capture_root,38460176,33890768,33902912,33896384,38405008,47141728}|set(random_roots)|random_callees
     if len(selected)>400:raise ValueError("owner window budget")
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=False;windows=[]
     for start in sorted(selected):

@@ -1,7 +1,11 @@
 import unittest
-from bdsp_roaming_status_store_audit import store_shape,synthetic_registers
+from bdsp_roaming_status_store_audit import store_shape,synthetic_registers,branch_destination
 
 class StatusStoreTests(unittest.TestCase):
+    def test_branch_destination(self):
+        self.assertEqual(branch_destination("#0x2c3c78c"),0x2c3c78c)
+        for s in ("0x2c3c78c","#bad","#0x"):
+            with self.assertRaises(ValueError):branch_destination(s)
     def test_indexed(self):
         s=store_shape("w26, [x8, x23]")
         for i in range(3):
