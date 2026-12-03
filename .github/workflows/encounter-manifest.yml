@@ -148,6 +148,7 @@ jobs:
           python encounters/bdsp_roaming_lifecycle_reference.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json"
           python encounters/bdsp_roaming_battle_dispatch.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --output "$RUNNER_TEMP/bdsp-roaming-battle-dispatch.json"
           python encounters/bdsp_roaming_lifecycle_core.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --battle "$RUNNER_TEMP/bdsp-roaming-battle-dispatch.json" --output "$RUNNER_TEMP/bdsp-roaming-lifecycle-core.json"
+          python encounters/bdsp_roaming_persistence_audit.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --battle "$RUNNER_TEMP/bdsp-roaming-battle-dispatch.json" --lifecycle "$RUNNER_TEMP/bdsp-roaming-lifecycle-core.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-persistence.json"
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_transition_matrix.py' -v
           python encounters/bdsp_roaming_transition_matrix.py --db "$RUNNER_TEMP/bdsp-roaming-zone-graph.sqlite" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json"
           python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
@@ -354,4 +355,11 @@ jobs:
         with:
           name: BDSP-RoamingLifecycleCore-V1-evidence
           path: ${{ runner.temp }}/bdsp-roaming-lifecycle-core.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-persistence-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-persistence.json
           if-no-files-found: error
