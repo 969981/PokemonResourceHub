@@ -6,9 +6,10 @@ a proof of a feasible runtime path or a disk serialization contract.
 import argparse
 from collections import deque, defaultdict
 import json
+import hashlib
 from pathlib import Path
 import re
-from bdsp_roaming_battle_dispatch import ROOT, HASH, VALUES
+from bdsp_roaming_battle_dispatch import ROOT, HASH, VALUES, EXPECTED_BOUNDARIES
 from bdsp_roaming_save_provenance import direct_refs, owner_of
 
 WRITES = {46385032:(32542992,3),46386060:(32542992,2),46386404:(32541536,0)}
@@ -67,7 +68,7 @@ def path_to(seen,pc):
 
 def audit_battle(save,battle):
     w,=[w for w in save["windows"] if w["rva"]==ROOT]
-    if w["sha256"]!=HASH or battle["matched"]!=36:
+    if w["sha256"]!=HASH or battle["matched"]!=EXPECTED_BOUNDARIES:
         raise ValueError("original battle evidence drift")
     ops={i["site"]:(i["operation"],i["operands"]) for i in w["operands"]}
     calls={i["site"]:i["target"] for i in w["direct_calls"]}
@@ -91,6 +92,34 @@ def audit_battle(save,battle):
 
 OWNER=re.compile(r"enc.?sv.?data|encount.?save|mvpoke|movepoke|roam",re.I)
 SERIAL=re.compile(r"save|load|serializ|deserializ|read|write|pack|unpack|copy|import|export|encrypt|decrypt",re.I)
+
+def replay_write_arguments(nso, save):
+    """Original argument assignment and bounded call approach, not callee execution."""
+    from bdsp_native_rng_replay import execute
+    w, = [w for w in save["windows"] if w["rva"] == ROOT]
+    code = nso.read(ROOT, w["window_bytes"])
+    if hashlib.sha256(code).hexdigest() != HASH:
+        raise ValueError("battle window drift")
+    rows = []
+    for pc, (callee, expected) in WRITES.items():
+        start = ARG_SITES[pc]
+        for sentinel in (0, 0xffffffff, 0x1122334455667788):
+            kwargs = dict(capture_registers=("x1",), instruction_budget=32)
+            local, _ = execute({ROOT:code}, start, bytes(512), (0,sentinel,0),
+                               stop_before=start+4, **kwargs)
+            if local["status"] != "reached_boundary" or local["captured_registers"]["x1"] != expected:
+                raise ValueError("original argument assignment mismatch")
+            approach, _ = execute({ROOT:code}, start, bytes(512), (0,sentinel,0),
+                                  stop_before=pc, **kwargs)
+            reached = approach["status"] == "reached_boundary" and approach["boundary_rva"] == pc
+            rows.append(dict(site=pc, argument_site=start, callee=callee, input_w1=sentinel,
+                expected_w1=expected, local_assignment_verified=True,
+                approach_status=approach["status"], call_boundary_reached=reached,
+                call_argument_verified=reached and approach["captured_registers"]["x1"] == expected,
+                observed_x1=approach["captured_registers"]["x1"]))
+    return dict(cases=rows, assignment_matches=len(rows),
+                call_boundary_matches=sum(r["call_argument_verified"] for r in rows),
+                expected=len(rows), callee_execution_verified=False)
 
 def inventory(nso, names, module, save):
     if set(names)!=set(range(1,module["method_count"]+1)):
@@ -134,12 +163,17 @@ def main():
     raw,_=fetch("metadata");nso=NSO(load(None));nso.dynamic()
     module,=read(a.mapping)["candidates"]
     inv=inventory(nso,all_method_names(raw,bind(raw)),module,save)
+    argument_replay=replay_write_arguments(nso,save)
     result=dict(schema="BDSP.RoamingPersistenceAudit.V1",battle=paths,save=inv,
+                argument_replay=argument_replay,
                 enum_bindings=life["enum_bindings"],runtime_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps(dict(write_sites=paths["write_sites"],
         result_candidates=[dict(result=r["result"],sites=[w["site"] for w in r["reachable_write_sites"]],
                                 unresolved_indirects=r["unresolved_indirects"]) for r in paths["result_paths"]],
+        argument_replay=argument_replay,
+        save_methods=inv["methods"],save_references=inv["direct_references"],
+        save_field_types=[t for t in save["metadata_field_candidates"] if OWNER.search(t["type_name"])],
         save_method_candidates=len(inv["methods"]),save_direct_references=len(inv["direct_references"]),
         serialized_layout_verified=False,runtime_verified=False),sort_keys=True),flush=True)
 

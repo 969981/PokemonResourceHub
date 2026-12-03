@@ -10,12 +10,32 @@ import re
 import struct
 from bdsp_roaming_lifecycle_reference import league_state, event_add_permitted, walk_dispatch, fly_dispatch
 from bdsp_roaming_movement_reference import next_row
+from bdsp_roaming_battle_dispatch import EXPECTED_BOUNDARIES
 
 class GetPokeStatus(IntEnum):
     NoActive = 0
     Active = 1
     Kill = 2
     Get = 3
+
+class BtlResult(IntEnum):
+    BTL_RESULT_LOSE = 0
+    BTL_RESULT_WIN = 1
+    BTL_RESULT_DRAW = 2
+    BTL_RESULT_RUN = 3
+    BTL_RESULT_RUN_ENEMY = 4
+    BTL_RESULT_CAPTURE = 5
+    BTL_RESULT_COMM_ERROR = 6
+    BTL_RESULT_FORCE_QUIT = 7
+    BTL_RESULT_MAX = 8
+    BTL_RESULT_LOSE_NOT_GAMEOVER_FOR_SKY = 9
+
+def battle_result_binding_verified(row):
+    return (row.get("definition_index") == 9787 and row.get("kind") == 0x11
+            and row.get("type_index") == 60523 and row.get("name") == "BtlResult"
+            and row.get("namespace") == "Dpr.Battle.Logic"
+            and row.get("image") == "Assembly-CSharp.dll"
+            and row.get("members") == {e.name: e.value for e in BtlResult})
 
 def status(value):
     if type(value) is not int and not isinstance(value, GetPokeStatus):
@@ -77,6 +97,7 @@ def bind_enums(nso, registration, enums, battle, type_count):
     return dict(types_table=table, types_count=count, resolutions=out,
                 static_status_binding_verified=confirmed,
                 static_battle_result_binding_candidate="members" in out["battle_result"],
+                static_battle_result_binding_verified=battle_result_binding_verified(out["battle_result"]),
                 live_runtime_binding_verified=False)
 
 def inventory_save(report):
@@ -103,7 +124,7 @@ def main():
     a = p.parse_args()
     read = lambda f: json.loads(f.read_text(encoding="utf-8"))
     battle = read(a.battle)
-    if battle["matched"] != 36 or battle["expected"] != 36:
+    if battle["matched"] != EXPECTED_BOUNDARIES or battle["expected"] != EXPECTED_BOUNDARIES:
         raise ValueError("battle boundary coverage")
     enums = read(a.enums)["enums"]
     status_enum, = [e for e in enums if e["index"] == 4241 and e["name"] == "GetPokeStatus"]
@@ -114,15 +135,17 @@ def main():
     nso = NSO(load(None))
     nso.dynamic()
     bindings = bind_enums(nso, registration, enums, battle, bind(raw)["type_count"])
+    if not bindings["static_status_binding_verified"] or not bindings["static_battle_result_binding_verified"]:
+        raise ValueError("pinned enum registration binding drift")
     save = inventory_save(read(a.save))
     result = dict(schema="BDSP.RoamingLifecycleCore.V1", status_enum_members=4,
-                  battle_boundary_matches=36, enum_bindings=bindings, save_inventory=save,
+                  battle_boundary_matches=EXPECTED_BOUNDARIES, enum_bindings=bindings, save_inventory=save,
                   reference_transitions=[dict(value=s.value, event=e, result=transition(s,e))
                     for s in GetPokeStatus for e in ("league","event_add","walk","fly")],
                   full_battle_dispatch_verified=False, full_runtime_lifecycle_verified=False)
     with a.output.open("x", encoding="utf-8") as f:
         json.dump(result, f, indent=2)
-    print(json.dumps(dict(enum_bindings=bindings, status_enum_members=4, battle_boundary_matches=36,
+    print(json.dumps(dict(enum_bindings=bindings, status_enum_members=4, battle_boundary_matches=EXPECTED_BOUNDARIES,
           save_type_candidates=len(save["field_type_candidates"]), save_method_candidates=len(save["method_candidates"]),
           full_runtime_lifecycle_verified=False), sort_keys=True), flush=True)
 

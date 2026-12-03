@@ -19,7 +19,8 @@ ANCHORS={46384372:("ldr","w8, [x25, #0xd4]"),46384376:("cmp","w8, #5"),
     46385608:("ldrb","w12, [x10, x8]"),46385616:("br","x11"),
     46386312:("ldr","w8, [x25, #0xd4]"),46386316:("cmp","w8, #1"),
     46386320:("b.eq","#0x2c3cd10")}
-VALUES=tuple(range(8))+(0xffffffff,)
+VALUES=tuple(range(10))+(0xffffffff,)
+EXPECTED_BOUNDARIES=4*len(VALUES)
 
 def metadata_fields(raw,meta,nso,registration,report,enums):
     so,ss=struct.unpack_from("<II",raw,24);strings=raw[so:so+ss]
@@ -87,7 +88,7 @@ def audit(nso,report):
             expected=yes if predicate else no
             if r["status"]!="reached_boundary" or r["boundary_rva"]!=expected:raise ValueError("battle guard replay mismatch")
             cases.append(dict(kind="guard",entry=start,value=value,target=expected))
-    return dict(tables=tables,cases=cases,matched=len(cases),expected=36,
+    return dict(tables=tables,cases=cases,matched=len(cases),expected=EXPECTED_BOUNDARIES,
         capture_entry_value=5,persistence_skip_value=1,synthetic_inputs=True,
         full_battle_dispatch_verified=False,runtime_lifecycle_verified=False)
 
@@ -102,7 +103,7 @@ def main():
     raw,_=fetch("metadata");meta=bind(raw);nso=NSO(load(None));nso.dynamic()
     result=audit(nso,report)
     result["metadata"]=metadata_fields(raw,meta,nso,registration,report,read(a.enums))
-    if result["matched"]!=36:raise ValueError("coverage")
+    if result["matched"]!=EXPECTED_BOUNDARIES:raise ValueError("coverage")
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps({k:v for k,v in result.items() if k!="cases"},sort_keys=True),flush=True)
 if __name__=="__main__":main()
