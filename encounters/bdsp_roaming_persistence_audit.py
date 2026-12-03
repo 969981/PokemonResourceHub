@@ -100,9 +100,11 @@ def replay_write_arguments(nso, save):
     code = nso.read(ROOT, w["window_bytes"])
     if hashlib.sha256(code).hexdigest() != HASH:
         raise ValueError("battle window drift")
+    from bdsp_roaming_record_layout import call_live_ins
     rows = []
     for pc, (callee, expected) in WRITES.items():
         start = ARG_SITES[pc]
+        live_ins, operands = call_live_ins(w, start, pc)
         for sentinel in (0, 0xffffffff, 0x1122334455667788):
             kwargs = dict(capture_registers=("x1",), instruction_budget=32)
             local, _ = execute({ROOT:code}, start, bytes(512), (0,sentinel,0),
@@ -110,10 +112,11 @@ def replay_write_arguments(nso, save):
             if local["status"] != "reached_boundary" or local["captured_registers"]["x1"] != expected:
                 raise ValueError("original argument assignment mismatch")
             approach, _ = execute({ROOT:code}, start, bytes(512), (0,sentinel,0),
-                                  stop_before=pc, **kwargs)
+                                  stop_before=pc, extra_registers=live_ins, **kwargs)
             reached = approach["status"] == "reached_boundary" and approach["boundary_rva"] == pc
             rows.append(dict(site=pc, argument_site=start, callee=callee, input_w1=sentinel,
                 expected_w1=expected, local_assignment_verified=True,
+                synthetic_live_ins=live_ins, approach_operands=operands,
                 approach_status=approach["status"], call_boundary_reached=reached,
                 call_argument_verified=reached and approach["captured_registers"]["x1"] == expected,
                 observed_x1=approach["captured_registers"]["x1"]))
