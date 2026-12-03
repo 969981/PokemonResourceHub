@@ -153,6 +153,7 @@ jobs:
           python encounters/bdsp_roaming_save_data_core.py --layout "$RUNNER_TEMP/bdsp-roaming-record-layout.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-save-data-core.json"
           python encounters/bdsp_roaming_status_store_audit.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-status-store.json"
           python encounters/bdsp_roaming_setter_bounds.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-setter-bounds.json"
+          python encounters/bdsp_roaming_save_identity.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-save-identity.json"
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_transition_matrix.py' -v
           python encounters/bdsp_roaming_transition_matrix.py --db "$RUNNER_TEMP/bdsp-roaming-zone-graph.sqlite" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json"
           python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
@@ -394,4 +395,11 @@ jobs:
         with:
           name: BDSP-Roaming-setter-bounds-evidence
           path: ${{ runner.temp }}/bdsp-roaming-setter-bounds.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-save-identity-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-save-identity.json
           if-no-files-found: error
