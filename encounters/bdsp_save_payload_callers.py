@@ -66,6 +66,40 @@ def signatures(nso,raw,meta,reg,entries):
         out[pc]=rows
     return out
 
+def trace_origin(ops,definitions,calls,register,site,depth=8,path=()):
+    """Trace full-width register copies. Stop at calls, loads and unknowns.
+    A direct call's X0 is only a potential return value, never proof of Byte[].
+    definitions(reg, site) returns may-reaching definitions before site.
+    """
+    key=(register,site)
+    if key in path or depth<=0:
+        return dict(register=register,site=site,status="cycle_or_depth_limit")
+    sites=definitions(register,site)
+    if sites is None:
+        return dict(register=register,site=site,status="no_direct_cfg_path")
+    branches=[]
+    for pc in sorted(sites):
+        if pc==-1:
+            branches.append(dict(status="entry_live_in"));continue
+        op,args=ops[pc]
+        node=dict(site=pc,operation=op,operands=args)
+        copy=re.fullmatch(r"(x(?:[0-9]|[12][0-9]|30)), (x(?:[0-9]|[12][0-9]|30)|xzr)",args)
+        if op=="mov" and copy and copy[1]==register:
+            src=copy[2]
+            if src=="xzr":node["status"]="null_constant"
+            else:
+                node["status"]="register_copy"
+                node["source"]=trace_origin(ops,definitions,calls,src,pc,depth-1,path+(key,))
+        elif op in ("bl","blr"):
+            node["status"]="possible_return_value" if register=="x0" else "caller_saved_clobber"
+            node["call_targets"]=calls.get(pc,[])
+        elif op.startswith(("ldr","ldur","ldp")):
+            node["status"]="memory_load_unresolved"
+        else:node["status"]="unresolved_definition"
+        branches.append(node)
+    return dict(register=register,site=site,status="bounded_may_definitions",
+                alternatives=branches)
+
 def audit(nso,raw,meta,reg,entries):
     from capstone import Cs,CS_ARCH_ARM64,CS_MODE_ARM
     md=Cs(CS_ARCH_ARM64,CS_MODE_ARM);md.detail=True
@@ -101,7 +135,13 @@ def audit(nso,raw,meta,reg,entries):
                     i=ops[pc]
                     values.append(dict(site=pc,operation=i.mnemonic,operands=i.op_str,
                         call_targets=[c for c in row["calls"] if c["site"]==pc]))
-                args.append(p|dict(reaching_definitions=values,entry_path_found=sites is not None))
+                def definitions(r,at):
+                    if r not in defs:defs[r]=reaching_defs(ins,root,r)
+                    return defs[r].get(at)
+                origin=trace_origin({pc:(i.mnemonic,i.op_str) for pc,i in ops.items()},
+                    definitions,{c["site"]:[c] for c in row["calls"]},regname,r["site"])
+                args.append(p|dict(reaching_definitions=values,entry_path_found=sites is not None,
+                                   transitive_origin=origin))
         evidence.append(r|dict(status="decoded",owner_window_sha256=row["sha256"],argument_candidates=args,
             preceding=[i for i in row["instructions"] if r["site"]-96<=i["site"]<=r["site"]],
             indirect_branches=row["indirect"],complete_provenance_verified=False))
