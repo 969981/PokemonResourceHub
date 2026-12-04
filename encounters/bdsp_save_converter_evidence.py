@@ -117,6 +117,14 @@ def absolute_offsets(block,relative,stride=32):
         raise ValueError("invalid record layout")
     return [block+x for x in relative]
 
+def stack_reservation(highest_store_offset,width=8):
+    """Space above synthetic SP, excluding the 16-byte top margin."""
+    if type(highest_store_offset) is not int or highest_store_offset<0 or width<=0:
+        raise ValueError("invalid stack store extent")
+    size=(highest_store_offset+width+15)//16*16
+    if size>4096:raise ValueError("stack extent exceeds replay limit")
+    return size
+
 def parent_boundary(nso,data,ins,root):
     from bdsp_native_rng_replay import STACK,PAGE
     from bdsp_versioned_save_reference import reaching_defs
@@ -137,17 +145,18 @@ def parent_boundary(nso,data,ins,root):
     defs=reaching_defs(ins,root,reg).get(end,frozenset())
     live=reaching_defs(ins,root,entry_reg).get(definition,frozenset())
     samples=[]
-    # Reserve extra stack headroom for the original stack-local stores.
+    # Reverse conversion writes through SP+0x410; reserve its full extent.
+    reservation=stack_reservation(0x410 if root==SAVE_FROM else 0x48,16)
     for address in (OBJ,OBJ+0x100,0x200000000):
         obj=bytes([0xa5])*128
         r,after=execute({root:data},start,obj,(0,0,0),extra_registers={reg:address},
-            stop_before=end,capture_registers=(arg,),entry_stack_bytes=1024)
+            stop_before=end,capture_registers=(arg,),entry_stack_bytes=reservation)
         if r["status"]!="reached_boundary" or after!=obj or r["captured_registers"][arg]!=address+REF_BLOCK:
-            raise ValueError("parent encounter argument replay mismatch")
+            raise ValueError(f"parent encounter argument replay mismatch root={root} base={address:#x} reservation={reservation} status={r['status']} last={r['last_rva']} observed={r['captured_registers']} changed={r['changed_bytes']}")
         samples.append(dict(base=address,argument=r["captured_registers"][arg],offset=REF_BLOCK))
     return dict(root=root,callsite=end,base_register=reg,base_definitions=sorted(defs),
         entry_register_definitions=sorted(live),base_from_entry_verified=defs==frozenset({definition}) and live==frozenset({-1}),
-        argument_replays=samples)
+        stack_reservation=reservation,argument_replays=samples)
 
 def replay_pair(data,ins):
     checked_ops(ins,{1982784:("ldr","x8, [x20, #0x40]"),
@@ -221,6 +230,7 @@ def main():
         array_guard_replays=result["array_guard_replays"],composed_native_offsets=result["composed_native_offsets"],
         native_serialized_layout_supported=result["native_serialized_layout_supported"],
         converter_windows=[{k:v for k,v in w.items() if k!="instructions"}|
-            {"record_copy_tail":[i for i in w["instructions"] if 1982824<=i["site"]<1982896] if w["root"]==ENC_TO else []} for w in result["windows"]],
+            {"record_copy_tail":[i for i in w["instructions"] if 1982824<=i["site"]<1982896] if w["root"]==ENC_TO else [],
+             "reverse_converter_instructions":w["instructions"] if w["root"]==ENC_FROM else []} for w in result["windows"]],
         native_disk_offsets_verified=False),sort_keys=True),flush=True)
 if __name__=="__main__":main()
