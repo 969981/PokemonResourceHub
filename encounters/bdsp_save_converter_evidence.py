@@ -105,19 +105,108 @@ def replay_first_record(nso,data,ins):
         out.append(dict(seed=seed,source_array_offset=32,destination_offset=316,width=32))
     return out
 
+def checked_ops(ins,expected):
+    by={i.address:(i.mnemonic,i.op_str) for i in ins}
+    if any(by.get(pc)!=v for pc,v in expected.items()):
+        raise ValueError("converter instruction anchor drift")
+
+def absolute_offsets(block,relative,stride=32):
+    if type(block) is not int or block<0 or stride!=32:
+        raise ValueError("invalid block or stride")
+    if tuple(relative)!=(316,348) or relative[-1]+stride>392:
+        raise ValueError("invalid record layout")
+    return [block+x for x in relative]
+
+def parent_boundary(nso,data,ins,root):
+    from bdsp_native_rng_replay import STACK,PAGE
+    from bdsp_versioned_save_reference import reaching_defs
+    if root==SAVE_TO:
+        start,end,reg,entry_reg,definition=1754040,1754056,"x19","x1",1752932
+        expected={1754040:("mov","w8, #0xf97c"),1754044:("movk","w8, #8, lsl #16"),
+            1754048:("add","x1, x19, x8"),1754052:("stp","x10, x11, [sp, #0x48]"),
+            1754056:("bl","#0x1e4070"),1752932:("mov","x19, x1")}
+        arg="x1"
+    elif root==SAVE_FROM:
+        start,end,reg,entry_reg,definition=1757436,1757492,"x20","x0",1756120
+        expected={1757436:("mov","w8, #0xf97c"),1757440:("movk","w8, #8, lsl #16"),
+            1757448:("add","x0, x20, x8"),1757452:("add","x1, sp, #0x3c8"),
+            1757492:("bl","#0x1e42a0"),1756120:("mov","x20, x0")}
+        arg="x0"
+    else:raise ValueError("unknown parent")
+    checked_ops(ins,expected)
+    defs=reaching_defs(ins,root,reg).get(end,frozenset())
+    live=reaching_defs(ins,root,entry_reg).get(definition,frozenset())
+    samples=[]
+    # Reserve extra stack headroom for the original stack-local stores.
+    for address in (OBJ,OBJ+0x100,0x200000000):
+        obj=bytes([0xa5])*128
+        r,after=execute({root:data},start,obj,(0,0,0),extra_registers={reg:address},
+            stop_before=end,capture_registers=(arg,),entry_stack_bytes=1024)
+        if r["status"]!="reached_boundary" or after!=obj or r["captured_registers"][arg]!=address+REF_BLOCK:
+            raise ValueError("parent encounter argument replay mismatch")
+        samples.append(dict(base=address,argument=r["captured_registers"][arg],offset=REF_BLOCK))
+    return dict(root=root,callsite=end,base_register=reg,base_definitions=sorted(defs),
+        entry_register_definitions=sorted(live),base_from_entry_verified=defs==frozenset({definition}) and live==frozenset({-1}),
+        argument_replays=samples)
+
+def replay_pair(data,ins):
+    checked_ops(ins,{1982784:("ldr","x8, [x20, #0x40]"),
+        1982788:("cbz","x8, #0x1e417c"),1982792:("ldr","x9, [x8, #0x18]"),
+        1982796:("cmp","x9, #2"),1982800:("b.lo","#0x1e41bc"),
+        1982804:("ldp","x9, x10, [x8, #0x20]"),1982808:("add","x12, x19, #0x13c"),
+        1982812:("ldp","x11, x8, [x8, #0x30]"),1982816:("stp","x11, x8, [x12, #0x10]"),
+        1982820:("stp","x9, x10, [x12]"),1982824:("ldr","x8, [x20, #0x40]"),
+        1982828:("ldp","x9, x10, [x8, #0x40]"),1982832:("ldp","x11, x8, [x8, #0x50]"),
+        1982836:("stp","x11, x8, [x12, #0x30]"),1982840:("stp","x9, x10, [x12, #0x20]")})
+    results=[]
+    for seed in (0,1,73,255):
+        for length in (2,3):
+            obj=bytearray([0xa5])*2048
+            source,array,dest=0x100,0x200,0x400
+            struct.pack_into("<Q",obj,source+0x40,OBJ+array)
+            struct.pack_into("<Q",obj,array+0x18,length)
+            a=bytes((seed+i*17)&255 for i in range(32))
+            b=bytes((seed+97+i*29)&255 for i in range(32))
+            obj[array+0x20:array+0x60]=a+b
+            expected=bytearray(obj);expected[dest+316:dest+380]=a+b
+            r,after=execute({ENC_TO:data},1982784,bytes(obj),(0,0,0),
+                extra_registers={"x19":OBJ+dest,"x20":OBJ+source},stop_before=1982844)
+            if r["status"]!="reached_boundary" or r["boundary_rva"]!=1982844 or after!=bytes(expected):
+                raise ValueError("dual record native copy mismatch")
+            results.append(dict(seed=seed,array_length=length,relative_offsets=[316,348],width=32))
+    guards=[]
+    for length in (None,0,1):
+        obj=bytearray([0xa5])*2048
+        struct.pack_into("<Q",obj,0x140,0 if length is None else OBJ+0x200)
+        if length is not None:struct.pack_into("<Q",obj,0x218,length)
+        boundary=0x1e417c if length is None else 0x1e41bc
+        r,after=execute({ENC_TO:data},1982784,bytes(obj),(0,0,0),
+            extra_registers={"x19":OBJ+0x400,"x20":OBJ+0x100},stop_before=(0x1e417c,0x1e41bc,1982844))
+        if r["status"]!="reached_boundary" or r["boundary_rva"]!=boundary or after!=bytes(obj):
+            raise ValueError("array guard boundary mismatch")
+        guards.append(dict(array_length=length,boundary=boundary,unchanged=True))
+    return results,guards
+
 def audit(nso,prior):
     table=pin(prior)
     # Adjacent registered converter entries bound the windows, not exact ends.
     ranges=((SAVE_TO,SAVE_FROM),(SAVE_FROM,1760416),(ENC_TO,ENC_FROM),(ENC_FROM,ENC_CLEAN))
-    windows=[];replay=[]
+    windows=[];replay=[];parent=[];pair=[];guards=[]
     for start,end in ranges:
         data,ins=decode(nso,start,end)
         hits=approaches(ins,{ENC_TO,ENC_FROM,ENC_CLEAN})
         windows.append(dict(root=start,upper_bound=end,sha256=hashlib.sha256(data).hexdigest(),
             instructions=[row(i) for i in ins],encounter_calls=hits,function_boundary_verified=False))
-        if start==ENC_TO:replay=replay_first_record(nso,data,ins)
+        if start in (SAVE_TO,SAVE_FROM):parent.append(parent_boundary(nso,data,ins,start))
+        if start==ENC_TO:
+            replay=replay_first_record(nso,data,ins)
+            pair,guards=replay_pair(data,ins)
     return dict(schema="BDSP.SaveConverterEvidence.V1",table=table["table"],first_record_replays=replay,
-        windows=windows,reference_encounter_offset=REF_BLOCK,native_disk_offsets_verified=False,
+        windows=windows,reference_encounter_offset=REF_BLOCK,
+        parent_boundaries=parent,dual_record_replays=pair,array_guard_replays=guards,
+        composed_native_offsets=absolute_offsets(REF_BLOCK,(316,348)),
+        native_serialized_layout_supported=all(p["base_from_entry_verified"] for p in parent),
+        native_disk_offsets_verified=False,
         actual_save_verified=False)
 
 def main():
@@ -128,6 +217,9 @@ def main():
     result=audit(nso,json.loads(a.interop.read_text()))
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps(dict(first_record_replays=result["first_record_replays"],
+        parent_boundaries=result["parent_boundaries"],dual_record_replays=result["dual_record_replays"],
+        array_guard_replays=result["array_guard_replays"],composed_native_offsets=result["composed_native_offsets"],
+        native_serialized_layout_supported=result["native_serialized_layout_supported"],
         converter_windows=[{k:v for k,v in w.items() if k!="instructions"}|
             {"record_copy_tail":[i for i in w["instructions"] if 1982824<=i["site"]<1982896] if w["root"]==ENC_TO else []} for w in result["windows"]],
         native_disk_offsets_verified=False),sort_keys=True),flush=True)
