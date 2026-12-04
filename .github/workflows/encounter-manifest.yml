@@ -180,6 +180,7 @@ jobs:
           python encounters/bdsp_roaming_lifecycle_v2.py audit --converter "$RUNNER_TEMP/bdsp-save-converter-evidence.json" --lifecycle "$RUNNER_TEMP/bdsp-roaming-lifecycle-core.json" --graph "$RUNNER_TEMP/bdsp-roaming-zone-graph.json" --matrix "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json" --output "$RUNNER_TEMP/bdsp-roaming-lifecycle-v2.json"
           python encounters/bdsp_roaming_seed_bridge.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-bridge.json"
           python encounters/bdsp_roaming_seed_producer.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --bridge "$RUNNER_TEMP/bdsp-roaming-seed-bridge.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-producer.json"
+          python encounters/bdsp_roaming_seed_consumer.py --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-consumer.json"
           python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
           python encounters/bdsp_native_roaming_probability_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-roaming-probability-replay.json"
           python encounters/bdsp_native_fixed_roaming_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-fixed-roaming-replay.json"
@@ -552,4 +553,11 @@ jobs:
         with:
           name: BDSP-Roaming-Seed-Producer-evidence
           path: ${{ runner.temp }}/bdsp-roaming-seed-producer.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Seed-Consumer-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-seed-consumer.json
           if-no-files-found: error
