@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'encounters/**'
+      - 'docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json'
       - '.github/workflows/encounter-manifest.yml'
   push:
     branches: [main]
     paths:
       - 'encounters/**'
+      - 'docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json'
       - '.github/workflows/encounter-manifest.yml'
 permissions:
   contents: read
@@ -17,7 +19,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: encounters
+          sparse-checkout: |
+            encounters
+            docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json
+          sparse-checkout-cone-mode: false
           lfs: false
       - uses: actions/setup-python@v5
         with:
