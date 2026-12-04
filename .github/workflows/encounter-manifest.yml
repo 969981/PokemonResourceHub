@@ -159,6 +159,7 @@ jobs:
           python encounters/bdsp_roaming_global_slot_xref.py --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-global-slot-xref.json"
           python encounters/bdsp_save_data_initializer_audit.py --version "$RUNNER_TEMP/bdsp-save-version-length.json" --xref "$RUNNER_TEMP/bdsp-roaming-global-slot-xref.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-data-initializer.json"
           python encounters/bdsp_save_binary_size_audit.py --initializer "$RUNNER_TEMP/bdsp-save-data-initializer.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-binary-size.json"
+          python encounters/bdsp_versioned_save_reference.py --binary "$RUNNER_TEMP/bdsp-save-binary-size.json" --identity "$RUNNER_TEMP/bdsp-roaming-save-identity.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-versioned-save-reference.json"
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_transition_matrix.py' -v
           python encounters/bdsp_roaming_transition_matrix.py --db "$RUNNER_TEMP/bdsp-roaming-zone-graph.sqlite" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json"
           python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
@@ -442,4 +443,11 @@ jobs:
         with:
           name: BDSP-Save-binary-size-evidence
           path: ${{ runner.temp }}/bdsp-save-binary-size.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Versioned-save-reference-evidence
+          path: ${{ runner.temp }}/bdsp-versioned-save-reference.json
           if-no-files-found: error
