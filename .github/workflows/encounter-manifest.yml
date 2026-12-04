@@ -28,6 +28,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python encounters/audit_manifest.py
+      - name: Install pinned native audit dependencies
+        run: python -m pip install capstone==5.0.6 unicorn==2.1.4
       - run: python -m unittest discover -s encounters -p 'test_*.py' -v
       - run: python -m py_compile encounters/lgpe_native.py encounters/bdsp_object_inventory.py encounters/lgpe_zone_crosswalk.py encounters/bdsp_pkl.py encounters/lgpe_location_audit.py encounters/lgpe_difference_audit.py encounters/lgpe_special_spawn_audit.py encounters/lgpe_sky_signature.py encounters/lgpe_appearance_audit.py encounters/lgpe_form_audit.py encounters/modern_catalog_adapter.py encounters/encounter_database.py encounters/za_relationship_adapter.py
       - run: python encounters/verify_reference_pkl.py
@@ -103,7 +105,6 @@ jobs:
           python encounters/bdsp_event_index.py --input "$RUNNER_TEMP/bdsp-event-objects.json" --output "$RUNNER_TEMP/bdsp-event-index.sqlite"
           python encounters/bdsp_nso_codegen.py --public-pinned --metadata "$RUNNER_TEMP/bdsp-metadata-images.json" --output "$RUNNER_TEMP/bdsp-nso-codegen.json"
           python encounters/bdsp_event_enum_audit.py --public-pinned --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --output "$RUNNER_TEMP/bdsp-event-enums.json"
-          python -m pip install capstone==5.0.6 unicorn==2.1.4
           python -m unittest discover -s encounters -p 'test_bdsp_native_rng_replay.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_seeded_rng.py' -v
           python -m unittest discover -s encounters -p 'test_bdsp_native_iv_replay.py' -v
