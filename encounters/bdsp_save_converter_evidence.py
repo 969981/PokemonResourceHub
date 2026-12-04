@@ -196,13 +196,83 @@ def replay_pair(data,ins):
         guards.append(dict(array_length=length,boundary=boundary,unchanged=True))
     return results,guards
 
+def roundtrip_vectors():
+    """Independent full-byte patterns and a mutation at each of 64 offsets."""
+    baseline=bytes((i*19+7)&255 for i in range(64))
+    yield "all_zero",bytes(64)
+    yield "all_ff",bytes([255])*64
+    yield "pattern",baseline
+    yield "reversed",baseline[::-1]
+    for i in range(64):
+        b=bytearray(baseline);b[i]^=255
+        yield f"byte_{i}",bytes(b)
+
+def replay_bidirectional(to_data,to_ins,from_data,from_ins):
+    # The reverse fragment assumes the original allocation/write barrier
+    # already ran. Check the allocation count and pointer write anchors,
+    # but do not emulate or claim proof of those external calls.
+    checked_ops(from_ins,{1983364:("mov","w1, #2"),
+        1983368:("bl","#0x2afb00"),1983372:("str","x0, [x19, #0x40]!"),
+        1983384:("bl","#0x2afa20"),1983388:("add","x9, x20, #0x13c"),
+        1983392:("ldr","x8, [x19]"),1983396:("ldp","x10, x11, [x9]"),
+        1983400:("ldp","x12, x13, [x9, #0x10]"),
+        1983404:("stp","x12, x13, [x8, #0x30]"),
+        1983408:("stp","x10, x11, [x8, #0x20]"),
+        1983412:("ldr","x8, [x19]"),1983416:("ldp","x10, x11, [x9, #0x20]"),
+        1983420:("ldp","x12, x9, [x9, #0x30]"),
+        1983424:("stp","x12, x9, [x8, #0x50]"),
+        1983428:("stp","x10, x11, [x8, #0x40]")})
+    checked_ops(to_ins,{1982784:("ldr","x8, [x20, #0x40]"),
+        1982808:("add","x12, x19, #0x13c"),1982840:("stp","x9, x10, [x12, #0x20]")})
+    results=[]
+    source,arr,native,cell,target=0x100,0x200,0x400,0x700,0x800
+    for label,payload in roundtrip_vectors():
+        obj=bytearray([0xa5])*3072
+        struct.pack_into("<Q",obj,source+0x40,OBJ+arr)
+        struct.pack_into("<Q",obj,arr+0x18,2)
+        struct.pack_into("<Q",obj,cell,OBJ+target)
+        struct.pack_into("<Q",obj,target+0x18,2)
+        obj[arr+0x20:arr+0x60]=payload
+        # Use nonidentical destination bytes, even for the all-zero case.
+        poison=bytes(b^255 for b in payload)
+        obj[native+316:native+380]=poison
+        obj[target+0x20:target+0x60]=poison
+        expected=bytearray(obj);expected[native+316:native+380]=payload
+        forward,encoded=execute({ENC_TO:to_data},1982784,bytes(obj),(0,0,0),
+            extra_registers={"x19":OBJ+native,"x20":OBJ+source},stop_before=1982844)
+        if forward["status"]!="reached_boundary" or forward["boundary_rva"]!=1982844 or encoded!=bytes(expected):
+            raise ValueError(f"native forward roundtrip mismatch {label}: {forward['status']}")
+        expected[target+0x20:target+0x60]=payload
+        reverse,decoded=execute({ENC_FROM:from_data},1983388,encoded,(0,0,0),
+            extra_registers={"x19":OBJ+cell,"x20":OBJ+native},stop_before=1983432)
+        if reverse["status"]!="reached_boundary" or reverse["boundary_rva"]!=1983432 or decoded!=bytes(expected):
+            raise ValueError(f"native reverse roundtrip mismatch {label}: {reverse['status']}")
+        # Verify the reverse fragment independently of the forward result:
+        # start from a different native payload and a separately poisoned array.
+        independent=bytearray(obj)
+        independent[native+316:native+380]=poison
+        independent[target+0x20:target+0x60]=payload
+        reverse_only,actual=execute({ENC_FROM:from_data},1983388,bytes(independent),(0,0,0),
+            extra_registers={"x19":OBJ+cell,"x20":OBJ+native},stop_before=1983432)
+        independent[target+0x20:target+0x60]=poison
+        if reverse_only["status"]!="reached_boundary" or reverse_only["boundary_rva"]!=1983432 or actual!=bytes(independent):
+            raise ValueError(f"native independent reverse mismatch {label}: {reverse_only['status']}")
+        results.append(dict(vector=label,byte_count=64,forward=True,reverse=True,
+            independent_reverse=True,other_bytes_preserved=True))
+    return dict(cases=results,vector_count=len(results),instruction_replay_count=3*len(results),
+        forward_range=[1982784,1982840],reverse_range=[1983388,1983428],
+        array_header_bytes=32,record_offsets=[316,348],record_size=32,
+        unknown_bytes_per_record=[21,22,23,29,30,31],
+        allocation_execution_verified=False,full_converter_execution_verified=False)
+
 def audit(nso,prior):
     table=pin(prior)
     # Adjacent registered converter entries bound the windows, not exact ends.
     ranges=((SAVE_TO,SAVE_FROM),(SAVE_FROM,1760416),(ENC_TO,ENC_FROM),(ENC_FROM,ENC_CLEAN))
-    windows=[];replay=[];parent=[];pair=[];guards=[]
+    windows=[];replay=[];parent=[];pair=[];guards=[];converter_data={}
     for start,end in ranges:
         data,ins=decode(nso,start,end)
+        if start in (ENC_TO,ENC_FROM):converter_data[start]=(data,ins)
         hits=approaches(ins,{ENC_TO,ENC_FROM,ENC_CLEAN})
         windows.append(dict(root=start,upper_bound=end,sha256=hashlib.sha256(data).hexdigest(),
             instructions=[row(i) for i in ins],encounter_calls=hits,function_boundary_verified=False))
@@ -210,7 +280,8 @@ def audit(nso,prior):
         if start==ENC_TO:
             replay=replay_first_record(nso,data,ins)
             pair,guards=replay_pair(data,ins)
-    return dict(schema="BDSP.SaveConverterEvidence.V1",table=table["table"],first_record_replays=replay,
+    bidirectional=replay_bidirectional(*converter_data[ENC_TO],*converter_data[ENC_FROM])
+    return dict(schema="BDSP.SaveConverterEvidence.V1",bidirectional_replay=bidirectional,table=table["table"],first_record_replays=replay,
         windows=windows,reference_encounter_offset=REF_BLOCK,
         parent_boundaries=parent,dual_record_replays=pair,array_guard_replays=guards,
         composed_native_offsets=absolute_offsets(REF_BLOCK,(316,348)),
@@ -227,6 +298,7 @@ def main():
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps(dict(first_record_replays=result["first_record_replays"],
         parent_boundaries=result["parent_boundaries"],dual_record_replays=result["dual_record_replays"],
+        bidirectional_replay=result["bidirectional_replay"],
         array_guard_replays=result["array_guard_replays"],composed_native_offsets=result["composed_native_offsets"],
         native_serialized_layout_supported=result["native_serialized_layout_supported"],
         converter_windows=[{k:v for k,v in w.items() if k!="instructions"}|
