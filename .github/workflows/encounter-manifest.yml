@@ -168,6 +168,7 @@ jobs:
           python encounters/bdsp_roaming_disk_crosswalk.py --reference docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json --core "$RUNNER_TEMP/bdsp-roaming-save-data-core.json" --layout "$RUNNER_TEMP/bdsp-roaming-record-layout.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-disk-crosswalk.json"
           python encounters/bdsp_roaming_marshal_inventory.py --initializer "$RUNNER_TEMP/bdsp-save-data-initializer.json" --layout "$RUNNER_TEMP/bdsp-roaming-record-layout.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-marshal-inventory.json"
           python encounters/bdsp_roaming_marshal_graph.py --inventory "$RUNNER_TEMP/bdsp-roaming-marshal-inventory.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-marshal-graph.json"
+          python encounters/bdsp_save_payload_callers.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-payload-callers.json"
           python encounters/bdsp_roaming_native_provenance.py --graph "$RUNNER_TEMP/bdsp-roaming-marshal-graph.json" --crosswalk "$RUNNER_TEMP/bdsp-roaming-disk-crosswalk.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-native-provenance.json"
           python -m unittest discover -s encounters -p 'test_bdsp_roaming_transition_matrix.py' -v
           python encounters/bdsp_roaming_transition_matrix.py --db "$RUNNER_TEMP/bdsp-roaming-zone-graph.sqlite" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json"
@@ -487,4 +488,11 @@ jobs:
         with:
           name: BDSP-Roaming-native-provenance-evidence
           path: ${{ runner.temp }}/bdsp-roaming-native-provenance.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-payload-callers-evidence
+          path: ${{ runner.temp }}/bdsp-save-payload-callers.json
           if-no-files-found: error
