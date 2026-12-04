@@ -182,6 +182,7 @@ jobs:
           python encounters/bdsp_roaming_seed_producer.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --bridge "$RUNNER_TEMP/bdsp-roaming-seed-bridge.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-producer.json"
           python encounters/bdsp_roaming_seed_consumer.py --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-consumer.json"
           python encounters/bdsp_roaming_personalrnd_storage.py --producer "$RUNNER_TEMP/bdsp-roaming-seed-producer.json" --consumer "$RUNNER_TEMP/bdsp-roaming-seed-consumer.json" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-personalrnd-storage.json"
+          python encounters/bdsp_roaming_header_identity.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --storage "$RUNNER_TEMP/bdsp-roaming-personalrnd-storage.json" --output "$RUNNER_TEMP/bdsp-roaming-header-identity.json"
           python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
           python encounters/bdsp_native_roaming_probability_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-roaming-probability-replay.json"
           python encounters/bdsp_native_fixed_roaming_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-fixed-roaming-replay.json"
@@ -193,6 +194,9 @@ jobs:
           python encounters/bdsp_roaming_core_v1.py --matrix "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json"
           python encounters/bdsp_roaming_pb8_fixture.py --matrix "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json" --output "$RUNNER_TEMP/bdsp-roaming-pb8-vectors.json"
           test "$(git -C "$RUNNER_TEMP/pkhex-consumer" rev-parse HEAD)" = a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/PKM/PB8.cs)" = 92805df3c83d6c7f8dbd028f3908279cc878090c
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/PKM/Shared/G8PKM.cs)" = 38f699bea4faf338283cb091d8e638a5b0374205
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/Legality/RNG/Methods/Gen8b/Roaming8bRNG.cs)" = 0c01221c6563ad3a52ce36a9a00997885875e770
           dotnet run --configuration Release --project encounters/pkhex_roaming_consumer/Consumer.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-roaming-pb8-vectors.json" "$RUNNER_TEMP/bdsp-roaming-pb8-report.json"
           python encounters/bdsp_personal_accessor_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-personal-accessor-audit.json"
           python encounters/bdsp_native_ability_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-ability-replay.json"
@@ -568,4 +572,11 @@ jobs:
         with:
           name: BDSP-Roaming-PersonalRnd-storage-evidence
           path: ${{ runner.temp }}/bdsp-roaming-personalrnd-storage.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Header-Identity-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-header-identity.json
           if-no-files-found: error

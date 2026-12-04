@@ -5,7 +5,7 @@ if (args.Length != 2) throw new ArgumentException("Pass vector fixture and repor
 using var doc = JsonDocument.Parse(File.ReadAllText(args[0]));
 var rows = doc.RootElement;
 if (rows.GetArrayLength()!=832) throw new InvalidDataException("fixture coverage");
-int rng=0, roundtrip=0, legal=0, negative=0, total=0;
+int rng=0, roundtrip=0, legal=0, negative=0, total=0, headerMatches=0;
 var failures=new List<object>();
 foreach (var v in rows.EnumerateArray())
 {
@@ -32,8 +32,10 @@ foreach (var v in rows.EnumerateArray())
         pk.ResetPartyStats();
         byte[] data=new byte[pk.SIZE_STORED];
         pk.WriteDecryptedDataStored(data);
+        bool headerExact=System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(0,4))==U("seed");
+        if(headerExact)headerMatches++;
         var read=new PB8(data.ToArray());
-        bool exact=read.ChecksumValid && read.EncryptionConstant==U("seed") && read.PID==U("pid")
+        bool exact=headerExact && read.ChecksumValid && read.EncryptionConstant==U("seed") && read.PID==U("pid")
             && read.ID32==tid && read.Species==I("species") && read.Form==0
             && read.MetLevel==50 && read.MetLocation==197 && read.Version==version
             && read.Gender==I("gender") && (int)read.Nature==I("nature")
@@ -50,8 +52,8 @@ foreach (var v in rows.EnumerateArray())
             failures.Add(new{species=I("species"),seed=U("seed"),nature_input=I("nature_input"),tid,version=version.ToString(),exact,correlation,valid,rejected});
     }
 }
-var result=new{total,roundtrip,rng,legal,negative,failures,synthetic_capture_reference=true,native_capture_runtime_verified=false};
+var result=new{total,roundtrip,rng,legal,negative,headerMatches,failures,synthetic_capture_reference=true,native_capture_runtime_verified=false};
 string json=JsonSerializer.Serialize(result);
 File.WriteAllText(args[1],json);
-Console.WriteLine(JsonSerializer.Serialize(new{total,roundtrip,rng,legal,negative,failed=failures.Count}));
-if(total!=1664||failures.Count!=0)throw new InvalidDataException("PB8 consumer differential failed");
+Console.WriteLine(JsonSerializer.Serialize(new{total,roundtrip,rng,legal,negative,headerMatches,failed=failures.Count}));
+if(total!=1664||headerMatches!=total||failures.Count!=0)throw new InvalidDataException("PB8 consumer differential failed");
