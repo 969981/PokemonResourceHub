@@ -168,13 +168,38 @@ def primitive_windows(nso,raw,meta,reg,modules):
         code[row["root"]]=data
     return code,allrows
 
+def checksum_return(raw_w0,kind):
+    """Interpret the registered UInt16 result, retaining raw W0 separately."""
+    if kind!=7 or type(raw_w0) is not int or not 0<=raw_w0<=0xffffffff:
+        raise ValueError("unsupported checksum return ABI")
+    return raw_w0&0xffff
+
+def verify_primitive_differential(report):
+    expected={(root,seed,length) for root in (CHECK,ENCODE,DECODE)
+        for seed in SEEDS for length in (2,16,320)}
+    cases=report["cases"]
+    if (not report["signature_supported"] or len(cases)!=len(expected)
+        or {(c["root"],c["seed"],c["length"]) for c in cases}!=expected
+        or not all(c["matched"] and c["status"]=="returned"
+            and c["actual_sha256"]==c["expected_sha256"] for c in cases)
+        or tuple(report[k] for k in ("checksum_matches","encode_matches","decode_matches"))!=(15,15,15)):
+        raise ValueError("native codec differential incomplete or mismatched")
+    for c in cases:
+        if c["root"]==CHECK and (c["interpreted_return"]!=c["expected_return"]
+            or checksum_return(c["actual_return"],7)!=c["interpreted_return"]):
+            raise ValueError("checksum ABI evidence mismatch")
+    return True
+
 def primitives(code,rows):
     # Require the expected static signature before trying these registers.
     by={r["root"]:r["signature"] for r in rows if "signature" in r}
     def sig(root,kinds):
         s=by[root]
         return s["is_static"] and [p["type"]["kind"] for p in s["parameters"]]==kinds
-    if not (sig(CHECK,[15,9]) or sig(CHECK,[15,8])) or not all(sig(r,[15,9,9]) or sig(r,[15,8,9]) for r in (ENCODE,DECODE)):
+    if (not sig(CHECK,[15,9]) or by[CHECK]["return_type"]["kind"]!=7
+        or by[CHECK]["return_type"]["byref"]
+        or not all(sig(r,[15,9,9]) and by[r]["return_type"]["kind"]==1
+            and not by[r]["return_type"]["byref"] for r in (ENCODE,DECODE))):
         return dict(signature_supported=False,cases=[],checksum_matches=0,encode_matches=0,decode_matches=0)
     cases=[]
     for seed in SEEDS:
@@ -185,10 +210,11 @@ def primitives(code,rows):
             encrypted=obj[:64]+enc+obj[64+length:]
             for root,source,wanted,ret in ((CHECK,obj,obj,checksum(data)),(ENCODE,obj,encrypted,None),(DECODE,encrypted,obj,None)):
                 r,after=execute(code,root,source,(OBJ+64,length,seed if root!=CHECK else 0),instruction_budget=32768)
-                matched=r["status"]=="returned" and after==wanted and (ret is None or r["return_u32"]==ret)
+                interpreted=checksum_return(r["return_u32"],by[CHECK]["return_type"]["kind"]) if root==CHECK else None
+                matched=r["status"]=="returned" and after==wanted and (ret is None or interpreted==ret)
                 cases.append(dict(root=root,seed=seed,length=length,status=r["status"],last_rva=r["last_rva"],
                     matched=matched,actual_sha256=hashlib.sha256(after).hexdigest(),expected_sha256=hashlib.sha256(wanted).hexdigest(),
-                    actual_return=r["return_u32"],expected_return=ret))
+                    actual_return=r["return_u32"],interpreted_return=interpreted,expected_return=ret))
     return dict(signature_supported=True,cases=cases,checksum_matches=sum(c["matched"] for c in cases if c["root"]==CHECK),
         encode_matches=sum(c["matched"] for c in cases if c["root"]==ENCODE),
         decode_matches=sum(c["matched"] for c in cases if c["root"]==DECODE))
@@ -210,4 +236,5 @@ def main():
         actual_save_verified=False)
     with a.output.open("x",encoding="utf-8") as f:json.dump(result,f,indent=2)
     print(json.dumps(result,sort_keys=True),flush=True)
+    verify_primitive_differential(result["primitive_differential"])
 if __name__=="__main__":main()
