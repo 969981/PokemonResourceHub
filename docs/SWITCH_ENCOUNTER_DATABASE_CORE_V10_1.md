@@ -1,0 +1,9 @@
+# Switch EncounterDatabaseCore V10.1 — shared RNG target and original mvpoke graph
+
+## Accepted V9.9
+Run 46840452489 job 143319427339 completed success. 505/505 rate gate and 8/8 candidate selector cases; synthetic rolls only. Actual downloaded artifact 15583613566 shows RandomValue 26840240 and RandomRange 26866704 both 16-byte wrappers. RandomValue moves W0 to W1, zeroes W0 and X2 and branches at 26840252 to 40452576 (0x26941e0); RandomRange zeroes X2 and branches at 26866708 to same target. Previous Assembly-CSharp-only call target filter omitted this cross-module entry. No random interval inferred.
+
+Accepted CI log also confirms FieldEncountTable_d and _p in pinned Dpr/scriptableobjects/gamesettings fully decoded 140180 bytes each; mvpoke has 29 rows each (zoneID, nextCount, nextZoneID[5]). Existing graph audit: editions identical; each 29 unique nodes, 76 unique directed active links, 69 padding slots (-1), no invalid counts, unresolved links or self links; two nonreciprocal directed links. Degree histogram 1:4,2:8,3:13,4:3,5:1. Prefix selection has native static support from V10.0; no full runtime lookup claim.
+
+## Implemented
+e3b49f0 builds RoamingZoneGraphCore SQLite preserving both editions, original ordinals, all 290 slots, active/padding distinction and pinned source provenance. Checks exact roundtrip, 152 neighbor transitions, integrity and reports nonreciprocal links without symmetrizing. 92f907c decodes common RNG entry 256-byte bounded window, searches UnityEngine.CoreModule metadata RID mapping via relocated module name pointer; exact alias remains to be established by CI. 928d51b wires graph DB artifact and validation. V10.0 CI 46841899598 still running at inspection. No main merge or original binary committed. No native RNG interval or native runtime movement claimed.

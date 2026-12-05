@@ -1,0 +1,614 @@
+name: Encounter manifest audit
+on:
+  pull_request:
+    paths:
+      - 'encounters/**'
+      - 'docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json'
+      - '.github/workflows/encounter-manifest.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'encounters/**'
+      - 'docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json'
+      - '.github/workflows/encounter-manifest.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            encounters
+            docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python encounters/audit_manifest.py
+      - name: Install pinned native audit dependencies
+        run: python -m pip install capstone==5.0.6 unicorn==2.1.4
+      - run: python -m unittest discover -s encounters -p 'test_*.py' -v
+      - run: python -m py_compile encounters/lgpe_native.py encounters/bdsp_object_inventory.py encounters/lgpe_zone_crosswalk.py encounters/bdsp_pkl.py encounters/lgpe_location_audit.py encounters/lgpe_difference_audit.py encounters/lgpe_special_spawn_audit.py encounters/lgpe_sky_signature.py encounters/lgpe_appearance_audit.py encounters/lgpe_form_audit.py encounters/modern_catalog_adapter.py encounters/encounter_database.py encounters/za_relationship_adapter.py
+      - run: python encounters/verify_reference_pkl.py
+      - run: python encounters/encounter_database.py --public-reference --extended-reference --output "$RUNNER_TEMP/encounter-db-v20"
+      - name: BDSP real native source and integrated database replay
+        run: |
+          python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-source"
+          python encounters/encounter_database.py --public-reference --extended-reference --bdsp-source "$RUNNER_TEMP/bdsp-source" --output "$RUNNER_TEMP/encounter-db-bdsp-v32"
+          python encounters/bdsp_progression_audit.py --db "$RUNNER_TEMP/encounter-db-bdsp-v32/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-progression-audit.json"
+          python encounters/bdsp_room_audit.py --db "$RUNNER_TEMP/encounter-db-bdsp-v32/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-room-audit.json"
+          python encounters/bdsp_underground_reconstruction.py --db "$RUNNER_TEMP/encounter-db-bdsp-v32/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-reconstruction.json"
+          python encounters/bdsp_minimap_policy.py --source "$RUNNER_TEMP/bdsp-source" --output "$RUNNER_TEMP/bdsp-fixed-policy.json"
+          rm -rf "$RUNNER_TEMP/bdsp-source" "$RUNNER_TEMP/encounter-db-bdsp-v32" "$RUNNER_TEMP/bdsp-progression-audit.json" "$RUNNER_TEMP/bdsp-room-audit.json" "$RUNNER_TEMP/bdsp-reconstruction.json" "$RUNNER_TEMP/bdsp-fixed-policy.json"
+      - name: BDSP masterdatas typed object replay
+        run: python encounters/bdsp_masterdata_inventory.py masterdatas --public-pinned --output "$RUNNER_TEMP/bdsp-masterdatas.json"
+      - name: BDSP gamesettings native object inventory
+        run: python encounters/bdsp_masterdata_inventory.py gamesettings --public-pinned --output "$RUNNER_TEMP/bdsp-gamesettings.json"
+      - name: BDSP gamesettings native field encounter decode
+        run: python encounters/bdsp_gamesettings_native.py --public-pinned --output "$RUNNER_TEMP/bdsp-gamesettings-native.json"
+      - name: BDSP native field SQLite and pinned comparison
+        run: python encounters/bdsp_field_database.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --db "$RUNNER_TEMP/bdsp-field.sqlite" --output "$RUNNER_TEMP/bdsp-field-audit.json"
+      - name: BDSP field ordered reconstruction candidate audit
+        run: python encounters/bdsp_field_reconstruction_audit.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --master "$RUNNER_TEMP/bdsp-masterdatas.json" --output "$RUNNER_TEMP/bdsp-field-reconstruction-audit.json"
+      - name: BDSP field fixed policy candidate generation
+        run: python encounters/bdsp_field_fixed_policy.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --master "$RUNNER_TEMP/bdsp-masterdatas.json" --output "$RUNNER_TEMP/bdsp-field-fixed.json" --audit-reference
+      - name: BDSP four-file strict release gate and generated SQLite roundtrip
+        run: |
+          python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-release-source"
+          python encounters/bdsp_release_gate.py --ug-source "$RUNNER_TEMP/bdsp-release-source" --output "$RUNNER_TEMP/bdsp-release"
+          rm -rf "$RUNNER_TEMP/bdsp-release-source" "$RUNNER_TEMP/bdsp-release"
+      - name: BDSP full Hub schema8 native and generated integration
+        run: |
+          python encounters/bdsp_ci_input.py "$RUNNER_TEMP/bdsp-v8-source" --full
+          python encounters/encounter_database.py --public-reference --extended-reference --bdsp-source "$RUNNER_TEMP/bdsp-v8-source" --bdsp-full --output "$RUNNER_TEMP/encounter-db-v8"
+      - name: BDSP roaming and legendary specialist SQLite replay
+        run: |
+          python encounters/bdsp_static_database.py --db "$RUNNER_TEMP/encounter-db-v8/encounters.sqlite" --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --output "$RUNNER_TEMP/bdsp-static.sqlite"
+          rm -f "$RUNNER_TEMP/bdsp-static.sqlite"
+      - name: BDSP Schema8 provenance and PKHeX consumer fixture
+        run: python encounters/bdsp_pkhex_consumer_fixture.py --db "$RUNNER_TEMP/encounter-db-v8/encounters.sqlite" --output "$RUNNER_TEMP/bdsp-consumer"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: BDSP actual pinned PKHeX consumer
+        run: |
+          git init "$RUNNER_TEMP/pkhex-consumer"
+          git -C "$RUNNER_TEMP/pkhex-consumer" remote add origin https://github.com/kwsch/PKHeX.git
+          git -C "$RUNNER_TEMP/pkhex-consumer" fetch --depth 1 origin a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          git -C "$RUNNER_TEMP/pkhex-consumer" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" rev-parse HEAD)" = a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          dotnet run --configuration Release --project encounters/pkhex_consumer/Consumer.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-consumer"
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/Legality/RNG/Algorithms/Xoroshiro128Plus8b.cs)" = 27c10331408ef5f6fd019c0e32bf5cd0148a04b5
+          dotnet run --configuration Release --project encounters/pkhex_rng_probe/RngProbe.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-pkhex-rng-vectors.json"
+          python encounters/bdsp_pkhex_rng_diff.py --input "$RUNNER_TEMP/bdsp-pkhex-rng-vectors.json" --output "$RUNNER_TEMP/bdsp-pkhex-rng-diff.json"
+
+      - name: Remove temporary BDSP consumer payloads
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/bdsp-v8-source" "$RUNNER_TEMP/encounter-db-v8" "$RUNNER_TEMP/bdsp-consumer"
+      - name: BDSP pinned static roaming legendary source inventory
+        run: |
+          python encounters/bdsp_static_inventory.py --public-pinned --output "$RUNNER_TEMP/bdsp-static-inventory.json"
+          rm -f "$RUNNER_TEMP/bdsp-static-inventory.json"
+      - name: BDSP v24 actual metadata method definition recovery
+        run: |
+          python encounters/bdsp_metadata_methods.py --public-pinned --output "$RUNNER_TEMP/bdsp-metadata-methods.json"
+          rm -f "$RUNNER_TEMP/bdsp-metadata-methods.json"
+      - name: BDSP event TypeTree object decoding and metadata image ownership
+        run: |
+          python encounters/bdsp_event_objects.py --public-pinned --output "$RUNNER_TEMP/bdsp-event-objects.json"
+          python encounters/bdsp_metadata_images.py --public-pinned --output "$RUNNER_TEMP/bdsp-metadata-images.json"
+          python encounters/bdsp_roaming_graph_audit.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json"
+          python encounters/bdsp_roaming_zone_graph_core.py --input "$RUNNER_TEMP/bdsp-gamesettings-native.json" --db "$RUNNER_TEMP/bdsp-roaming-zone-graph.sqlite" --output "$RUNNER_TEMP/bdsp-roaming-zone-graph.json"
+          python encounters/bdsp_event_index.py --input "$RUNNER_TEMP/bdsp-event-objects.json" --output "$RUNNER_TEMP/bdsp-event-index.sqlite"
+          python encounters/bdsp_nso_codegen.py --public-pinned --metadata "$RUNNER_TEMP/bdsp-metadata-images.json" --output "$RUNNER_TEMP/bdsp-nso-codegen.json"
+          python encounters/bdsp_event_enum_audit.py --public-pinned --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --output "$RUNNER_TEMP/bdsp-event-enums.json"
+          python -m unittest discover -s encounters -p 'test_bdsp_native_rng_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_seeded_rng.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_iv_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_ability_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_identity_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_pid_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_traits_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_size_gender_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_generator_core.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_generator_tail.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_personal_native_inventory.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_roaming_personal_replay.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_personal_accessor_audit.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_personal_pkhex_diff.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_roaming_save_provenance.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_roaming_constant_flow.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_roaming_generator_audit.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_generator_fields.py' -v
+          python -m unittest discover -s encounters -p 'test_bdsp_native_rng_audit.py' -v
+          python encounters/bdsp_native_call_windows.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-call-windows.json"
+          python encounters/bdsp_opcode_crosswalk.py --public-pinned --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-opcode.sqlite" --report "$RUNNER_TEMP/bdsp-opcode-crosswalk.json"
+          python encounters/bdsp_native_cfg.py --input "$RUNNER_TEMP/bdsp-native-call-windows.json"
+          python encounters/bdsp_encounter_event_operands.py --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --crosswalk "$RUNNER_TEMP/bdsp-opcode.sqlite" --output "$RUNNER_TEMP/bdsp-encounter-event-operands.json"
+          python encounters/bdsp_event_registration_scan.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-registration-scan.json"
+          python encounters/bdsp_event_context_audit.py --events "$RUNNER_TEMP/bdsp-event-index.sqlite" --operands "$RUNNER_TEMP/bdsp-encounter-event-operands.json"
+          python encounters/bdsp_event_metadata_usage.py --public-pinned --output "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
+          python encounters/bdsp_native_operand_audit.py --input "$RUNNER_TEMP/bdsp-native-call-windows.json"
+          python encounters/bdsp_field_common_inventory.py --public-pinned --output "$RUNNER_TEMP/bdsp-field-common.json"
+          python encounters/bdsp_field_common_database.py --config "$RUNNER_TEMP/bdsp-field-common.json" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --output "$RUNNER_TEMP/bdsp-field-common.sqlite"
+          python encounters/bdsp_roaming_signature_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --windows "$RUNNER_TEMP/bdsp-native-call-windows.json"
+          python encounters/bdsp_roaming_constant_flow.py --public-pinned --windows "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-core-v1.json"
+          python encounters/bdsp_roaming_generator_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-generator-audit.json"
+          python encounters/bdsp_native_generator_fields.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --generator "$RUNNER_TEMP/bdsp-roaming-generator-audit.json" --output "$RUNNER_TEMP/bdsp-native-generator-fields.json"
+          python encounters/bdsp_native_rng_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-native-rng-audit.json"
+          python encounters/bdsp_native_rng_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-rng-replay.json"
+          python encounters/bdsp_native_seeded_rng.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-seeded-rng.json"
+          python encounters/bdsp_native_iv_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-iv-replay.json"
+          python encounters/bdsp_native_identity_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-identity-replay.json"
+          python encounters/bdsp_native_pid_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-pid-replay.json"
+          python encounters/bdsp_native_traits_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-traits-replay.json"
+          python encounters/bdsp_native_generator_core.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-generator-prefix.json"
+          python encounters/bdsp_native_size_gender_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-size-gender-replay.json"
+          python encounters/bdsp_native_generator_tail.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-generator-tail.json"
+          python encounters/bdsp_roaming_save_provenance.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-roaming-save-provenance.json"
+          python encounters/bdsp_roaming_movement_reference.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json"
+          python -m unittest discover -s encounters -p 'test_bdsp_roaming_lifecycle_reference.py' -v
+          python encounters/bdsp_roaming_lifecycle_reference.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json"
+          python encounters/bdsp_roaming_battle_dispatch.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --output "$RUNNER_TEMP/bdsp-roaming-battle-dispatch.json"
+          python encounters/bdsp_roaming_lifecycle_core.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --enums "$RUNNER_TEMP/bdsp-event-enums.json" --battle "$RUNNER_TEMP/bdsp-roaming-battle-dispatch.json" --output "$RUNNER_TEMP/bdsp-roaming-lifecycle-core.json"
+          python encounters/bdsp_roaming_persistence_audit.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --battle "$RUNNER_TEMP/bdsp-roaming-battle-dispatch.json" --lifecycle "$RUNNER_TEMP/bdsp-roaming-lifecycle-core.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-persistence.json"
+          python encounters/bdsp_roaming_record_layout.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-record-layout.json"
+          python encounters/bdsp_roaming_save_data_core.py --layout "$RUNNER_TEMP/bdsp-roaming-record-layout.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-save-data-core.json"
+          python encounters/bdsp_roaming_status_store_audit.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-status-store.json"
+          python encounters/bdsp_roaming_setter_bounds.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-roaming-setter-bounds.json"
+          python encounters/bdsp_roaming_save_identity.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-save-identity.json"
+          python encounters/bdsp_roaming_hash_index_audit.py --identity "$RUNNER_TEMP/bdsp-roaming-save-identity.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-hash-index.json"
+          python encounters/bdsp_save_version_length_audit.py --identity "$RUNNER_TEMP/bdsp-roaming-save-identity.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-save-version-length.json"
+          python encounters/bdsp_roaming_global_slot_xref.py --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-global-slot-xref.json"
+          python encounters/bdsp_save_data_initializer_audit.py --version "$RUNNER_TEMP/bdsp-save-version-length.json" --xref "$RUNNER_TEMP/bdsp-roaming-global-slot-xref.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-data-initializer.json"
+          python encounters/bdsp_save_binary_size_audit.py --initializer "$RUNNER_TEMP/bdsp-save-data-initializer.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-binary-size.json"
+          python encounters/bdsp_versioned_save_reference.py --binary "$RUNNER_TEMP/bdsp-save-binary-size.json" --identity "$RUNNER_TEMP/bdsp-roaming-save-identity.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-versioned-save-reference.json"
+          python encounters/bdsp_roaming_disk_crosswalk.py --reference docs/BDSP_ROAMING_SAVE_REFERENCE_V1.json --core "$RUNNER_TEMP/bdsp-roaming-save-data-core.json" --layout "$RUNNER_TEMP/bdsp-roaming-record-layout.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-disk-crosswalk.json"
+          python encounters/bdsp_roaming_marshal_inventory.py --initializer "$RUNNER_TEMP/bdsp-save-data-initializer.json" --layout "$RUNNER_TEMP/bdsp-roaming-record-layout.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-marshal-inventory.json"
+          python encounters/bdsp_roaming_marshal_graph.py --inventory "$RUNNER_TEMP/bdsp-roaming-marshal-inventory.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-marshal-graph.json"
+          python encounters/bdsp_save_payload_callers.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-payload-callers.json"
+          python encounters/bdsp_roaming_native_provenance.py --graph "$RUNNER_TEMP/bdsp-roaming-marshal-graph.json" --crosswalk "$RUNNER_TEMP/bdsp-roaming-disk-crosswalk.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-roaming-native-provenance.json"
+          python encounters/bdsp_roaming_focused_fields.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --payload "$RUNNER_TEMP/bdsp-save-payload-callers.json" --native "$RUNNER_TEMP/bdsp-roaming-native-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-focused-fields.json"
+          python encounters/bdsp_save_preparation.py --focused "$RUNNER_TEMP/bdsp-roaming-focused-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-preparation.json"
+          python encounters/bdsp_save_interop_registration.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --output "$RUNNER_TEMP/bdsp-save-interop-registration.json"
+          python encounters/bdsp_save_converter_evidence.py --interop "$RUNNER_TEMP/bdsp-save-interop-registration.json" --output "$RUNNER_TEMP/bdsp-save-converter-evidence.json"
+          python -m unittest discover -s encounters -p 'test_bdsp_roaming_transition_matrix.py' -v
+          python encounters/bdsp_roaming_transition_matrix.py --db "$RUNNER_TEMP/bdsp-roaming-zone-graph.sqlite" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json"
+          python encounters/bdsp_roaming_lifecycle_v2.py audit --converter "$RUNNER_TEMP/bdsp-save-converter-evidence.json" --lifecycle "$RUNNER_TEMP/bdsp-roaming-lifecycle-core.json" --graph "$RUNNER_TEMP/bdsp-roaming-zone-graph.json" --matrix "$RUNNER_TEMP/bdsp-roaming-transition-matrix.json" --output "$RUNNER_TEMP/bdsp-roaming-lifecycle-v2.json"
+          python encounters/bdsp_roaming_seed_bridge.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-bridge.json"
+          python encounters/bdsp_roaming_seed_producer.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --bridge "$RUNNER_TEMP/bdsp-roaming-seed-bridge.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-producer.json"
+          python encounters/bdsp_roaming_seed_consumer.py --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-roaming-seed-consumer.json"
+          python encounters/bdsp_roaming_personalrnd_storage.py --producer "$RUNNER_TEMP/bdsp-roaming-seed-producer.json" --consumer "$RUNNER_TEMP/bdsp-roaming-seed-consumer.json" --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-roaming-personalrnd-storage.json"
+          python encounters/bdsp_roaming_header_identity.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --storage "$RUNNER_TEMP/bdsp-roaming-personalrnd-storage.json" --output "$RUNNER_TEMP/bdsp-roaming-header-identity.json"
+          python encounters/bdsp_roaming_header_export_candidates.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --header "$RUNNER_TEMP/bdsp-roaming-header-identity.json" --output "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json"
+          python encounters/bdsp_roaming_header_copy_boundary.py --header "$RUNNER_TEMP/bdsp-roaming-header-identity.json" --candidates "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json" --output "$RUNNER_TEMP/bdsp-roaming-header-copy-boundary.json"
+          python encounters/bdsp_roaming_codec_fragments.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --candidates "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json" --boundary "$RUNNER_TEMP/bdsp-roaming-header-copy-boundary.json" --output "$RUNNER_TEMP/bdsp-roaming-codec-fragments.json"
+          python encounters/bdsp_roaming_full_import_fragments.py --candidates "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json" --codec "$RUNNER_TEMP/bdsp-roaming-codec-fragments.json" --output "$RUNNER_TEMP/bdsp-roaming-full-import-fragments.json"
+          python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
+          python encounters/bdsp_native_roaming_probability_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-roaming-probability-replay.json"
+          python encounters/bdsp_native_fixed_roaming_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-fixed-roaming-replay.json"
+          python encounters/bdsp_personal_native_inventory.py --output "$RUNNER_TEMP/bdsp-personal-native-inventory.json"
+          python encounters/bdsp_personal_database.py --db "$RUNNER_TEMP/bdsp-personal.sqlite" --output "$RUNNER_TEMP/bdsp-personal-database.json"
+          python encounters/bdsp_personal_pkhex_diff.py --output "$RUNNER_TEMP/bdsp-personal-pkhex-diff.json"
+          python encounters/bdsp_native_roaming_personal_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --personal "$RUNNER_TEMP/bdsp-personal-native-inventory.json" --personal-db "$RUNNER_TEMP/bdsp-personal.sqlite" --output "$RUNNER_TEMP/bdsp-native-roaming-personal-replay.json"
+          python encounters/bdsp_native_roaming_personal_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --personal "$RUNNER_TEMP/bdsp-personal-native-inventory.json" --personal-db "$RUNNER_TEMP/bdsp-personal.sqlite" --fixed-roaming --output "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json"
+          python encounters/bdsp_roaming_core_v1.py --matrix "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json"
+          python encounters/bdsp_roaming_pb8_fixture.py --matrix "$RUNNER_TEMP/bdsp-native-fixed-roaming-personal-replay.json" --output "$RUNNER_TEMP/bdsp-roaming-pb8-vectors.json"
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" rev-parse HEAD)" = a5311f9f55a84376fd2e2499b25d9fb9640d9f2d
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/PKM/PB8.cs)" = 92805df3c83d6c7f8dbd028f3908279cc878090c
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/PKM/Shared/G8PKM.cs)" = 38f699bea4faf338283cb091d8e638a5b0374205
+          test "$(git -C "$RUNNER_TEMP/pkhex-consumer" hash-object PKHeX.Core/Legality/RNG/Methods/Gen8b/Roaming8bRNG.cs)" = 0c01221c6563ad3a52ce36a9a00997885875e770
+          dotnet run --configuration Release --project encounters/pkhex_roaming_consumer/Consumer.csproj -p:PKHeXRoot="$RUNNER_TEMP/pkhex-consumer" -- "$RUNNER_TEMP/bdsp-roaming-pb8-vectors.json" "$RUNNER_TEMP/bdsp-roaming-pb8-report.json"
+          python encounters/bdsp_personal_accessor_audit.py --public-pinned --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --output "$RUNNER_TEMP/bdsp-personal-accessor-audit.json"
+          python encounters/bdsp_native_ability_replay.py --public-pinned --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --output "$RUNNER_TEMP/bdsp-native-ability-replay.json"
+          rm -f "$RUNNER_TEMP/bdsp-field-common.json" "$RUNNER_TEMP/bdsp-field-common.sqlite"
+          rm -f "$RUNNER_TEMP/bdsp-encounter-event-operands.json" "$RUNNER_TEMP/bdsp-registration-scan.json" "$RUNNER_TEMP/bdsp-event-metadata-usage.json"
+          rm -f "$RUNNER_TEMP/bdsp-event-objects.json" "$RUNNER_TEMP/bdsp-metadata-images.json" "$RUNNER_TEMP/bdsp-event-index.sqlite" "$RUNNER_TEMP/bdsp-nso-codegen.json" "$RUNNER_TEMP/bdsp-native-call-windows.json" "$RUNNER_TEMP/bdsp-event-enums.json" "$RUNNER_TEMP/bdsp-opcode.sqlite" "$RUNNER_TEMP/bdsp-opcode-crosswalk.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-RoamingEncounterCore-V1-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-core-v1.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-RoamingGenerator-V1-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-generator-audit.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-field-evidence
+          path: ${{ runner.temp }}/bdsp-native-generator-fields.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-rng-evidence
+          path: ${{ runner.temp }}/bdsp-native-rng-audit.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-rng-replay
+          path: ${{ runner.temp }}/bdsp-native-rng-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-seeded-rng
+          path: ${{ runner.temp }}/bdsp-native-seeded-rng.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-iv-replay
+          path: ${{ runner.temp }}/bdsp-native-iv-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-ability-replay
+          path: ${{ runner.temp }}/bdsp-native-ability-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-identity-replay
+          path: ${{ runner.temp }}/bdsp-native-identity-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-pid-replay
+          path: ${{ runner.temp }}/bdsp-native-pid-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-traits-replay
+          path: ${{ runner.temp }}/bdsp-native-traits-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-size-gender-replay
+          path: ${{ runner.temp }}/bdsp-native-size-gender-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-prefix
+          path: ${{ runner.temp }}/bdsp-native-generator-prefix.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-tail
+          path: ${{ runner.temp }}/bdsp-native-generator-tail.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-personal-inventory
+          path: ${{ runner.temp }}/bdsp-personal-native-inventory.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-roaming-personal-replay
+          path: ${{ runner.temp }}/bdsp-native-roaming-personal-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-personal-accessor
+          path: ${{ runner.temp }}/bdsp-personal-accessor-audit.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-NativePokemonGenerator-V1-personal-pkhex-diff
+          path: ${{ runner.temp }}/bdsp-personal-pkhex-diff.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-PKHeX-RNG-differential
+          path: |
+            ${{ runner.temp }}/bdsp-pkhex-rng-vectors.json
+            ${{ runner.temp }}/bdsp-pkhex-rng-diff.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-save-provenance
+          path: ${{ runner.temp }}/bdsp-roaming-save-provenance.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-PersonalDataCore-V1-evidence
+          path: ${{ runner.temp }}/bdsp-personal-database.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Native-fixed-roaming-replay
+          path: ${{ runner.temp }}/bdsp-native-fixed-roaming-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Native-rare-type-replay
+          path: ${{ runner.temp }}/bdsp-native-rare-type-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Native-fixed-roaming-personal-replay
+          path: ${{ runner.temp }}/bdsp-native-fixed-roaming-personal-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-PB8-consumer-report
+          path: ${{ runner.temp }}/bdsp-roaming-pb8-report.json
+          if-no-files-found: warn
+      - name: Remove temporary pinned PKHeX checkout and PB8 fixture
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/pkhex-consumer" "$RUNNER_TEMP/bdsp-roaming-pb8-vectors.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Native-roaming-probability-replay
+          path: ${{ runner.temp }}/bdsp-native-roaming-probability-replay.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-RoamingZoneGraphCore-V1
+          path: |
+            ${{ runner.temp }}/bdsp-roaming-zone-graph.sqlite
+            ${{ runner.temp }}/bdsp-roaming-zone-graph.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-transition-matrix
+          path: ${{ runner.temp }}/bdsp-roaming-transition-matrix.json
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-battle-dispatch
+          path: ${{ runner.temp }}/bdsp-roaming-battle-dispatch.json
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-RoamingLifecycleCore-V1-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-lifecycle-core.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-persistence-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-persistence.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-record-layout
+          path: ${{ runner.temp }}/bdsp-roaming-record-layout.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-RoamingSaveDataCore-V1-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-save-data-core.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-status-store-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-status-store.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-setter-bounds-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-setter-bounds.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-save-identity-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-save-identity.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-hash-index-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-hash-index.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-version-length-evidence
+          path: ${{ runner.temp }}/bdsp-save-version-length.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-global-slot-xref-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-global-slot-xref.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-SaveData-initializer-evidence
+          path: ${{ runner.temp }}/bdsp-save-data-initializer.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-binary-size-evidence
+          path: ${{ runner.temp }}/bdsp-save-binary-size.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Versioned-save-reference-evidence
+          path: ${{ runner.temp }}/bdsp-versioned-save-reference.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-disk-crosswalk-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-disk-crosswalk.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-marshal-inventory-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-marshal-inventory.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-marshal-graph-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-marshal-graph.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-native-provenance-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-native-provenance.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-payload-callers-evidence
+          path: ${{ runner.temp }}/bdsp-save-payload-callers.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-focused-fields-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-focused-fields.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-preparation-evidence
+          path: ${{ runner.temp }}/bdsp-save-preparation.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-interop-registration-evidence
+          path: ${{ runner.temp }}/bdsp-save-interop-registration.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Save-converter-evidence
+          path: ${{ runner.temp }}/bdsp-save-converter-evidence.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Lifecycle-V2-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-lifecycle-v2.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Seed-Bridge-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-seed-bridge.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Seed-Producer-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-seed-producer.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Seed-Consumer-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-seed-consumer.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-PersonalRnd-storage-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-personalrnd-storage.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Header-Identity-evidence
+          path: ${{ runner.temp }}/bdsp-roaming-header-identity.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Header-Export-Candidates
+          path: ${{ runner.temp }}/bdsp-roaming-header-export-candidates.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Header-Copy-Boundary
+          path: ${{ runner.temp }}/bdsp-roaming-header-copy-boundary.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Codec-Fragments
+          path: ${{ runner.temp }}/bdsp-roaming-codec-fragments.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Full-Import-Fragments
+          path: ${{ runner.temp }}/bdsp-roaming-full-import-fragments.json
+          if-no-files-found: error

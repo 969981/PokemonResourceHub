@@ -1,0 +1,11 @@
+# EncounterDatabaseCore V2.6 — early generation reference wild codecs
+
+Actual independent pinned PKHeX binary inspection of 30 files: Gen1 2261 slots/4 files; Gen2 9856/3; Gen3 7681/6 (includes RSE swarm); Gen4 24144/5; Gen5 14367/4; Gen6 21368/4; Gen7 5610/4. Total 85287 raw slots. Gen5–7 include 16667 species-zero slots (Gen5 2816, Gen6 13210, Gen7 641), leaving 68620 nonzero species slots. Preserve placeholder bytes; not actual available species. The independent count includes records under the exact pinned reader's floor division; Gen2 per-slot rate arrays and 0–3 padding, Gen3/4 0/2 padding. Header fields are retained. Gen2 Unown form 31 is PKHeX reader convention, not an encoded form byte. Gen3/4 Magnet Pull and Static fields, Gen3 swarm moves, Gen4 ground tile, Gen5–7 packed species/form and reserved bit10 preserved. Each file required to decode and re-encode byte-identically in CI.
+
+Pin: kwsch/PKHeX@a5311f9f55a84376fd2e2499b25d9fb9640d9f2d. Exact reference metadata in early_pkl_adapter.py. Reader contracts from PKHeX.Core/Legality/Encounters/Templates/Gen1/EncounterArea1.cs, Gen2/EncounterArea2.cs, Gen3/EncounterArea3.cs, Gen4/EncounterArea4.cs, Gen5/EncounterArea5.cs, Gen6/EncounterArea6AO.cs and EncounterArea6XY.cs, Gen7/EncounterArea7.cs; FormRandom from Data/EncounterUtil.cs. Gen3 PCNY and Gen4 Walker assets inventoried but excluded; Friend Safari and static/gift/trade source-code templates, NGC encounters, original ROM extraction not implemented. Japanese Blue file is a separate reference supplement, not an independent full Japanese game catalog.
+
+Schema user_version 6 adds reference_species_index (nonzero species only). reference_encounter_index preserves all source rows, including placeholders. New extended-reference expected total 193379 raw reference rows (134081 extended +59298 legacy), 53 pinned files; new early rows are reference only. Receipt reports raw vs nonzero and zero counts. CI verifies actual reference roundtrip and export; no original early ROM payloads or generated database uploaded.
+
+Run: python encounters/encounter_database.py --public-reference --extended-reference --output /local/db-v26
+
+Next: identify PCNY/Pokewalker reader contracts, source-code encounter templates and original per-game resource sources; BDSP native Unity replay.

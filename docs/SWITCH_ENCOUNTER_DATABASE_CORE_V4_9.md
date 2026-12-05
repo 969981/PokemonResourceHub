@@ -1,0 +1,7 @@
+# Switch EncounterDatabaseCore V4.9 — native call windows
+
+Observed V4.8 run 46583480194, job 142423544261: event SQLite replay passed (856 assets, 13139 labels, 64745 commands, 140772 arguments, 17328 strings). 64741 commands have a first argument of type 0 (867 distinct values); 4 commands are empty. No opcode interpretation is yet established.
+
+NSO0 segments and RELA passed. 554170 relocations, 551315 relative relocations. Unique structural Assembly-CSharp.dll module candidate RVA 0x49BD680, table 0x495D440, 48084 entries, 47417 nonnull. Focus RVAs: GetLegendPokeEncountInfo 0x179EFE0, GetFieldEncountTableLegendPoke 0x17A46D0, MovePoke_NextZone 0x1F097C0, CheckMovePokeEnc 0x19B4500, EvCmdAddMovePoke 0x2C7E290. These are static structural mapping results, not runtime validation.
+
+New gate recovers every Assembly-CSharp method identity from the original metadata, requires exact RID coverage, checks executable pointers and candidate module-array references, disassembles bounded ARM64 windows using pinned Capstone and reports named direct BL call targets (including alias sets). Windows stop at next known Assembly-CSharp entry or 4096 bytes; actual function boundaries/control flow remain unverified. New CI pending. No game data, code bytes or disassembly payload committed or uploaded; local temporary report only. Registration identity, event dispatch and operands, native probability logic remain open.

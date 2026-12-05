@@ -1,0 +1,12 @@
+# EncounterResourceCore V1.9 — Appearance form cross-reference and loader probe
+
+V1.8 encounter audit passed 29 tests and six reference roundtrips; 61 source snapshots and 63 payload refs. Actual connector-side parsing of the pinned native appearance and Personal binaries found 202 distinct field0/field1 pairs, 45 nonbase pairs. Of these, 195 belong to first-generation species 1–151 (151 base and 44 nonbase); all 195 have matching gender mask class and all 44 nonbase candidates resolve to the corresponding GoSpecies. Candidate index follows pinned PKHeX PersonalInfo7GG offsets: Gender +0x12, FormStatsIndex +0x1c, FormCount +0x20, GoSpecies +0x48; PersonalInfo.FormIndex uses FormStatsIndex + form - 1 for valid nonbase forms. Preserve invalid form candidates instead of falling back to base. Seven outside-scope pairs are not classified as ordinary species/forms. In particular field0=810 form1 resolves numerically to index810 but GoSpecies=386; field0=810/811 base records disagree with gender class, field0=0 and 65535 are unassigned. Do not merge these into species IDs or treat mask bits as spawn permission. Actual local Python full replay still pending.
+
+New local appearance audit schema2 outputs personal_form_correlation. Use the V1.8 CLI with original local data; no payloads stored in Hub. Synthetic tests exercise form resolution, no fallback, sentinel and GoSpecies mismatch.
+
+## Native loader probe (not yet run)
+Existing pinned T10-notes.md documents known monsname_hash_param.bin xref at main+0x1d72b8, owner +0x1d7210, helper +0xa6140; personal_total.bin xref +0x73b3ac, owner +0x73b330. No appearance loader or link to +0x218470 was established in those notes. New FindAppearanceLoaderRefs.java checks exact executable SHA/base, scans initialized readable non-executable memory for raw appearance and positive-control path tokens (including enclosing path start), emits saved refs and direct called functions of owner candidates. Read-only; no proof of runtime call or indirect xrefs. Run against existing locally analyzed Ghidra project:
+```
+analyzeHeadless <project-dir> LGPE102-main -process main -noanalysis -readOnly -scriptPath <Hub>/encounters/tools/ghidra -postScript FindAppearanceLoaderRefs.java
+```
+No Ghidra invocation or Java compile claimed here; requires local imported NSO and exact build. Compare positive controls and inspect candidate loader call chain before naming the metadata consumer. Rare generation, native PKL conversion, BDSP Unity and early gen archive still pending.

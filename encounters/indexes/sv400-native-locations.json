@@ -1,0 +1,1415 @@
+{
+  "schema_version": 1,
+  "source": {
+    "game": "SV",
+    "repository": "969981/SV_Resources",
+    "commit": "35169cdda027d0eeba27db22b1c60cb4834b8058",
+    "path": "Unpack/4.0.0/romfs/arc/data.trpfs/_index/encounter-native-packs.json",
+    "git_blob": "092009f53ccfb323791b9df3555ea34b360bce1a",
+    "bytes": 60304,
+    "kind": "native_locator_index"
+  },
+  "status": "LOCATED_ONLY_NO_EXTRACTION_PERFORMED",
+  "summary": {
+    "targets": 61,
+    "located": 61,
+    "missing": 0,
+    "ambiguous": 0,
+    "selected_packs": 11,
+    "selected_packed_bytes": 20106392,
+    "scene_trcol_candidates_capped": 0,
+    "scene_trcol_candidate_packs": 0
+  },
+  "groups": {
+    "fixed.positions": {
+      "expected": 6,
+      "located": 6,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "fixed.tables": {
+      "expected": 2,
+      "located": 2,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "gimmighoul.positions": {
+      "expected": 1,
+      "located": 1,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "location.label": {
+      "expected": 6,
+      "located": 6,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "outbreak.points": {
+      "expected": 3,
+      "located": 3,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "raid.base": {
+      "expected": 18,
+      "located": 18,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "wild.areas": {
+      "expected": 14,
+      "located": 14,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "wild.criteria": {
+      "expected": 3,
+      "located": 3,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "wild.points": {
+      "expected": 4,
+      "located": 4,
+      "missing": 0,
+      "ambiguous": 0
+    },
+    "wild.scene": {
+      "expected": 4,
+      "located": 4,
+      "missing": 0,
+      "ambiguous": 0
+    }
+  },
+  "targets": [
+    {
+      "expected": "world/data/encount/pokedata/pokedata/pokedata_array.bin",
+      "group": "wild.criteria",
+      "purpose": "EncountPokeDataArray for base",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/pokedata/pokedata/pokedata_array.bin",
+          "source_hash": "9486A89DCC92E372",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/pokedata/pokedata/pokedata_array.bfbs",
+          "source_hash": "E9656422974AFDD2",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/pokedata/pokedata_su1/pokedata_su1_array.bin",
+      "group": "wild.criteria",
+      "purpose": "EncountPokeDataArray for kitakami",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/pokedata/pokedata_su1/pokedata_su1_array.bin",
+          "source_hash": "1A2F5D933856D722",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/pokedata/pokedata_su1/pokedata_su1_array.bfbs",
+          "source_hash": "CD913128B76CA702",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/pokedata/pokedata_su2/pokedata_su2_array.bin",
+      "group": "wild.criteria",
+      "purpose": "EncountPokeDataArray for terarium",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/pokedata/pokedata_su2/pokedata_su2_array.bin",
+          "source_hash": "4A9C2CCE305B065C",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/pokedata/pokedata_su2/pokedata_su2_array.bfbs",
+          "source_hash": "B1D9245BEAEFEF20",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/point_data/encount_data_100000.bin",
+      "group": "wild.points",
+      "purpose": "PointDataArray level and biome spawners",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_100000.bin",
+          "source_hash": "EF059E618D0283E4",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_100000.bfbs",
+          "source_hash": "42E339C2A9DAAF18",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/point_data/encount_data_atlantis.bin",
+      "group": "wild.points",
+      "purpose": "PointDataArray level and biome spawners",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_atlantis.bin",
+          "source_hash": "7D94442C06BEFF51",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_atlantis.bfbs",
+          "source_hash": "29B139CF7AAEF4C7",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/point_data/encount_data_su1.bin",
+      "group": "wild.points",
+      "purpose": "PointDataArray level and biome spawners",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_su1.bin",
+          "source_hash": "0C01A1D35ACE46E6",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_su1.bfbs",
+          "source_hash": "72B1B6236FB632EE",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/point_data/encount_data_su2.bin",
+      "group": "wild.points",
+      "purpose": "PointDataArray level and biome spawners",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_su2.bin",
+          "source_hash": "99FEB9B7A3F183EF",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/point_data/encount_data_su2.bfbs",
+          "source_hash": "836A9C0B84B6A9A9",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area/field_main_area/field_main_area_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (Paldea)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area/field_main_area/field_main_area_array.bin",
+          "source_hash": "D2C70A32BD539604",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area/field_main_area/field_main_area_array.bfbs",
+          "source_hash": "95A04E37C39DC1B8",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area/field_sub_area/field_sub_area_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (Paldea)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area/field_sub_area/field_sub_area_array.bin",
+          "source_hash": "E72B18CF91064AD8",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area/field_sub_area/field_sub_area_array.bfbs",
+          "source_hash": "32E79EB3A2E580B4",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area/field_inside_area/field_inside_area_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (Paldea)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area/field_inside_area/field_inside_area_array.bin",
+          "source_hash": "CD4A743DB3859ED8",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area/field_inside_area/field_inside_area_array.bfbs",
+          "source_hash": "B983FAD841413CB4",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area/field_dungeon_area/field_dungeon_area_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (Paldea)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area/field_dungeon_area/field_dungeon_area_array.bin",
+          "source_hash": "B6F07FAC890F43F8",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area/field_dungeon_area/field_dungeon_area_array.bfbs",
+          "source_hash": "484E482D1A246554",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area/field_location/field_location_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (Paldea)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area/field_location/field_location_array.bin",
+          "source_hash": "B954943FE8258602",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area/field_location/field_location_array.bfbs",
+          "source_hash": "0515389770BB5E62",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su1/field_main_area_su1/field_main_area_su1_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su1)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_main_area_su1/field_main_area_su1_array.bin",
+          "source_hash": "B8A6DDAAF1284458",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_main_area_su1/field_main_area_su1_array.bfbs",
+          "source_hash": "4A309F77FCA07534",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su1/field_sub_area_su1/field_sub_area_su1_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su1)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_sub_area_su1/field_sub_area_su1_array.bin",
+          "source_hash": "6030AB31E6326A78",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_sub_area_su1/field_sub_area_su1_array.bfbs",
+          "source_hash": "037EBBCA5CDED0D4",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su1/field_inside_area_su1/field_inside_area_su1_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su1)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_inside_area_su1/field_inside_area_su1_array.bin",
+          "source_hash": "21ADC60EBC532E18",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_inside_area_su1/field_inside_area_su1_array.bfbs",
+          "source_hash": "EF3CC10A396DF5F4",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su1/field_dungeon_area_su1/field_dungeon_area_su1_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su1)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_dungeon_area_su1/field_dungeon_area_su1_array.bin",
+          "source_hash": "7394418EE36B3228",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_dungeon_area_su1/field_dungeon_area_su1_array.bfbs",
+          "source_hash": "310B8BCCA684B604",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su1/field_location_su1/field_location_su1_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su1)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_location_su1/field_location_su1_array.bin",
+          "source_hash": "95E744E7E36A861E",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su1/field_location_su1/field_location_su1_array.bfbs",
+          "source_hash": "D3A3FA074115ED56",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su2/field_main_area_su2/field_main_area_su2_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su2)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_main_area_su2/field_main_area_su2_array.bin",
+          "source_hash": "BC6FA11AFF67B595",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_main_area_su2/field_main_area_su2_array.bfbs",
+          "source_hash": "E8410FE02A265D53",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su2/field_sub_area_su2/field_sub_area_su2_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su2)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_sub_area_su2/field_sub_area_su2_array.bin",
+          "source_hash": "3262074633924E13",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_sub_area_su2/field_sub_area_su2_array.bfbs",
+          "source_hash": "5A589149BA453375",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su2/field_inside_area_su2/field_inside_area_su2_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su2)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_inside_area_su2/field_inside_area_su2_array.bin",
+          "source_hash": "8D8A7608379E124D",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_inside_area_su2/field_inside_area_su2_array.bfbs",
+          "source_hash": "E2B4A6F65E666E9B",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/area_su2/field_dungeon_area_su2/field_dungeon_area_su2_array.bin",
+      "group": "wild.areas",
+      "purpose": "AreaInfo/LevelAdjust/LocationNameMain (_su2)",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_dungeon_area_su2/field_dungeon_area_su2_array.bin",
+          "source_hash": "28DC725C41135F2B",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/area_su2/field_dungeon_area_su2/field_dungeon_area_su2_array.bfbs",
+          "source_hash": "2452EFC25F59599D",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/resident_event/resident_area_collision_/resident_area_collision_0.trscn",
+      "group": "wild.scene",
+      "purpose": "Root area-collider scene; may reference separate .trcol",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/resident_event/resident_area_collision_/resident_area_collision_0.trscn",
+          "source_hash": "5AB05AA6F879AAB6",
+          "pack_index": 23422,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_0.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/room/a_w23_field/a_w23_field_area_col_/a_w23_field_area_col_0.trscn",
+      "group": "wild.scene",
+      "purpose": "Root area-collider scene; may reference separate .trcol",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/room/a_w23_field/a_w23_field_area_col_/a_w23_field_area_col_0.trscn",
+          "source_hash": "405E7DA7D8BBF13A",
+          "pack_index": 23556,
+          "pack_name": "arc/worldscenepartsfieldrooma_w23_fielda_w23_field_obja_w23_field_outputa_w23_field_l_ins_root_objects_un_a_w23cliff_chunk01_03_004_X00_Z00.trins.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/main/field_1/field_main/resident_event/resident_area_collision_/resident_area_collision_0.trscn",
+      "group": "wild.scene",
+      "purpose": "Root area-collider scene; may reference separate .trcol",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/main/field_1/field_main/resident_event/resident_area_collision_/resident_area_collision_0.trscn",
+          "source_hash": "441FE0A17C85BEAA",
+          "pack_index": 23422,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_0.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/main/field_2/field_main/resident_event/resident_area_collision_/resident_area_collision_0.trscn",
+      "group": "wild.scene",
+      "purpose": "Root area-collider scene; may reference separate .trcol",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/main/field_2/field_main/resident_event/resident_area_collision_/resident_area_collision_0.trscn",
+          "source_hash": "72AB345AD434EFB9",
+          "pack_index": 23422,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_0.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/fixed_symbol/fixed_symbol_table/fixed_symbol_table_array.bin",
+      "group": "fixed.tables",
+      "purpose": "pkNX FixedSymbolDumper9 input",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/fixed_symbol/fixed_symbol_table/fixed_symbol_table_array.bin",
+          "source_hash": "234255A39BAF5244",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/fixed_symbol/fixed_symbol_table/fixed_symbol_table_array.bfbs",
+          "source_hash": "B2DD3F01997DC8F8",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/field/fixed_symbol/gem_symbol_lottery_table/gem_symbol_lottery_table_array.bin",
+      "group": "fixed.tables",
+      "purpose": "pkNX FixedSymbolDumper9 input",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/field/fixed_symbol/gem_symbol_lottery_table/gem_symbol_lottery_table_array.bin",
+          "source_hash": "C41B718C833AB30A",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/field/fixed_symbol/gem_symbol_lottery_table/gem_symbol_lottery_table_array.bfbs",
+          "source_hash": "F7F3D9C346EC30DA",
+          "pack_index": 21995,
+          "pack_name": "arc/worlddatafieldcharacter_facial_systemcharacter_facial_system_data_rootcharacter_facial_system_data_root.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/world_fixed_placement_symbol_/world_fixed_placement_symbol_0.trscn",
+      "group": "fixed.positions",
+      "purpose": "Version-specific fixed spawn coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/world_fixed_placement_symbol_/world_fixed_placement_symbol_0.trscn",
+          "source_hash": "24DE3C8311CA40D2",
+          "pack_index": 23424,
+          "pack_name": "arc/worldscenepartsfieldresident_eventresident_gym_koori_coursegym_koori_course_very_hard_gym_koori_course_very_hard_0.trscn.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/world_fixed_placement_symbol_/world_fixed_placement_symbol_1.trscn",
+      "group": "fixed.positions",
+      "purpose": "Version-specific fixed spawn coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/world_fixed_placement_symbol_/world_fixed_placement_symbol_1.trscn",
+          "source_hash": "1081D3440D7C3F7D",
+          "pack_index": 23425,
+          "pack_name": "arc/worldscenepartsfieldresident_eventresident_gym_koori_coursegym_koori_course_very_hard_gym_koori_course_very_hard_1.trscn.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/su1_world_fixed_placement_symbol_/su1_world_fixed_placement_symbol_0.trscn",
+      "group": "fixed.positions",
+      "purpose": "Version-specific fixed spawn coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/su1_world_fixed_placement_symbol_/su1_world_fixed_placement_symbol_0.trscn",
+          "source_hash": "3600449569B08E02",
+          "pack_index": 23422,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_0.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/su1_world_fixed_placement_symbol_/su1_world_fixed_placement_symbol_1.trscn",
+      "group": "fixed.positions",
+      "purpose": "Version-specific fixed spawn coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/su1_world_fixed_placement_symbol_/su1_world_fixed_placement_symbol_1.trscn",
+          "source_hash": "2A5DD300328924AD",
+          "pack_index": 23423,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_1.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/su2_world_fixed_placement_symbol_/su2_world_fixed_placement_symbol_0.trscn",
+      "group": "fixed.positions",
+      "purpose": "Version-specific fixed spawn coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/su2_world_fixed_placement_symbol_/su2_world_fixed_placement_symbol_0.trscn",
+          "source_hash": "AAC8991AD0B52536",
+          "pack_index": 23422,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_0.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/su2_world_fixed_placement_symbol_/su2_world_fixed_placement_symbol_1.trscn",
+      "group": "fixed.positions",
+      "purpose": "Version-specific fixed spawn coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/su2_world_fixed_placement_symbol_/su2_world_fixed_placement_symbol_1.trscn",
+          "source_hash": "251E77C20C7EAA91",
+          "pack_index": 23423,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_1.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/scene/parts/field/streaming_event/world_coin_placement_symbol_/world_coin_placement_symbol_0.trscn",
+      "group": "gimmighoul.positions",
+      "purpose": "Gimmighoul roaming/coin symbol coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/scene/parts/field/streaming_event/world_coin_placement_symbol_/world_coin_placement_symbol_0.trscn",
+          "source_hash": "373FE9B893F73618",
+          "pack_index": 23422,
+          "pack_name": "arc/worldscenepartseventevent_scenariomain_scenariochamp_0030_champ_0030_main_0.trsog.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/raid_enemy_01/raid_enemy_01_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_01/raid_enemy_01_array.bin",
+          "source_hash": "BC2A2B9D82370878",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_01/raid_enemy_01_array.bfbs",
+          "source_hash": "5111F2A478B74AD4",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/raid_enemy_02/raid_enemy_02_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_02/raid_enemy_02_array.bin",
+          "source_hash": "67BB6C28CC60C33C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_02/raid_enemy_02_array.bfbs",
+          "source_hash": "33ADEB5308AE9980",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/raid_enemy_03/raid_enemy_03_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_03/raid_enemy_03_array.bin",
+          "source_hash": "B59E9CBC4F19694C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_03/raid_enemy_03_array.bfbs",
+          "source_hash": "463965FA292A3410",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/raid_enemy_04/raid_enemy_04_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_04/raid_enemy_04_array.bin",
+          "source_hash": "42E371879886A028",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_04/raid_enemy_04_array.bfbs",
+          "source_hash": "90080F686420A004",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/raid_enemy_05/raid_enemy_05_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_05/raid_enemy_05_array.bin",
+          "source_hash": "5AB7B309EBA3DCD0",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_05/raid_enemy_05_array.bfbs",
+          "source_hash": "9EDB17DB4F0A54FC",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/raid_enemy_06/raid_enemy_06_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_06/raid_enemy_06_array.bin",
+          "source_hash": "5A2AF8ECD6039DEC",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/raid_enemy_06/raid_enemy_06_array.bfbs",
+          "source_hash": "C7886C6F663E0A30",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su1_raid_enemy_01/su1_raid_enemy_01_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_01/su1_raid_enemy_01_array.bin",
+          "source_hash": "20B8CB8E39D08268",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_01/su1_raid_enemy_01_array.bfbs",
+          "source_hash": "C80BC8AC71C81044",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su1_raid_enemy_02/su1_raid_enemy_02_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_02/su1_raid_enemy_02_array.bin",
+          "source_hash": "5FCA21488A80F998",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_02/su1_raid_enemy_02_array.bfbs",
+          "source_hash": "A7374443913EC074",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su1_raid_enemy_03/su1_raid_enemy_03_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_03/su1_raid_enemy_03_array.bin",
+          "source_hash": "20E6F89505475F2C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_03/su1_raid_enemy_03_array.bfbs",
+          "source_hash": "C0239737B9436C70",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su1_raid_enemy_04/su1_raid_enemy_04_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_04/su1_raid_enemy_04_array.bin",
+          "source_hash": "F6292BAE7E8BBA14",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_04/su1_raid_enemy_04_array.bfbs",
+          "source_hash": "F00F2381182C57C8",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su1_raid_enemy_05/su1_raid_enemy_05_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_05/su1_raid_enemy_05_array.bin",
+          "source_hash": "C23C1C0EC2A745E0",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_05/su1_raid_enemy_05_array.bfbs",
+          "source_hash": "88427B14A9D5A4CC",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su1_raid_enemy_06/su1_raid_enemy_06_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_06/su1_raid_enemy_06_array.bin",
+          "source_hash": "7F3A85F4949F86A0",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su1_raid_enemy_06/su1_raid_enemy_06_array.bfbs",
+          "source_hash": "A4D1AC9872AC848C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su2_raid_enemy_01/su2_raid_enemy_01_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_01/su2_raid_enemy_01_array.bin",
+          "source_hash": "E82D1B672D343818",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_01/su2_raid_enemy_01_array.bfbs",
+          "source_hash": "1AA4C65207D1F3F4",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su2_raid_enemy_02/su2_raid_enemy_02_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_02/su2_raid_enemy_02_array.bin",
+          "source_hash": "3CC8AF402105C860",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_02/su2_raid_enemy_02_array.bfbs",
+          "source_hash": "23A317F8046D644C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su2_raid_enemy_03/su2_raid_enemy_03_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_03/su2_raid_enemy_03_array.bin",
+          "source_hash": "32267F0B9FAB7B74",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_03/su2_raid_enemy_03_array.bfbs",
+          "source_hash": "FBDF6AC05E3F31A8",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su2_raid_enemy_04/su2_raid_enemy_04_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_04/su2_raid_enemy_04_array.bin",
+          "source_hash": "1E670794ED910E8C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_04/su2_raid_enemy_04_array.bfbs",
+          "source_hash": "CA6CB40F6E78D950",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su2_raid_enemy_05/su2_raid_enemy_05_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_05/su2_raid_enemy_05_array.bin",
+          "source_hash": "2B96E03ED3136798",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_05/su2_raid_enemy_05_array.bfbs",
+          "source_hash": "868DC0C0E20FAA74",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/raid/su2_raid_enemy_06/su2_raid_enemy_06_array.bin",
+      "group": "raid.base",
+      "purpose": "TeraRaidRipper native RaidEnemyTableArray",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_06/su2_raid_enemy_06_array.bin",
+          "source_hash": "9FD858B587315EF0",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/raid/su2_raid_enemy_06/su2_raid_enemy_06_array.bfbs",
+          "source_hash": "A2D77A74A07FB79C",
+          "pack_index": 23415,
+          "pack_name": "arc/worlddataraidraid_gem_item_reward_boostdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/outbreak_point_data/outbreak_point_main.bin",
+      "group": "outbreak.points",
+      "purpose": "MassOutbreakRipper native point coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/outbreak_point_data/outbreak_point_main.bin",
+          "source_hash": "918C9311BCB86DB7",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/outbreak_point_data/outbreak_point_main.bfbs",
+          "source_hash": "7ABDC823ED0733E1",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/outbreak_point_data/outbreak_point_su1.bin",
+      "group": "outbreak.points",
+      "purpose": "MassOutbreakRipper native point coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/outbreak_point_data/outbreak_point_su1.bin",
+          "source_hash": "B9D9EB4008C84CEB",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/outbreak_point_data/outbreak_point_su1.bfbs",
+          "source_hash": "348E9ACEB4E5545D",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "world/data/encount/point_data/outbreak_point_data/outbreak_point_su2.bin",
+      "group": "outbreak.points",
+      "purpose": "MassOutbreakRipper native point coordinates",
+      "hits": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/outbreak_point_data/outbreak_point_su2.bin",
+          "source_hash": "83BEB03682F5F052",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [
+        {
+          "source_virtual_path": "world/data/encount/point_data/outbreak_point_data/outbreak_point_su2.bfbs",
+          "source_hash": "C8A66CA081989832",
+          "pack_index": 21993,
+          "pack_name": "arc/worlddataencountsettingsettingdata.bin.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "message/dat/English/common/place_name.dat",
+      "group": "location.label",
+      "purpose": "Location label and AHTB numeric order (English)",
+      "hits": [
+        {
+          "source_virtual_path": "message/dat/English/common/place_name.dat",
+          "source_hash": "7EF626599A297488",
+          "pack_index": 10815,
+          "pack_name": "arc/messagedatEnglishcommonplace_name.tbl.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "message/dat/English/common/place_name.tbl",
+      "group": "location.label",
+      "purpose": "Location label and AHTB numeric order (English)",
+      "hits": [
+        {
+          "source_virtual_path": "message/dat/English/common/place_name.tbl",
+          "source_hash": "08BEC059E7F99D9B",
+          "pack_index": 10815,
+          "pack_name": "arc/messagedatEnglishcommonplace_name.tbl.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "message/dat/Simp_Chinese/common/place_name.dat",
+      "group": "location.label",
+      "purpose": "Location label and AHTB numeric order (Simp_Chinese)",
+      "hits": [
+        {
+          "source_virtual_path": "message/dat/Simp_Chinese/common/place_name.dat",
+          "source_hash": "C680766BD70C1F4B",
+          "pack_index": 17207,
+          "pack_name": "arc/messagedatSimp_Chinesecommonplace_name.dat.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "message/dat/Simp_Chinese/common/place_name.tbl",
+      "group": "location.label",
+      "purpose": "Location label and AHTB numeric order (Simp_Chinese)",
+      "hits": [
+        {
+          "source_virtual_path": "message/dat/Simp_Chinese/common/place_name.tbl",
+          "source_hash": "3D91EC6B89F5B528",
+          "pack_index": 17207,
+          "pack_name": "arc/messagedatSimp_Chinesecommonplace_name.dat.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "message/dat/Trad_Chinese/common/place_name.dat",
+      "group": "location.label",
+      "purpose": "Location label and AHTB numeric order (Trad_Chinese)",
+      "hits": [
+        {
+          "source_virtual_path": "message/dat/Trad_Chinese/common/place_name.dat",
+          "source_hash": "967BB76F797759F5",
+          "pack_index": 19033,
+          "pack_name": "arc/messagedatTrad_Chinesecommonplace_name.dat.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    },
+    {
+      "expected": "message/dat/Trad_Chinese/common/place_name.tbl",
+      "group": "location.label",
+      "purpose": "Location label and AHTB numeric order (Trad_Chinese)",
+      "hits": [
+        {
+          "source_virtual_path": "message/dat/Trad_Chinese/common/place_name.tbl",
+          "source_hash": "0CC11D6F2BB36E3E",
+          "pack_index": 19033,
+          "pack_name": "arc/messagedatTrad_Chinesecommonplace_name.dat.trpak",
+          "evidence": "CONFIRMED_TRPFD_INDEX_ONLY"
+        }
+      ],
+      "alternates": [],
+      "status": "LOCATED_NATIVE_INDEX"
+    }
+  ]
+}

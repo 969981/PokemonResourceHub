@@ -1,0 +1,7 @@
+# Switch EncounterDatabaseCore V4.6 — native static sheets and metadata definitions
+
+Observed run 46577971156 succeeded: metadata v24, string table 2325544 bytes; ev_script 1389 objects, gamesettings 3881, masterdatas 1176. Existing full field decoder already reads both FieldEncountTable_d/p mvpoke (29 rows each) and legendpoke (37 each). This is native typed source evidence, not runtime proof. The mvpoke table is a zone transition candidate list, not a roaming species/level definition. legendpoke includes species/form/moves and presentation flags, not level/location.
+
+New specialist SQLite projection validates each native sheet row against independently decoded original source JSON and Hub source/path ID/ordinal, preserves all five raw candidate slots (including potentially unused ones), checks FK/integrity and replays all fields. Expected 132 native rows, 58 roaming rows, 290 candidate slots, 74 legendary rows. No data payload is committed.
+
+New v24 metadata method parser evaluates 24.0/24.1/24.2+ layouts, requires unique full table ownership/token/range validation, reports declaring type, method index, token, return type index and parameter indices. Layout reference: Perfare/Il2CppDumper Il2Cpp/MetadataClass.cs and Metadata.cs (public). Method definitions alone do not establish native addresses or event opcode dispatch. New CI pending. Event script serialization and opcode registration remain open.
