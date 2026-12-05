@@ -83,6 +83,70 @@ def copy_cases(nso,report,prior):
                 reference_copy_roundtrip=True,other_bytes_preserved=True))
     return cases
 
+def reverse_full(nso,report,prior):
+    """Test both inverse copies after poisoning both destination arrays.
+
+    Original arguments are captured at the MemCpy boundary. The external
+    copy is modeled by host_copy; assertion calls are not executed.
+    """
+    if prior["copy_matches"]!=10 or not all(c["reference_copy_roundtrip"] and c["header_matches"] for c in prior["copy_cases"]):
+        raise ValueError("unaccepted forward copy evidence")
+    from bdsp_roaming_header_copy_boundary import MEMCPY
+    root=38422432
+    row,=[w for w in report["candidates"] if w["root"]==root]
+    code=nso.read(root,row["window_bytes"])
+    if hashlib.sha256(code).hexdigest()!=row["sha256"]:raise ValueError("full import hash drift")
+    if {c["site"] for c in row["calls"] if c["target"]==MEMCPY and any(a["owner"]=="UnsafeUtility" and a["name"]=="MemCpy" for a in c["aliases"])}!={38422528,38422600}:
+        raise ValueError("full import copy identities drift")
+    ops={i["site"]:(i["operation"],i["operands"]) for i in row["instructions"]}
+    required={38422448:("mov","x20, x2"),38422452:("mov","x19, x0"),
+        38422468:("mov","x21, x1"),38422484:("ldr","x8, [x19, #0x18]"),
+        38422516:("mov","w2, #0x148"),38422520:("mov","x1, x21")}
+    if any(ops.get(k)!=v for k,v in required.items()):raise ValueError("full import anchors drift")
+    windows={root:code}
+    cases=[]
+    # Separate payloads, including independent perturbations of each
+    # of the eight header bytes and all sixteen calc bytes.
+    for seed in SEEDS:
+        for mutation in (-1,*range(24)):
+            obj=bytearray(fixture(seed))
+            payload=bytearray((i*37+seed)&255 for i in range(CORE_SIZE+CALC_SIZE))
+            struct.pack_into("<I",payload,0,seed)
+            if mutation>=0:
+                offset=mutation if mutation<8 else CORE_SIZE+mutation-8
+                payload[offset]^=255
+            obj[D:D+len(payload)]=payload
+            obj[C+32:C+32+CORE_SIZE]=bytes(x^255 for x in payload[:CORE_SIZE])
+            obj[K+32:K+32+CALC_SIZE]=bytes(x^255 for x in payload[CORE_SIZE:])
+            b=bytes(obj)
+            r,after=boundary(windows,38422484,38422528,b,
+                extra={"x19":OBJ+A,"x20":OBJ+D+CORE_SIZE,"x21":OBJ+D})
+            a=r["captured_registers"]
+            if after!=b or tuple(a[k] for k in ("x0","x1","x2"))!=(OBJ+C+32,OBJ+D,CORE_SIZE):
+                raise ValueError("full reverse core arguments")
+            copied=host_copy(after,a)
+            # Skip only the intervening assertion call. Capture preserved
+            # registers at the call boundary rather than inventing new ones.
+            saved={k:a[k] for k in ("x19","x20","x21")}
+            q,after=boundary(windows,38422532,38422552,copied,extra=saved)
+            if after!=copied:raise ValueError("full reverse calc assertion approach wrote memory")
+            live={k:q["captured_registers"][k] for k in ("x19","x20","x21")}
+            q,after=boundary(windows,38422556,38422600,copied,extra=live)
+            a=q["captured_registers"]
+            if after!=copied or tuple(a[k] for k in ("x0","x1","x2"))!=(OBJ+K+32,OBJ+D+CORE_SIZE,CALC_SIZE):
+                raise ValueError(f"full reverse calc arguments: {a}")
+            restored=host_copy(after,a)
+            want=bytearray(b)
+            want[C+32:C+32+CORE_SIZE]=payload[:CORE_SIZE]
+            want[K+32:K+32+CALC_SIZE]=payload[CORE_SIZE:]
+            if restored!=bytes(want):raise ValueError("full reverse payload mismatch")
+            cases.append(dict(seed=seed,mutation=mutation,core_bytes=328,calc_bytes=16,
+                header_hex=restored[C+32:C+40].hex(),other_bytes_preserved=True))
+    return dict(schema="BDSP.RoamingFullImportFragments.V1",cases=cases,matched=len(cases),
+        local_executions=3*len(cases),external_memcpy_execution_verified=False,
+        full_runtime_deserializer_verified=False,actual_save_verified=False,
+        original_instructions=row["instructions"])
+
 def primitive_windows(nso,raw,meta,reg,modules):
     entries,images,skipped=cross_image_entries(nso,raw,meta,modules)
     if skipped or len(images)!=45:raise ValueError("module coverage")
