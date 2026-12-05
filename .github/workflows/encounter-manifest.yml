@@ -185,6 +185,7 @@ jobs:
           python encounters/bdsp_roaming_header_identity.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --storage "$RUNNER_TEMP/bdsp-roaming-personalrnd-storage.json" --output "$RUNNER_TEMP/bdsp-roaming-header-identity.json"
           python encounters/bdsp_roaming_header_export_candidates.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --header "$RUNNER_TEMP/bdsp-roaming-header-identity.json" --output "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json"
           python encounters/bdsp_roaming_header_copy_boundary.py --header "$RUNNER_TEMP/bdsp-roaming-header-identity.json" --candidates "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json" --output "$RUNNER_TEMP/bdsp-roaming-header-copy-boundary.json"
+          python encounters/bdsp_roaming_codec_fragments.py --fields "$RUNNER_TEMP/bdsp-native-generator-fields.json" --modules "$RUNNER_TEMP/bdsp-native-call-windows.json" --candidates "$RUNNER_TEMP/bdsp-roaming-header-export-candidates.json" --boundary "$RUNNER_TEMP/bdsp-roaming-header-copy-boundary.json" --output "$RUNNER_TEMP/bdsp-roaming-codec-fragments.json"
           python encounters/bdsp_native_rare_type_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-rare-type-replay.json"
           python encounters/bdsp_native_roaming_probability_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --output "$RUNNER_TEMP/bdsp-native-roaming-probability-replay.json"
           python encounters/bdsp_native_fixed_roaming_replay.py --save "$RUNNER_TEMP/bdsp-roaming-save-provenance.json" --rng "$RUNNER_TEMP/bdsp-native-rng-audit.json" --mapping "$RUNNER_TEMP/bdsp-nso-codegen.json" --output "$RUNNER_TEMP/bdsp-native-fixed-roaming-replay.json"
@@ -595,4 +596,11 @@ jobs:
         with:
           name: BDSP-Roaming-Header-Copy-Boundary
           path: ${{ runner.temp }}/bdsp-roaming-header-copy-boundary.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BDSP-Roaming-Codec-Fragments
+          path: ${{ runner.temp }}/bdsp-roaming-codec-fragments.json
           if-no-files-found: error
